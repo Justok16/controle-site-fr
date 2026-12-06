@@ -36,7 +36,7 @@ index.html
   ALERTE    ligne 18   Numéro SIRET invalide (la clé de contrôle ne correspond pas) : sans doute une faute de frappe.  legal/numero-invalide
             → SIRET : 123 456 789 00011
 
-1 page contrôlée : 10 alertes, 10 avertissements, 4 conseils.
+1 page contrôlée : 9 alertes, 10 avertissements, 4 conseils.
 ```
 
 Le dépôt contient deux sites d'essai : `exemples/site-avec-erreurs` et `exemples/site-propre`.
