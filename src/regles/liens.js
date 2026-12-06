@@ -1,0 +1,95 @@
+// Liens : pages introuvables, ancres absentes, liens vides, téléphone et e-mail.
+import fs from 'node:fs';
+import path from 'node:path';
+import { cheminLocal, estExterne } from '../chemins.js';
+
+function fichierCible(chemin) {
+  if (!fs.existsSync(chemin)) {
+    if (!path.extname(chemin) && fs.existsSync(`${chemin}.html`)) return `${chemin}.html`;
+    return null;
+  }
+  if (fs.statSync(chemin).isDirectory()) {
+    const index = path.join(chemin, 'index.html');
+    return fs.existsSync(index) ? index : null;
+  }
+  return chemin;
+}
+
+export default {
+  nom: 'liens',
+  page(page, signaler, contexte) {
+    const identifiants = new Set(page.tous('[id]').map((e) => e.getAttribute('id')));
+    for (const a of page.tous('a[name]')) identifiants.add(a.getAttribute('name'));
+
+    for (const lien of page.tous('a')) {
+      const ligne = page.ligne(lien);
+      const href = lien.getAttribute('href');
+      const nom = (lien.text || '').replace(/\s+/g, ' ').trim();
+      const nomAccessible = nom || lien.getAttribute('aria-label') || lien.getAttribute('title') || lien.querySelector('img[alt]')?.getAttribute('alt') || lien.querySelector('svg title')?.text;
+
+      if (href === undefined || href === null) continue;
+      const adresse = href.trim();
+      if (!nomAccessible?.trim()) {
+        signaler({ regle: 'liens/sans-nom', niveau: 'alerte', ligne, message: 'Lien sans texte : impossible de savoir où il mène.', extrait: adresse });
+      }
+      if (adresse === '' || adresse === '#' || /^javascript:/i.test(adresse)) {
+        signaler({ regle: 'liens/vide', niveau: 'avertissement', ligne, message: 'Lien qui ne mène nulle part.', extrait: nom || adresse });
+        continue;
+      }
+      if (/^tel:/i.test(adresse)) {
+        const numero = adresse.slice(4).replace(/[\s.()-]/g, '');
+        if (!/^\+?\d{6,15}$/.test(numero)) {
+          signaler({ regle: 'liens/telephone', niveau: 'alerte', ligne, message: 'Numéro de téléphone mal écrit dans le lien : l’appel ne partira pas.', extrait: adresse, aide: 'Exemple : href="tel:+33545000000".' });
+        }
+        continue;
+      }
+      if (/^mailto:/i.test(adresse)) {
+        const courriel = adresse.slice(7).split('?')[0];
+        if (!/^[^\s@,]+@[^\s@,]+\.[a-z]{2,}$/i.test(courriel)) {
+          signaler({ regle: 'liens/courriel', niveau: 'alerte', ligne, message: 'Adresse e-mail mal écrite dans le lien.', extrait: adresse });
+        }
+        continue;
+      }
+      if (/^http:\/\//i.test(adresse)) {
+        signaler({ regle: 'liens/http', niveau: 'info', ligne, message: 'Lien en http:// : vérifier si le site existe en https://.', extrait: adresse });
+      }
+      if (lien.getAttribute('target') === '_blank' && estExterne(adresse) && !/noopener|noreferrer/.test(lien.getAttribute('rel') || '')) {
+        signaler({ regle: 'liens/nouvel-onglet', niveau: 'info', ligne, message: 'Lien ouvert dans un nouvel onglet sans rel="noopener".', extrait: adresse });
+      }
+      if (adresse.startsWith('#')) {
+        const ancre = decodeURIComponent(adresse.slice(1));
+        if (ancre && ancre !== 'top' && !identifiants.has(ancre)) {
+          signaler({ regle: 'liens/ancre-absente', niveau: 'avertissement', ligne, message: `L’ancre « #${ancre} » n’existe pas dans la page.`, extrait: nom });
+        }
+        continue;
+      }
+      if (!contexte.racine) continue;
+      const chemin = cheminLocal(adresse, page.fichier, contexte.racine);
+      if (!chemin) continue;
+      const cible = fichierCible(chemin);
+      if (!cible) {
+        signaler({ regle: 'liens/page-introuvable', niveau: 'alerte', ligne, message: 'Lien cassé : la page ou le fichier n’existe pas.', extrait: adresse });
+        continue;
+      }
+      const ancre = adresse.includes('#') ? decodeURIComponent(adresse.split('#')[1]) : '';
+      if (ancre && /\.html?$/i.test(cible)) {
+        const autre = contexte.pageParChemin?.get(cible);
+        if (autre && !autre.tous('[id]').some((e) => e.getAttribute('id') === ancre)) {
+          signaler({ regle: 'liens/ancre-absente', niveau: 'avertissement', ligne, message: `L’ancre « #${ancre} » n’existe pas dans la page visée.`, extrait: adresse });
+        }
+      }
+    }
+
+    // Feuilles de style et scripts locaux introuvables.
+    if (!contexte.racine) return;
+    for (const [selecteur, attribut] of [['link[rel~="stylesheet"]', 'href'], ['link[rel~="icon"]', 'href'], ['script[src]', 'src'], ['source[src]', 'src'], ['video[src]', 'src']]) {
+      for (const element of page.tous(selecteur)) {
+        const adresse = (element.getAttribute(attribut) || '').trim();
+        const chemin = cheminLocal(adresse, page.fichier, contexte.racine);
+        if (chemin && !fs.existsSync(chemin)) {
+          signaler({ regle: 'liens/fichier-introuvable', niveau: 'alerte', ligne: page.ligne(element), message: 'Fichier appelé par la page mais introuvable.', extrait: adresse });
+        }
+      }
+    }
+  },
+};

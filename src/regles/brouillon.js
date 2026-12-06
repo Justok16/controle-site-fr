@@ -1,0 +1,32 @@
+// Textes de remplissage et restes de gabarit oubliés avant la mise en ligne.
+import { extrait } from '../page.js';
+
+const MOTIFS = [
+  [/lorem ipsum(?: dolor sit amet)?|dolor sit amet/giu, 'Faux texte « lorem ipsum » oublié.'],
+  [/\b(?:TODO|FIXME|XXX+)\b/gu, 'Note de travail oubliée dans le texte.'],
+  [/\b(?:votre (?:texte|titre|slogan|adresse|entreprise|nom) ici|nom de (?:l[’']entreprise|la société)|texte à venir|à compléter|titre de la page)\b/giu, 'Texte de gabarit non remplacé.'],
+  [/\b0[1-9](?:[ .]?(?:00|12|23)){1}[ .]?(?:34|45)[ .]?(?:56|67)[ .]?(?:78|89)\b/gu, 'Numéro de téléphone d’exemple.'],
+  [/\b[\w.+-]+@(?:exemple|example|domaine|votredomaine|monsite)\.(?:fr|com|org)\b/giu, 'Adresse e-mail d’exemple.'],
+  [/\{\{[^}]{1,60}\}\}|\[\[[^\]]{1,60}\]\]/gu, 'Variable de gabarit non remplacée.'],
+];
+
+export default {
+  nom: 'brouillon',
+  page(page, signaler) {
+    for (const { texte, noeud } of page.textes) {
+      for (const [motif, message] of MOTIFS) {
+        motif.lastIndex = 0;
+        let m;
+        while ((m = motif.exec(texte))) {
+          signaler({ regle: 'brouillon/texte-oublie', niveau: 'alerte', ligne: page.ligne(noeud), message, extrait: extrait(texte, m.index) });
+        }
+      }
+    }
+    for (const lien of page.tous('a[href]')) {
+      const href = lien.getAttribute('href') || '';
+      if (/^https?:\/\/(?:www\.)?(?:example|exemple)\.(?:com|org|fr)\b/i.test(href)) {
+        signaler({ regle: 'brouillon/lien-exemple', niveau: 'alerte', ligne: page.ligne(lien), message: 'Lien vers une adresse d’exemple.', extrait: href });
+      }
+    }
+  },
+};

@@ -1,0 +1,168 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { controlerHtml, controlerDossier, rapportTexte } from '../src/index.js';
+import { siretValide, sirenValide } from '../src/regles/legal.js';
+
+const ici = path.dirname(fileURLToPath(import.meta.url));
+const cli = path.join(ici, '..', 'bin', 'controle-site-fr.js');
+const page = (corps, tete = '') => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Titre</title><meta name="description" content="Description de la page.">${tete}</head><body><h1>Titre</h1>${corps}</body></html>`;
+const regles = (html, options) => controlerHtml(html, options).map((p) => p.regle);
+
+function site(fichiers) {
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'controle-'));
+  for (const [nom, contenu] of Object.entries(fichiers)) {
+    fs.mkdirSync(path.dirname(path.join(dossier, nom)), { recursive: true });
+    fs.writeFileSync(path.join(dossier, nom), contenu);
+  }
+  return dossier;
+}
+
+test('une page propre ne déclenche rien', () => {
+  assert.deepEqual(regles(page('<p>Bonjour&nbsp;! Voici «&nbsp;notre atelier&nbsp;»&nbsp;: ouvert du lundi au vendredi…</p>')), []);
+});
+
+test('typographie : espace manquante avant un signe double', () => {
+  assert.deepEqual(regles(page('<p>Bonjour! Ça va?</p>')), ['typo/espace-avant-ponctuation', 'typo/espace-avant-ponctuation']);
+  assert.deepEqual(regles(page('<p>Horaires: 9 h</p>')), ['typo/espace-avant-ponctuation']);
+});
+
+test('typographie : espace ordinaire avant un signe double', () => {
+  assert.deepEqual(regles(page('<p>Bonjour ! Horaires : 9 h</p>')), ['typo/espace-insecable', 'typo/espace-insecable']);
+});
+
+test('typographie : espaces fines et insécables acceptées', () => {
+  assert.deepEqual(regles(page('<p>Bonjour ! Bonjour ? Oui&#8239;; non&#160;: « ok »</p>')), []);
+});
+
+test('typographie : pas de faux positifs sur heures, adresses et code', () => {
+  const html = page('<p>Ouvert de 9:30 à 18:00, format 16:9. Voir https://exemple-site.fr/page?id=3 !</p><pre>a: b;</pre><code>x? y: z;</code><script>var a = b ? c : d;</script>');
+  assert.deepEqual(regles(html), ['typo/espace-insecable']);
+});
+
+test('typographie : guillemets et points de suspension', () => {
+  assert.deepEqual(regles(page('<p>Il a dit "oui"... puis «non».</p>')).sort(), ['typo/espace-apres-guillemet', 'typo/espace-avant-ponctuation', 'typo/guillemets-droits', 'typo/points-de-suspension']);
+});
+
+test('typographie : ignorée hors du français', () => {
+  assert.deepEqual(regles(page('<p lang="en">Hello! How are you?</p>')), []);
+  assert.deepEqual(regles(page('<p>Hello!</p>').replace('lang="fr"', 'lang="en"')), []);
+  assert.deepEqual(regles(page('<p data-controle="ignorer">Hello!</p>')), []);
+});
+
+test('structure : langue, viewport, titre, description, h1', () => {
+  const r = regles('<html><head></head><body><p>Texte</p></body></html>');
+  for (const attendu of ['page/langue', 'page/telephone', 'page/titre', 'page/description', 'page/h1', 'page/encodage']) assert.ok(r.includes(attendu), attendu);
+});
+
+test('brouillon : textes oubliés', () => {
+  assert.deepEqual(regles(page('<p>Lorem ipsum dolor sit amet</p>')), ['brouillon/texte-oublie']);
+  assert.deepEqual(regles(page('<p>Votre texte ici</p>')), ['brouillon/texte-oublie']);
+  assert.deepEqual(regles(page('<p>Bonjour {{ prenom }}</p>')), ['brouillon/texte-oublie']);
+  assert.ok(regles(page('<p><a href="tel:+33123456789">01 23 45 67 89</a></p>')).includes('brouillon/texte-oublie'));
+  assert.deepEqual(regles(page('<p>Un todo-list en bois, un taxi</p>')), []);
+});
+
+test('images : texte alternatif', () => {
+  assert.deepEqual(regles(page('<img src="a.jpg">')), ['images/alt-absent']);
+  assert.deepEqual(regles(page('<img src="a.jpg" alt="">')), []);
+  assert.deepEqual(regles(page('<img src="a.jpg" alt="IMG_2034.jpg">')), ['images/alt-inutile']);
+  assert.ok(regles(page('<a href="https://site.fr"><img src="a.jpg" alt=""></a>')).includes('images/alt-vide-dans-lien'));
+});
+
+test('liens : téléphone, e-mail, lien vide, ancre', () => {
+  assert.deepEqual(regles(page('<a href="tel:+33 5 45 00 00 00">Appeler</a>')), []);
+  assert.deepEqual(regles(page('<a href="tel:appel">Appeler</a>')), ['liens/telephone']);
+  assert.deepEqual(regles(page('<a href="mailto:contact@">Écrire</a>')), ['liens/courriel']);
+  assert.deepEqual(regles(page('<a href="mailto:contact@menuiserie-durand.fr?subject=Devis">Écrire</a>')), []);
+  assert.deepEqual(regles(page('<a href="#">Lien</a>')), ['liens/vide']);
+  assert.deepEqual(regles(page('<a href="#contact">Lien</a>')), ['liens/ancre-absente']);
+  assert.deepEqual(regles(page('<a href="#contact">Lien</a><div id="contact"></div>')), []);
+  assert.deepEqual(regles(page('<a href="https://site.fr"><svg></svg></a>')), ['liens/sans-nom']);
+  assert.deepEqual(regles(page('<a href="https://site.fr" aria-label="Notre page"><svg></svg></a>')), []);
+});
+
+test('téléphone : numéro non cliquable', () => {
+  assert.deepEqual(regles(page('<p>Tél. 05 45 00 00 00</p>')), ['telephone/non-cliquable']);
+  assert.deepEqual(regles(page('<p>Tél. <a href="tel:+33545000000">05 45 00 00 00</a></p>')), []);
+  assert.deepEqual(regles(page('<p>Référence 1234567890123</p>')), []);
+});
+
+test('formulaires : étiquettes et données personnelles', () => {
+  const r = regles(page('<form><input type="email" name="e"></form>'));
+  assert.deepEqual(r.sort(), ['formulaires/champ-sans-nom', 'formulaires/donnees-personnelles']);
+  assert.deepEqual(regles(page('<input name="_honey" tabindex="-1" aria-hidden="true">')), []);
+  assert.deepEqual(regles(page('<form><label>E-mail <input type="email"></label></form><a href="confidentialite.html">Politique de confidentialité</a>')), []);
+});
+
+test('légal : clé de contrôle SIREN et SIRET', () => {
+  assert.equal(sirenValide('732829320'), true);
+  assert.equal(sirenValide('732829321'), false);
+  assert.equal(siretValide('73282932000074'), true);
+  assert.equal(siretValide('12345678900011'), false);
+  assert.equal(siretValide('35600000000015'), true); // La Poste : somme des chiffres multiple de 5
+  assert.equal(siretValide('35600000000016'), false);
+  assert.deepEqual(regles(page('<p>SIRET&nbsp;: 732 829 320 00074</p>')), []);
+  assert.deepEqual(regles(page('<p>SIRET&nbsp;: 732 829 320 00075</p>')), ['legal/numero-invalide']);
+  assert.deepEqual(regles(page('<p>RCS Angoulême 732 829 321</p>')), ['legal/numero-invalide']);
+});
+
+test('option ignorer : une règle ou toute une famille', () => {
+  assert.deepEqual(regles(page('<p>Bonjour!</p>'), { ignorer: ['typo'] }), []);
+  assert.deepEqual(regles(page('<p>Bonjour! "oui"</p>'), { ignorer: ['typo/guillemets-droits'] }), ['typo/espace-avant-ponctuation']);
+});
+
+test('dossier : liens cassés, images, titres en double, mentions légales', () => {
+  const dossier = site({
+    'index.html': page('<a href="contact.html">Contact</a> <a href="absent.html">Absent</a> <a href="/sous/">Sous-dossier</a> <a href="contact.html#plan">Plan</a><img src="photo.png" alt="Photo">'),
+    'contact.html': page('<p>Contact</p>'),
+    'sous/index.html': page('<a href="../index.html">Accueil</a><link rel="stylesheet" href="../style.css">'),
+  });
+  const resultat = controlerDossier(dossier);
+  const r = resultat.problemes.map((p) => `${p.fichier} ${p.regle}`);
+  assert.equal(resultat.pages.length, 3);
+  assert.ok(r.includes('index.html liens/page-introuvable'));
+  assert.ok(r.includes('index.html liens/ancre-absente'));
+  assert.ok(r.includes('index.html images/fichier-absent'));
+  assert.ok(r.includes('sous/index.html liens/fichier-introuvable'));
+  assert.ok(r.includes('index.html legal/mentions-legales'));
+  assert.equal(r.filter((x) => x.endsWith('page/titre-en-double')).length, 2);
+  assert.equal(r.filter((x) => x.endsWith('liens/page-introuvable')).length, 1);
+  assert.match(rapportTexte(resultat), /3 pages contrôlées/);
+});
+
+test('dossier : fichier de configuration et exclusions', () => {
+  const dossier = site({
+    'index.html': page('<p>Bonjour!</p><a href="mentions-legales.html">Mentions légales</a><p>SIRET&nbsp;: 732 829 320 00074</p>'),
+    'mentions-legales.html': page('<p>Mentions</p>').replace('<title>Titre</title>', '<title>Mentions légales</title>'),
+    'brouillons/essai.html': '<p>Lorem ipsum</p>',
+    '.controle-site-fr.json': JSON.stringify({ ignorer: ['typo'], exclure: ['brouillons'] }),
+  });
+  const resultat = controlerDossier(dossier);
+  assert.deepEqual(resultat.pages, ['index.html', 'mentions-legales.html']);
+  assert.deepEqual(resultat.problemes, []);
+});
+
+test('exemples fournis : le site propre passe, le site avec erreurs échoue', () => {
+  const propre = controlerDossier(path.join(ici, '..', 'exemples', 'site-propre'));
+  assert.deepEqual(propre.problemes, []);
+  const erreurs = controlerDossier(path.join(ici, '..', 'exemples', 'site-avec-erreurs'));
+  assert.ok(erreurs.total.alerte >= 8);
+  assert.ok(!erreurs.problemes.some((p) => p.regle.startsWith('images/') && p.extrait === 'images/atelier-srcset.png'));
+  assert.ok(erreurs.problemes.some((p) => p.regle === 'images/floue'));
+});
+
+test('ligne de commande : codes de sortie et JSON', () => {
+  const propre = spawnSync(process.execPath, [cli, path.join(ici, '..', 'exemples', 'site-propre')]);
+  assert.equal(propre.status, 0);
+  const erreurs = spawnSync(process.execPath, [cli, path.join(ici, '..', 'exemples', 'site-avec-erreurs'), '--json']);
+  assert.equal(erreurs.status, 1);
+  assert.ok(JSON.parse(erreurs.stdout).total.alerte > 0);
+  assert.equal(spawnSync(process.execPath, [cli]).status, 2);
+  assert.equal(spawnSync(process.execPath, [cli, '/dossier/qui/n/existe/pas']).status, 2);
+  assert.match(execFileSync(process.execPath, [cli, '--version']).toString(), /^\d+\.\d+\.\d+/);
+});

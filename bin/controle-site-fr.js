@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import { controlerDossier, rapportTexte } from '../src/index.js';
+
+const AIDE = `controle-site-fr — contrôle qualité d'un site statique en français
+
+Usage :
+  npx controle-site-fr <dossier> [options]
+
+Options :
+  --json               rapport au format JSON
+  --strict             code de sortie 1 aussi pour les avertissements
+  --niveau <niveau>    n'afficher qu'à partir de : alerte, avertissement ou info (défaut : info)
+  --ignorer <règles>   règles à ignorer, séparées par des virgules (ex. typo,liens/http)
+  --exclure <chemins>  dossiers ou fichiers à ne pas contrôler, séparés par des virgules
+  --particulier        site non professionnel : pas de contrôle des mentions légales
+  --sans-couleur       rapport sans couleurs
+  -v, --version        numéro de version
+  -h, --help           cette aide
+
+Code de sortie : 0 si aucune alerte, 1 s'il y en a, 2 en cas d'erreur d'utilisation.`;
+
+const args = process.argv.slice(2);
+const options = { ignorer: [], exclure: [] };
+let dossier;
+let json = false;
+let strict = false;
+let niveauMin = 'info';
+let couleur = process.stdout.isTTY && !process.env.NO_COLOR;
+
+const liste = (valeur) => (valeur || '').split(',').map((s) => s.trim()).filter(Boolean);
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (a === '-h' || a === '--help') {
+    console.log(AIDE);
+    process.exit(0);
+  } else if (a === '-v' || a === '--version') {
+    console.log(JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
+    process.exit(0);
+  } else if (a === '--json') json = true;
+  else if (a === '--strict') strict = true;
+  else if (a === '--sans-couleur') couleur = false;
+  else if (a === '--particulier') options.professionnel = false;
+  else if (a === '--niveau') niveauMin = args[++i];
+  else if (a === '--ignorer') options.ignorer.push(...liste(args[++i]));
+  else if (a === '--exclure') options.exclure.push(...liste(args[++i]));
+  else if (a.startsWith('-')) {
+    console.error(`Option inconnue : ${a}\n\n${AIDE}`);
+    process.exit(2);
+  } else if (!dossier) dossier = a;
+  else {
+    console.error('Un seul dossier à la fois.');
+    process.exit(2);
+  }
+}
+if (!['alerte', 'avertissement', 'info'].includes(niveauMin)) {
+  console.error('--niveau attend : alerte, avertissement ou info.');
+  process.exit(2);
+}
+if (!dossier) {
+  console.error(AIDE);
+  process.exit(2);
+}
+
+try {
+  const resultat = controlerDossier(dossier, options);
+  if (resultat.pages.length === 0) {
+    console.error(`Aucune page HTML trouvée dans ${dossier}.`);
+    process.exit(2);
+  }
+  console.log(json ? JSON.stringify(resultat, null, 2) : rapportTexte(resultat, { couleur, niveauMin }));
+  process.exit(resultat.total.alerte > 0 || (strict && resultat.total.avertissement > 0) ? 1 : 0);
+} catch (erreur) {
+  console.error(`Erreur : ${erreur.message}`);
+  process.exit(2);
+}
