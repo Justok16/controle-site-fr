@@ -1,5 +1,7 @@
 # controle-site-fr
 
+[![npm](https://img.shields.io/npm/v/controle-site-fr)](https://www.npmjs.com/package/controle-site-fr) [![Tests](https://github.com/Justok16/controle-site-fr/actions/workflows/ci.yml/badge.svg)](https://github.com/Justok16/controle-site-fr/actions/workflows/ci.yml) [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
 **Le contrôle qualité d'un site en français, avant sa mise en ligne.**
 
 Une commande, zéro réglage : l'outil lit toutes les pages HTML d'un dossier et signale ce qu'un relecteur pressé laisse passer — le « lorem ipsum » oublié, le lien cassé, la photo floue, le numéro de téléphone qu'on ne peut pas toucher du doigt, l'espace qui manque avant le point d'interrogation, le SIRET avec une faute de frappe.
@@ -13,7 +15,7 @@ Il est pensé pour les sites vitrines d'artisans, de commerçants et d'associati
 Il faut [Node.js](https://nodejs.org/fr) 18 ou plus récent.
 
 ```bash
-npx github:Justok16/controle-site-fr mon-site/
+npx controle-site-fr mon-site/
 ```
 
 `mon-site/` est le dossier qui contient vos fichiers `.html`.
@@ -98,7 +100,7 @@ Pour qu'un passage précis ne soit pas contrôlé, ajoutez-lui `data-controle="i
 - uses: actions/setup-node@v4
   with:
     node-version: 22
-- run: npx github:Justok16/controle-site-fr public/
+- run: npx controle-site-fr public/
 ```
 
 Le déploiement s'arrête s'il reste une alerte.
