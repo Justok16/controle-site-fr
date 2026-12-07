@@ -54,3 +54,10 @@ input[type="text"]:focus-visible { outline: 3px solid var(--conseil); outline-of
 .verdict.faux { background: var(--alerte-fond); border-color: transparent; }
 .verdict small { display: block; font-weight: 400; color: var(--doux); margin-top: .35rem; }
 ol.liste li, ul.liste li { margin-bottom: .5rem; }
+.adresse { margin: 2rem 0 0; }
+.adresse .rang { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .4rem; }
+.adresse input[type="text"] { flex: 1 1 16rem; max-width: none; font-size: 1.1rem; }
+button:disabled { opacity: .6; cursor: progress; }
+.ou { margin: 0 0 1rem; }
+.zone { margin-top: 1.25rem; }
+#note { margin: .75rem 0 0; }

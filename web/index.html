@@ -26,7 +26,16 @@
 </header>
 
 <main>
+  <form class="adresse" id="formulaire">
+    <label for="url">Adresse d’une page déjà en ligne</label>
+    <div class="rang">
+      <input type="text" id="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.mon-site.fr">
+      <button type="submit" id="lancer">Contrôler cette page</button>
+    </div>
+  </form>
+
   <div class="zone" id="zone">
+    <p class="ou"><strong>Le site n’est pas encore en ligne&nbsp;?</strong> Contrôlez le dossier entier, liens et images compris.</p>
     <div class="boutons">
       <button type="button" id="choisir">Choisir le dossier de mon site</button>
       <button type="button" class="second" id="exemple">Essayer avec un exemple</button>
@@ -39,11 +48,12 @@
     <summary>Je n’ai qu’une page&nbsp;: coller son code HTML</summary>
     <label for="html">Code HTML de la page</label>
     <textarea id="html" spellcheck="false"></textarea>
-    <button type="button" id="coller">Contrôler cette page</button>
+    <button type="button" id="coller">Contrôler ce code</button>
   </details>
 
   <section id="resultat" aria-live="polite" hidden>
     <p id="bilan"></p>
+    <p id="note" class="prive" hidden></p>
     <div id="liste"></div>
   </section>
 
@@ -64,7 +74,7 @@
 </main>
 
 <footer>
-  <p>Contrôle site FR, logiciel libre publié par Justok16. Cette page ne dépose aucun cookie et ne collecte aucune donnée. <a href="mentions-legales.html">Mentions légales</a></p>
+  <p>Contrôle site FR, logiciel libre publié par Justok16. Ce site ne dépose aucun cookie et ne garde aucune donnée. <a href="mentions-legales.html">Mentions légales</a></p>
 </footer>
 
 <script src="controle.js"></script>
@@ -98,6 +108,8 @@
       }
       liste.append(ul);
     }
+    $('note').hidden = !resultat.note;
+    $('note').textContent = resultat.note || '';
     $('resultat').hidden = false;
     $('resultat').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -106,6 +118,7 @@
     $('bilan').className = 'bloquant';
     $('bilan').textContent = message;
     $('liste').textContent = '';
+    $('note').hidden = true;
     $('resultat').hidden = false;
   }
 
@@ -126,6 +139,36 @@
       erreur(`Le contrôle a échoué : ${e.message}`);
     }
   }
+
+  // Une page déjà en ligne : le serveur va la lire, le contrôle se fait ici.
+  $('formulaire').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const adresse = $('url').value.trim();
+    if (!adresse) return erreur('Écrivez d’abord l’adresse de la page, par exemple www.mon-site.fr');
+    const bouton = $('lancer');
+    bouton.disabled = true;
+    bouton.textContent = 'Lecture de la page…';
+    try {
+      const reponse = await fetch('/api/page?url=' + encodeURIComponent(adresse));
+      const donnees = await reponse.json();
+      if (!reponse.ok) return erreur(donnees.erreur || 'Impossible de lire cette page.');
+      const resultat = ControleSiteFr.controlerTexte(donnees.html, { fichier: donnees.url });
+      for (const p of resultat.problemes) p.fichier = donnees.url;
+      const ligne = donnees.robots ? ControleSiteFr.robotsBloqueTout(donnees.robots) : 0;
+      if (ligne) {
+        resultat.problemes.push({ fichier: 'robots.txt', regle: 'referencement/robots-bloque-tout', niveau: 'alerte', ligne, message: 'Le fichier robots.txt interdit tout le site aux moteurs de recherche.', extrait: 'Disallow: /', aide: 'Utile pendant la construction, à retirer avant la mise en ligne : sinon Google n’affichera pas le site.' });
+        resultat.total.alerte++;
+      }
+      resultat.pages = [donnees.url];
+      resultat.note = 'Une seule page a été contrôlée. Les liens cassés, les images et la page de mentions légales se vérifient avec le dossier complet du site.';
+      afficher(resultat);
+    } catch (e) {
+      erreur('Impossible de lire cette page pour le moment. Réessayez dans un instant.');
+    } finally {
+      bouton.disabled = false;
+      bouton.textContent = 'Contrôler cette page';
+    }
+  });
 
   $('choisir').addEventListener('click', () => $('dossier').click());
   $('dossier').addEventListener('change', (ev) => {
