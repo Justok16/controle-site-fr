@@ -1,0 +1,27 @@
+name: L'outil signale une chose correcte
+description: Un faux positif (le signalement le plus utile).
+labels: ["faux positif"]
+body:
+  - type: textarea
+    id: html
+    attributes:
+      label: Le morceau de HTML concerné
+      description: Quelques lignes suffisent.
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Ce que l'outil a affiché
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce que vous attendiez
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Ligne de commande (npx controle-site-fr --version) ou « version en ligne »."

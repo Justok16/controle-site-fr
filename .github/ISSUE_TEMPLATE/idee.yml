@@ -1,0 +1,15 @@
+name: Idée de règle ou d'amélioration
+description: Une erreur fréquente que l'outil devrait repérer.
+labels: ["idée"]
+body:
+  - type: textarea
+    id: probleme
+    attributes:
+      label: L'erreur à repérer
+      description: Un exemple réel aide beaucoup.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Ce que l'outil devrait conseiller

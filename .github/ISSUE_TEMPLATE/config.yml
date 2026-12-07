@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Essayer l'outil en ligne
+    url: https://controle-site-fr.vercel.app/
+    about: Contrôler une page ou un dossier sans rien installer.
