@@ -213,3 +213,11 @@ test('SIRET de La Poste : siège (formule de Luhn) et établissements (somme mul
   assert.equal(siretValide('35600000049837'), true); // 3+5+6+4+9+8+3+7 = 45
   assert.equal(siretValide('35600000049838'), false);
 });
+
+test('annotations GitHub : « / » de fin retirés, sans ralentissement sur un chemin piégé', () => {
+  const resultat = { problemes: [{ niveau: 'alerte', fichier: 'index.html', ligne: 3, regle: 'x/y', message: 'm' }] };
+  assert.match(rapportGithub(resultat, { dossier: 'site///' }), /file=site\/index\.html,/);
+  const debut = Date.now();
+  rapportGithub(resultat, { dossier: `${'/'.repeat(100000)}a` });
+  assert.ok(Date.now() - debut < 1000);
+});

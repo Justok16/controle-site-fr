@@ -17,6 +17,13 @@ export const NIVEAUX = ['alerte', 'avertissement', 'info'];
 const DOSSIERS_IGNORES = new Set(['node_modules', '.git', '.github', '.vscode']);
 export const FICHIER_CONFIG = '.controle-site-fr.json';
 
+/** Retire les « / » de fin sans expression régulière (évite un ralentissement sur un chemin piégé). */
+function sansBarresFinales(texte) {
+  let fin = texte.length;
+  while (fin > 0 && texte[fin - 1] === '/') fin--;
+  return texte.slice(0, fin);
+}
+
 function estIgnoree(regle, ignorer) {
   return ignorer.some((motif) => regle === motif || regle.startsWith(`${motif}/`));
 }
@@ -25,7 +32,7 @@ function listerPages(dossier, exclure, relatif = '') {
   const pages = [];
   for (const entree of fs.readdirSync(path.join(dossier, relatif), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     const chemin = path.posix.join(relatif, entree.name);
-    if (exclure.some((motif) => chemin === motif || chemin.startsWith(`${motif.replace(/\/+$/, '')}/`))) continue;
+    if (exclure.some((motif) => chemin === motif || chemin.startsWith(`${sansBarresFinales(motif)}/`))) continue;
     if (entree.isDirectory()) {
       if (!DOSSIERS_IGNORES.has(entree.name)) pages.push(...listerPages(dossier, exclure, chemin));
     } else if (/\.html?$/i.test(entree.name)) pages.push(chemin);
