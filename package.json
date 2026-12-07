@@ -2,24 +2,64 @@
   "name": "controle-site-fr",
   "version": "0.3.0",
   "description": "Contrôle qualité d'un site statique en français : typographie, liens cassés, images floues, textes de brouillon oubliés, mentions légales, SIRET, accessibilité de base.",
-  "keywords": ["french", "francais", "typographie", "typography", "lint", "html", "static-site", "qualite", "accessibilite", "siret", "mentions-legales", "rgpd", "cli", "seo", "robots-txt", "github-action", "a11y", "linter", "france"],
+  "keywords": [
+    "french",
+    "francais",
+    "typographie",
+    "typography",
+    "lint",
+    "html",
+    "static-site",
+    "qualite",
+    "accessibilite",
+    "siret",
+    "mentions-legales",
+    "rgpd",
+    "cli",
+    "seo",
+    "robots-txt",
+    "github-action",
+    "a11y",
+    "linter",
+    "france"
+  ],
   "license": "MIT",
   "author": "Justok16",
   "type": "module",
-  "bin": { "controle-site-fr": "bin/controle-site-fr.js" },
+  "bin": {
+    "controle-site-fr": "bin/controle-site-fr.js"
+  },
   "exports": "./src/index.js",
-  "files": ["bin", "src", "README.md", "LICENSE", "CHANGELOG.md"],
-  "engines": { "node": ">=18" },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "test": "node --test",
-    "exemple": "node bin/controle-site-fr.js exemples/site-avec-erreurs"
+    "exemple": "node bin/controle-site-fr.js exemples/site-avec-erreurs",
+    "web": "node web/construire.js"
   },
-  "repository": { "type": "git", "url": "git+https://github.com/Justok16/controle-site-fr.git" },
-  "bugs": { "url": "https://github.com/Justok16/controle-site-fr/issues" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Justok16/controle-site-fr.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Justok16/controle-site-fr/issues"
+  },
   "homepage": "https://github.com/Justok16/controle-site-fr#readme",
   "dependencies": {
     "he": "^1.2.0",
     "image-size": "^2.0.2",
     "node-html-parser": "^7.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "path-browserify": "^1.0.1"
   }
 }

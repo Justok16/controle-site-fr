@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrôle site FR&nbsp;: vérifier son site avant la mise en ligne</title>
+<meta name="description" content="Outil gratuit et libre : liens cassés, textes de brouillon, mentions légales, SIRET, typographie française. Vos fichiers restent sur votre ordinateur.">
+<meta property="og:title" content="Contrôle site FR : vérifier son site avant la mise en ligne">
+<meta property="og:description" content="Liens cassés, « Lorem ipsum » oublié, mentions légales, SIRET, typographie française. Gratuit, libre, sans inscription.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4f3a'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --fond: #f6f3ec; --carte: #fffdf8; --encre: #1c2420; --doux: #55605a; --trait: #d9d3c4;
+    --vert: #1d4f3a; --vert-clair: #e3efe7;
+    --alerte: #a3261c; --alerte-fond: #fbe9e6; --attention: #8a5a00; --attention-fond: #fbf0d6; --conseil: #2a4f7a; --conseil-fond: #e6eef7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fond: #141a17; --carte: #1c2420; --encre: #ecefe9; --doux: #a9b3ac; --trait: #34403a;
+      --vert: #8fd0ad; --vert-clair: #20332a;
+      --alerte: #ff9d92; --alerte-fond: #3a1f1c; --attention: #f0c36a; --attention-fond: #35290f; --conseil: #9fc3ee; --conseil-fond: #1b2a3b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--encre); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main, header, footer { max-width: 54rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { padding-top: 3rem; }
+  h1 { font: 700 clamp(1.9rem, 5vw, 2.8rem)/1.15 Georgia, "Times New Roman", serif; margin: 0 0 .75rem; text-wrap: balance; }
+  h2 { font: 700 1.35rem/1.3 Georgia, "Times New Roman", serif; margin: 2.5rem 0 .75rem; }
+  h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  p { margin: 0 0 1rem; }
+  .chapo { font-size: 1.15rem; color: var(--doux); max-width: 40rem; }
+  a { color: var(--vert); }
+  .zone { background: var(--carte); border: 2px dashed var(--trait); border-radius: 14px; padding: 1.75rem 1.25rem; text-align: center; margin: 2rem 0 1rem; transition: border-color .15s, background .15s; }
+  .zone.survol { border-color: var(--vert); background: var(--vert-clair); }
+  .boutons { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-bottom: .75rem; }
+  button, .bouton { font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px; padding: .7rem 1.15rem; border: 2px solid var(--vert); background: var(--vert); color: var(--fond); }
+  button.second { background: transparent; color: var(--vert); }
+  button:focus-visible, a:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--conseil); outline-offset: 2px; }
+  .prive { color: var(--doux); font-size: .95rem; margin: 0; }
+  details { margin: 1rem 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  textarea { width: 100%; min-height: 9rem; margin: .75rem 0; padding: .75rem; font: .9rem/1.5 ui-monospace, Consolas, monospace; border: 1px solid var(--trait); border-radius: 10px; background: var(--carte); color: var(--encre); }
+  label { font-weight: 600; }
+  #bilan { font-size: 1.15rem; font-weight: 600; padding: 1rem 1.25rem; border-radius: 12px; background: var(--vert-clair); margin-top: 2rem; }
+  #bilan.bloquant { background: var(--alerte-fond); }
+  ul.problemes { list-style: none; margin: 0; padding: 0; }
+  ul.problemes li { background: var(--carte); border: 1px solid var(--trait); border-left-width: 6px; border-radius: 10px; padding: .75rem 1rem; margin-bottom: .6rem; }
+  li.alerte { border-left-color: var(--alerte); } li.avertissement { border-left-color: var(--attention); } li.info { border-left-color: var(--conseil); }
+  .niveau { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .1rem .5rem; border-radius: 6px; margin-right: .5rem; }
+  .alerte .niveau { color: var(--alerte); background: var(--alerte-fond); } .avertissement .niveau { color: var(--attention); background: var(--attention-fond); } .info .niveau { color: var(--conseil); background: var(--conseil-fond); }
+  .ligne, .regle { color: var(--doux); font-size: .85rem; font-family: ui-monospace, Consolas, monospace; }
+  .extrait { display: block; margin: .4rem 0 0; padding: .35rem .6rem; background: var(--fond); border-radius: 6px; font: .85rem/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  .aide { margin: .4rem 0 0; color: var(--doux); font-size: .95rem; }
+  .liste { padding-left: 1.2rem; } .liste li { margin-bottom: .35rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; padding: .1rem .35rem; }
+  footer { padding: 3rem 1.25rem 3rem; color: var(--doux); font-size: .92rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Votre site est prêt&nbsp;? Vérifiez-le avant de le mettre en ligne.</h1>
+  <p class="chapo" data-controle="ignorer">Liens cassés, «&nbsp;Lorem ipsum&nbsp;» oublié, numéro de téléphone non cliquable, mentions légales absentes, SIRET mal recopié, fautes de typographie française. Le rapport est en français, avec la ligne et la correction.</p>
+</header>
+
+<main>
+  <div class="zone" id="zone">
+    <div class="boutons">
+      <button type="button" id="choisir">Choisir le dossier de mon site</button>
+      <button type="button" class="second" id="exemple">Essayer avec un exemple</button>
+    </div>
+    <p class="prive">Ou glissez le dossier ici. Vos fichiers restent sur votre ordinateur&nbsp;: rien n’est envoyé sur internet.</p>
+    <input type="file" id="dossier" webkitdirectory multiple hidden aria-label="Dossier du site à contrôler">
+  </div>
+
+  <details>
+    <summary>Je n’ai qu’une page&nbsp;: coller son code HTML</summary>
+    <label for="html">Code HTML de la page</label>
+    <textarea id="html" spellcheck="false"></textarea>
+    <button type="button" id="coller">Contrôler cette page</button>
+  </details>
+
+  <section id="resultat" aria-live="polite" hidden>
+    <p id="bilan"></p>
+    <div id="liste"></div>
+  </section>
+
+  <h2>Ce qui est contrôlé</h2>
+  <ul class="liste">
+    <li><strong>Liens et images</strong>&nbsp;: page ou fichier introuvable, ancre inexistante, image sans description, image floue ou trop lourde.</li>
+    <li data-controle="ignorer"><strong>Brouillon oublié</strong>&nbsp;: «&nbsp;Lorem ipsum&nbsp;», notes TODO, «&nbsp;Votre texte ici&nbsp;», numéro ou e-mail d’exemple.</li>
+    <li><strong>Téléphone et formulaires</strong>&nbsp;: numéro non cliquable, champ sans étiquette, formulaire sans lien vers la politique de confidentialité.</li>
+    <li><strong>Mentions légales</strong>&nbsp;: page absente, numéro SIREN ou SIRET dont la clé de contrôle est fausse.</li>
+    <li><strong>Référencement</strong>&nbsp;: titre et description, robots.txt qui cache tout le site, plan du site faux ou incomplet.</li>
+    <li><strong>Typographie française</strong>&nbsp;: espaces avant «&nbsp;:&nbsp;», «&nbsp;;&nbsp;», «&nbsp;!&nbsp;», «&nbsp;?&nbsp;», guillemets, apostrophes.</li>
+  </ul>
+  <p>Les règles légales sont une aide à la relecture, pas un avis juridique.</p>
+
+  <h2>Pour les développeurs</h2>
+  <p>Le même outil existe en ligne de commande et en action GitHub&nbsp;: <code>npx controle-site-fr mon-site</code></p>
+  <p>Il est libre (licence MIT). Le code, la liste complète des règles et les tickets sont sur <a href="https://github.com/Justok16/controle-site-fr">GitHub</a>, le paquet sur <a href="https://www.npmjs.com/package/controle-site-fr">npm</a>. Un faux positif, une idée de règle&nbsp;? <a href="https://github.com/Justok16/controle-site-fr/issues">Ouvrez un ticket</a>.</p>
+</main>
+
+<footer>
+  <p>Contrôle site FR, logiciel libre publié par Justok16. Cette page ne dépose aucun cookie et ne collecte aucune donnée. <a href="mentions-legales.html">Mentions légales</a></p>
+</footer>
+
+<script src="controle.js"></script>
+<script>
+(() => {
+  const NOMS = { alerte: 'Alerte', avertissement: 'Attention', info: 'Conseil' };
+  const IGNORES = /(^|\/)(node_modules|\.git|\.github|\.vscode)\//;
+  const UTILES = /\.(html?|xml|txt|json|png|jpe?g|gif|webp|svg|avif|ico|pdf|css|js)$/i;
+  const $ = (id) => document.getElementById(id);
+  const el = (nom, classe, texte) => { const e = document.createElement(nom); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; };
+  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+
+  function afficher(resultat) {
+    const { total, problemes, pages } = resultat;
+    const bilan = $('bilan');
+    bilan.className = total.alerte ? 'bloquant' : '';
+    bilan.textContent = `${pluriel(pages.length, 'page')} ${pages.length > 1 ? 'contrôlées' : 'contrôlée'} : ${pluriel(total.alerte, 'alerte')}, ${pluriel(total.avertissement, 'avertissement')}, ${pluriel(total.info, 'conseil')}. ` + (total.alerte ? 'À corriger avant la mise en ligne.' : 'Rien de bloquant : le site peut être mis en ligne.');
+    const liste = $('liste');
+    liste.textContent = '';
+    const parFichier = new Map();
+    for (const p of problemes) { if (!parFichier.has(p.fichier)) parFichier.set(p.fichier, []); parFichier.get(p.fichier).push(p); }
+    for (const [fichier, groupe] of parFichier) {
+      liste.append(el('h3', '', fichier));
+      const ul = el('ul', 'problemes');
+      for (const p of groupe) {
+        const li = el('li', p.niveau);
+        li.append(el('span', 'niveau', NOMS[p.niveau]), el('span', 'ligne', p.ligne ? `ligne ${p.ligne} ` : ''), document.createTextNode(p.message + ' '), el('span', 'regle', p.regle));
+        if (p.extrait) li.append(el('span', 'extrait', p.extrait));
+        if (p.aide) li.append(el('p', 'aide', p.aide));
+        ul.append(li);
+      }
+      liste.append(ul);
+    }
+    $('resultat').hidden = false;
+    $('resultat').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function erreur(message) {
+    $('bilan').className = 'bloquant';
+    $('bilan').textContent = message;
+    $('liste').textContent = '';
+    $('resultat').hidden = false;
+  }
+
+  // Retire le dossier commun (« mon-site/index.html » → « index.html »).
+  function sansRacine(fichiers) {
+    const premiers = new Set(fichiers.map((f) => f.chemin.split('/')[0]));
+    if (premiers.size === 1 && fichiers.every((f) => f.chemin.includes('/'))) for (const f of fichiers) f.chemin = f.chemin.slice(f.chemin.indexOf('/') + 1);
+    return fichiers;
+  }
+
+  async function controler(entrees) {
+    try {
+      const gardes = entrees.filter((e) => !IGNORES.test(`/${e.chemin}`) && UTILES.test(e.chemin));
+      if (!gardes.some((e) => /\.html?$/i.test(e.chemin))) return erreur('Aucune page HTML dans ce dossier. Choisissez le dossier qui contient index.html.');
+      const fichiers = sansRacine(await Promise.all(gardes.map(async (e) => ({ chemin: e.chemin, octets: new Uint8Array(await e.fichier.arrayBuffer()) }))));
+      afficher(ControleSiteFr.controlerFichiers(fichiers));
+    } catch (e) {
+      erreur(`Le contrôle a échoué : ${e.message}`);
+    }
+  }
+
+  $('choisir').addEventListener('click', () => $('dossier').click());
+  $('dossier').addEventListener('change', (ev) => {
+    controler([...ev.target.files].map((f) => ({ chemin: f.webkitRelativePath || f.name, fichier: f })));
+    ev.target.value = '';
+  });
+
+  // Glisser-déposer d'un dossier.
+  const zone = $('zone');
+  const lire = (entree, chemin, sortie) => new Promise((ok) => {
+    if (entree.isFile) entree.file((f) => { sortie.push({ chemin: chemin + entree.name, fichier: f }); ok(); }, ok);
+    else if (entree.isDirectory) {
+      const lecteur = entree.createReader();
+      const suite = () => lecteur.readEntries(async (lot) => {
+        if (!lot.length) return ok();
+        await Promise.all(lot.map((e) => lire(e, `${chemin}${entree.name}/`, sortie)));
+        suite();
+      }, ok);
+      suite();
+    } else ok();
+  });
+  for (const nom of ['dragenter', 'dragover']) zone.addEventListener(nom, (ev) => { ev.preventDefault(); zone.classList.add('survol'); });
+  for (const nom of ['dragleave', 'drop']) zone.addEventListener(nom, (ev) => { ev.preventDefault(); zone.classList.remove('survol'); });
+  zone.addEventListener('drop', async (ev) => {
+    const entrees = [...ev.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+    const sortie = [];
+    await Promise.all(entrees.map((e) => lire(e, '', sortie)));
+    controler(sortie);
+  });
+
+  $('coller').addEventListener('click', () => {
+    const html = $('html').value;
+    if (!html.trim()) return erreur('Collez d’abord le code HTML de la page.');
+    try { afficher(ControleSiteFr.controlerTexte(html)); } catch (e) { erreur(`Le contrôle a échoué : ${e.message}`); }
+  });
+
+  const EXEMPLE = {
+    'index.html': '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<title>Boulangerie Martin</title>\n</head>\n<body>\n<h1>Boulangerie Martin</h1>\n<p>Ouvert tous les jours ! Appelez-nous au 05 45 00 00 00.</p>\n<p>Lorem ipsum dolor sit amet.</p>\n<img src="images/pain.jpg">\n<a href="tarifs.html">Nos tarifs</a>\n<p>SIRET : 123 456 789 00011</p>\n</body>\n</html>\n',
+    'robots.txt': 'User-agent: *\nDisallow: /\n',
+  };
+  $('exemple').addEventListener('click', () => {
+    const encodeur = new TextEncoder();
+    afficher(ControleSiteFr.controlerFichiers(Object.entries(EXEMPLE).map(([chemin, texte]) => ({ chemin, octets: encodeur.encode(texte) }))));
+  });
+})();
+</script>
+</body>
+</html>
