@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.3.1 — 7 décembre 2026
+
+- Version en ligne : https://controle-site-fr.vercel.app/ (le même contrôle, dans le navigateur, sans rien installer).
+
 ## 0.3.0 — 7 décembre 2026
 
 - Plan du site (`sitemap.xml`) : avertissement `referencement/plan-page-introuvable` quand il cite une page qui n'existe pas, conseil `referencement/plan-page-oubliee` quand il oublie une page, conseil `referencement/plan-absent` quand il n'y en a pas. Les pages `noindex` et les pages d'erreur (`404.html`) ne sont pas réclamées.

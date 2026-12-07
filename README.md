@@ -6,6 +6,8 @@
 
 Une commande, zéro réglage : l'outil lit toutes les pages HTML d'un dossier et signale ce qu'un relecteur pressé laisse passer — le « lorem ipsum » oublié, le lien cassé, la photo floue, le numéro de téléphone qu'on ne peut pas toucher du doigt, l'espace qui manque avant le point d'interrogation, le SIRET avec une faute de frappe.
 
+**Sans rien installer :** la [version en ligne](https://controle-site-fr.vercel.app/) fait le même contrôle dans le navigateur. On choisit le dossier de son site ; les fichiers ne quittent pas l'ordinateur.
+
 Il est pensé pour les sites vitrines d'artisans, de commerçants et d'associations : des sites simples, en français, où chaque détail se voit.
 
 > *English summary:* a zero-config command-line checker for static websites written in French. It catches French typography mistakes (non-breaking spaces before `: ; ! ?`, guillemets), leftover placeholder text, broken internal links, undersized images, non-clickable phone numbers, unlabeled form fields, and missing or mistyped French legal notices (SIREN/SIRET checksum). Messages are in plain French.

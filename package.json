@@ -1,6 +1,6 @@
 {
   "name": "controle-site-fr",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Contrôle qualité d'un site statique en français : typographie, liens cassés, images floues, textes de brouillon oubliés, mentions légales, SIRET, accessibilité de base.",
   "keywords": [
     "french",
@@ -52,7 +52,7 @@
   "bugs": {
     "url": "https://github.com/Justok16/controle-site-fr/issues"
   },
-  "homepage": "https://github.com/Justok16/controle-site-fr#readme",
+  "homepage": "https://controle-site-fr.vercel.app/",
   "dependencies": {
     "he": "^1.2.0",
     "image-size": "^2.0.2",
