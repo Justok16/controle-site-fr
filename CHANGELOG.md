@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.3.3 — 7 décembre 2026
+
+- Sécurité : les « / » en fin de chemin sont retirés sans expression régulière, qui pouvait devenir très lente sur un chemin piégé (alertes CodeQL).
+- Mise à jour de node-html-parser (7.1 → 9.0.10). Rapports identiques sur les exemples.
+- Projet : analyse OpenSSF Scorecard, CodeQL, Dependabot, politique de sécurité et modèles de tickets.
+
 ## 0.3.2 — 7 décembre 2026
 
 - Correction : le SIRET du siège de La Poste (356 000 000 00048) était signalé à tort comme invalide.
