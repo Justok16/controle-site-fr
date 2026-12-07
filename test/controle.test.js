@@ -207,3 +207,9 @@ test('référencement : plan du site (sitemap.xml)', () => {
   assert.deepEqual(ref(controlerDossier(site({ ...fichiers, 'sitemap.xml': plan('https://exemple.fr/index.html', 'https://exemple.fr/tarifs.html', 'https://exemple.fr/blog') }))), ['contact.html:1 referencement/plan-page-oubliee', 'sitemap.xml:4 referencement/plan-page-introuvable']);
   assert.deepEqual(ref(controlerDossier(site({ ...fichiers, 'sitemap.xml': '<sitemapindex><sitemap><loc>https://exemple.fr/plan-1.xml</loc></sitemap></sitemapindex>' }))), []);
 });
+
+test('SIRET de La Poste : siège (formule de Luhn) et établissements (somme multiple de 5)', () => {
+  assert.equal(siretValide('35600000000048'), true); // siège
+  assert.equal(siretValide('35600000049837'), true); // 3+5+6+4+9+8+3+7 = 45
+  assert.equal(siretValide('35600000049838'), false);
+});

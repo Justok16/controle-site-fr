@@ -16,9 +16,9 @@ export function luhn(chiffres) {
 
 export function siretValide(siret) {
   if (!/^\d{14}$/.test(siret)) return false;
-  // La Poste (SIREN 356 000 000) : la somme des chiffres doit être un multiple de 5.
-  if (siret.startsWith('356000000')) return [...siret].reduce((s, c) => s + Number(c), 0) % 5 === 0;
-  return luhn(siret);
+  if (luhn(siret)) return true;
+  // La Poste (SIREN 356 000 000) : hors siège, c'est la somme des chiffres qui doit être un multiple de 5.
+  return siret.startsWith('356000000') && [...siret].reduce((s, c) => s + Number(c), 0) % 5 === 0;
 }
 
 export function sirenValide(siren) {

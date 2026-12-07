@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.3.2 — 7 décembre 2026
+
+- Correction : le SIRET du siège de La Poste (356 000 000 00048) était signalé à tort comme invalide.
+- Version en ligne : pages « Vérifier un SIRET » et « Liste de contrôle avant mise en ligne ».
+
 ## 0.3.1 — 7 décembre 2026
 
 - Version en ligne : https://controle-site-fr.vercel.app/ (le même contrôle, dans le navigateur, sans rien installer).

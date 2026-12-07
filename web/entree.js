@@ -13,3 +13,5 @@ export function controlerTexte(html, options = {}) {
   const problemes = controlerHtml(html, options);
   return { pages: ['page.html'], problemes, total: compter(problemes) };
 }
+
+export { siretValide, sirenValide } from '../src/regles/legal.js';

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vérifier un numéro SIRET ou SIREN (clé de contrôle)</title>
+<meta name="description" content="Collez un numéro SIRET ou SIREN : la clé de contrôle est vérifiée tout de suite, dans votre navigateur. Gratuit, sans inscription.">
+<meta property="og:title" content="Vérifier un numéro SIRET ou SIREN">
+<meta property="og:description" content="Une faute de frappe dans un SIRET se détecte en une seconde, grâce à sa clé de contrôle.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4f3a'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="fil" aria-label="Outils"><a href="./">Contrôler tout un site</a><a href="checklist-mise-en-ligne.html">Liste de contrôle avant mise en ligne</a></nav>
+<header>
+  <h1>Vérifier un numéro SIRET ou SIREN</h1>
+  <p class="chapo">Une faute de frappe dans un SIRET se détecte en une seconde, grâce à sa clé de contrôle. Collez le numéro tel qu’il est écrit sur le site, le devis ou la facture.</p>
+</header>
+<main>
+  <p><label for="numero">Numéro SIRET (14&nbsp;chiffres) ou SIREN (9&nbsp;chiffres)</label></p>
+  <input type="text" id="numero" inputmode="numeric" autocomplete="off" placeholder="732 829 320 00074" aria-describedby="verdict">
+  <p class="verdict" id="verdict" aria-live="polite">Le résultat s’affichera ici.</p>
+  <p class="prive">Le numéro reste dans votre navigateur&nbsp;: rien n’est envoyé sur internet.</p>
+
+  <h2>Ce que ce contrôle dit, et ce qu’il ne dit pas</h2>
+  <p>Il dit si le numéro est <strong>bien formé</strong>&nbsp;: le bon nombre de chiffres, et une clé de contrôle juste. Un chiffre faux ou deux chiffres voisins inversés sont presque toujours repérés.</p>
+  <p>Il ne dit pas si l’entreprise <strong>existe</strong>. Pour cela, cherchez le numéro dans l’<a href="https://annuaire-entreprises.data.gouv.fr/">Annuaire des Entreprises</a>, le service public officiel.</p>
+
+  <h2>Comment marche la clé de contrôle</h2>
+  <ol class="liste">
+    <li>On part du dernier chiffre et on remonte vers la gauche.</li>
+    <li>Un chiffre sur deux est doublé, en commençant par l’avant-dernier. Si le double dépasse 9, on lui retire 9.</li>
+    <li>On additionne tout. Le numéro est bien formé si la somme est un multiple de 10.</li>
+  </ol>
+  <p>C’est la formule de Luhn, la même que pour les cartes bancaires. Le SIREN (9&nbsp;chiffres) désigne l’entreprise. Le SIRET (14&nbsp;chiffres) est le SIREN suivi de 5&nbsp;chiffres qui désignent l’établissement. Une exception&nbsp;: pour les établissements de La Poste (SIREN 356&nbsp;000&nbsp;000), hors siège, c’est la somme simple des chiffres qui doit être un multiple de 5.</p>
+
+  <h2>Contrôler tout un site d’un coup</h2>
+  <p>Le SIRET affiché sur un site est souvent recopié à la main. <a href="./">Contrôle site FR</a> vérifie le SIRET, les mentions légales, les liens cassés et les textes de brouillon de toutes les pages d’un site, avant sa mise en ligne. C’est un logiciel libre et gratuit.</p>
+</main>
+<footer>
+  <p>Contrôle site FR, logiciel libre publié par Justok16. Cette page ne dépose aucun cookie et ne collecte aucune donnée. <a href="mentions-legales.html">Mentions légales</a></p>
+</footer>
+<script src="controle.js"></script>
+<script>
+(() => {
+  const champ = document.getElementById('numero');
+  const verdict = document.getElementById('verdict');
+  const dire = (classe, texte, detail) => {
+    verdict.className = 'verdict' + (classe ? ' ' + classe : '');
+    verdict.textContent = texte;
+    if (detail) { const s = document.createElement('small'); s.textContent = detail; verdict.append(s); }
+  };
+  const tva = (siren) => 'FR' + String((12 + 3 * (Number(siren) % 97)) % 97).padStart(2, '0') + siren;
+  champ.addEventListener('input', () => {
+    const brut = champ.value.trim();
+    const chiffres = brut.replace(/[\s.  -]/g, '');
+    if (!brut) return dire('', 'Le résultat s’affichera ici.');
+    if (/\D/.test(chiffres)) return dire('faux', 'Un SIRET ne contient que des chiffres.');
+    if (chiffres.length === 14) {
+      return ControleSiteFr.siretValide(chiffres)
+        ? dire('bon', 'SIRET bien formé : la clé de contrôle est juste.', 'SIREN de l’entreprise : ' + chiffres.slice(0, 9) + '. Numéro de TVA intracommunautaire calculé : ' + tva(chiffres.slice(0, 9)) + ' (si l’entreprise est assujettie à la TVA).')
+        : dire('faux', 'SIRET mal formé : la clé de contrôle ne correspond pas.', 'Il y a sans doute une faute de frappe. Comparez chiffre par chiffre avec un document officiel.');
+    }
+    if (chiffres.length === 9) {
+      return ControleSiteFr.sirenValide(chiffres)
+        ? dire('bon', 'SIREN bien formé : la clé de contrôle est juste.', 'Numéro de TVA intracommunautaire calculé : ' + tva(chiffres) + ' (si l’entreprise est assujettie à la TVA).')
+        : dire('faux', 'SIREN mal formé : la clé de contrôle ne correspond pas.', 'Il y a sans doute une faute de frappe.');
+    }
+    dire('', chiffres.length + ' chiffre' + (chiffres.length > 1 ? 's' : '') + ' saisi' + (chiffres.length > 1 ? 's' : '') + ' : il en faut 9 (SIREN) ou 14 (SIRET).');
+  });
+})();
+</script>
+</body>
+</html>
