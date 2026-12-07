@@ -58,7 +58,7 @@ Trois niveaux : **alerte** (à corriger avant la mise en ligne), **attention** (
 | `liens` | Page ou fichier introuvable, ancre inexistante, lien vide ou sans texte, lien `tel:` ou `mailto:` mal écrit. |
 | `telephone` | Numéro français affiché mais non cliquable. |
 | `formulaires` | Champ sans étiquette, formulaire sans lien vers la politique de confidentialité. |
-| `referencement` | Fichier `robots.txt` qui interdit tout le site aux moteurs de recherche (`Disallow: /` oublié après la construction). |
+| `referencement` | Fichier `robots.txt` qui interdit tout le site aux moteurs de recherche (`Disallow: /` oublié après la construction). Plan du site (`sitemap.xml`) absent, qui cite une page inexistante ou qui oublie une page. |
 | `legal` | Pas de page « Mentions légales », pas de numéro d'immatriculation, numéro SIREN ou SIRET dont la clé de contrôle est fausse. |
 
 L'outil ne se connecte jamais à internet : seuls les liens **internes** au dossier sont vérifiés. La typographie n'est contrôlée que dans le texte en français ; le contenu des balises `<code>`, `<pre>` et `<script>` est laissé de côté.

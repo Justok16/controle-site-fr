@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { controlerHtml, controlerDossier, rapportTexte, rapportGithub } from '../src/index.js';
 import { siretValide, sirenValide } from '../src/regles/legal.js';
-import { robotsBloqueTout } from '../src/regles/referencement.js';
+import { robotsBloqueTout, lirePlan } from '../src/regles/referencement.js';
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const cli = path.join(ici, '..', 'bin', 'controle-site-fr.js');
@@ -141,7 +141,7 @@ test('dossier : fichier de configuration et exclusions', () => {
     'index.html': page('<p>Bonjour!</p><a href="mentions-legales.html">Mentions légales</a><p>SIRET&nbsp;: 732 829 320 00074</p>'),
     'mentions-legales.html': page('<p>Mentions</p>').replace('<title>Titre</title>', '<title>Mentions légales</title>'),
     'brouillons/essai.html': '<p>Lorem ipsum</p>',
-    '.controle-site-fr.json': JSON.stringify({ ignorer: ['typo'], exclure: ['brouillons'] }),
+    '.controle-site-fr.json': JSON.stringify({ ignorer: ['typo', 'referencement/plan-absent'], exclure: ['brouillons'] }),
   });
   const resultat = controlerDossier(dossier);
   assert.deepEqual(resultat.pages, ['index.html', 'mentions-legales.html']);
@@ -192,4 +192,18 @@ test('annotations GitHub Actions', () => {
   assert.match(cmd.stdout.toString(), /^::warning file=/m);
   const sans = spawnSync(process.execPath, [cli, dossier], { env: { ...process.env, GITHUB_ACTIONS: '' } });
   assert.doesNotMatch(sans.stdout.toString(), /^::/m);
+});
+
+test('référencement : plan du site (sitemap.xml)', () => {
+  const plan = (...adresses) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${adresses.map((a) => `  <url><loc>${a}</loc></url>`).join('\n')}\n</urlset>\n`;
+  assert.deepEqual(lirePlan(plan('https://exemple.fr/', 'https://exemple.fr/a?x=1&amp;y=2')), { index: false, adresses: [{ adresse: 'https://exemple.fr/', ligne: 3 }, { adresse: 'https://exemple.fr/a?x=1&y=2', ligne: 4 }] });
+  const autre = (titre, tete = '') => page('<p>Texte.</p>', tete).replace('<title>Titre</title>', `<title>${titre}</title>`);
+  const ref = (r) => r.problemes.filter((p) => p.regle.startsWith('referencement/')).map((p) => `${p.fichier}:${p.ligne} ${p.regle}`);
+
+  const fichiers = { 'index.html': autre('Accueil'), 'contact.html': autre('Contact'), 'blog/index.html': autre('Blog'), 'merci.html': autre('Merci', '<meta name="robots" content="noindex, follow">'), '404.html': autre('Introuvable') };
+  assert.deepEqual(ref(controlerDossier(site(fichiers))), ['sitemap.xml:1 referencement/plan-absent']);
+  assert.deepEqual(ref(controlerDossier(site({ 'index.html': autre('Accueil') }))), []);
+  assert.deepEqual(ref(controlerDossier(site({ ...fichiers, 'sitemap.xml': plan('https://exemple.fr/', 'https://exemple.fr/contact', 'https://exemple.fr/blog/') }))), []);
+  assert.deepEqual(ref(controlerDossier(site({ ...fichiers, 'sitemap.xml': plan('https://exemple.fr/index.html', 'https://exemple.fr/tarifs.html', 'https://exemple.fr/blog') }))), ['contact.html:1 referencement/plan-page-oubliee', 'sitemap.xml:4 referencement/plan-page-introuvable']);
+  assert.deepEqual(ref(controlerDossier(site({ ...fichiers, 'sitemap.xml': '<sitemapindex><sitemap><loc>https://exemple.fr/plan-1.xml</loc></sitemap></sitemapindex>' }))), []);
 });

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.3.0 — 7 décembre 2026
+
+- Plan du site (`sitemap.xml`) : avertissement `referencement/plan-page-introuvable` quand il cite une page qui n'existe pas, conseil `referencement/plan-page-oubliee` quand il oublie une page, conseil `referencement/plan-absent` quand il n'y en a pas. Les pages `noindex` et les pages d'erreur (`404.html`) ne sont pas réclamées.
+- La publication sur npm ne plante plus quand la version est déjà en ligne.
+
 ## 0.2.0 — 7 décembre 2026
 
 - Nouvelle règle `referencement/robots-bloque-tout` : alerte quand `robots.txt` interdit tout le site aux moteurs de recherche.
