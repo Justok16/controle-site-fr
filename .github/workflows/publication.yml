@@ -14,12 +14,19 @@ permissions:
 jobs:
   publier:
     runs-on: ubuntu-latest
+    # id-token: write permet la « publication de confiance » (trusted publishing) :
+    # npm vérifie que le paquet vient bien de ce dépôt, sans jeton secret.
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
+      # La publication de confiance demande npm 11.5.1 ou plus récent.
+      - run: npm install -g npm@11.21.3
       - run: npm ci
       - run: npm test
       # Si cette version est déjà sur npm, on ne fait rien (au lieu d'échouer).
@@ -31,5 +38,7 @@ jobs:
           else
             npm publish
           fi
+        # Le jeton NPM_TOKEN ne sert plus qu'en secours, tant que la publication
+        # de confiance n'est pas activée sur npmjs.com.
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
