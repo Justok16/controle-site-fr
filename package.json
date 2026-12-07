@@ -54,7 +54,7 @@
   },
   "homepage": "https://controle-site-fr.vercel.app/",
   "dependencies": {
-    "he": "^1.2.0",
+    "he": "^2.0.0",
     "image-size": "^2.0.2",
     "node-html-parser": "^7.0.1"
   },
