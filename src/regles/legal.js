@@ -25,8 +25,8 @@ export function sirenValide(siren) {
   return /^\d{9}$/.test(siren) && luhn(siren);
 }
 
-const SIRET = /\bSIRET\b[^\d]{0,20}((?:\d[ .  ]?){13}\d)(?!\d)/giu;
-const SIREN = /\b(?:SIREN|RCS)\b[^\d]{0,40}((?:\d[ .  ]?){8}\d)(?![ .  ]?\d)/giu;
+const SIRET = /\bSIRET\b[^\d]{0,20}((?:\d[ .\u00A0\u202F]?){13}\d)(?!\d)/giu;
+const SIREN = /\b(?:SIREN|RCS)\b[^\d]{0,40}((?:\d[ .\u00A0\u202F]?){8}\d)(?![ .\u00A0\u202F]?\d)/giu;
 
 export default {
   nom: 'legal',

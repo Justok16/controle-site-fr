@@ -21,6 +21,8 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm test
+      - run: npm run lint
+        if: matrix.node == 22
       - run: node bin/controle-site-fr.js exemples/site-propre
 
   action:

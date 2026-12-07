@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- Projet : vérification du code par ESLint dans les tests automatiques.
 - Projet : badge OpenSSF Best Practices (niveau « passing ») et protection de la branche main (ni suppression ni réécriture de l'historique).
 
 ## 0.3.3 — 7 décembre 2026
