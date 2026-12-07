@@ -5,8 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { controlerHtml, controlerDossier, rapportTexte } from '../src/index.js';
+import { controlerHtml, controlerDossier, rapportTexte, rapportGithub } from '../src/index.js';
 import { siretValide, sirenValide } from '../src/regles/legal.js';
+import { robotsBloqueTout } from '../src/regles/referencement.js';
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const cli = path.join(ici, '..', 'bin', 'controle-site-fr.js');
@@ -165,4 +166,30 @@ test('ligne de commande : codes de sortie et JSON', () => {
   assert.equal(spawnSync(process.execPath, [cli]).status, 2);
   assert.equal(spawnSync(process.execPath, [cli, '/dossier/qui/n/existe/pas']).status, 2);
   assert.match(execFileSync(process.execPath, [cli, '--version']).toString(), /^\d+\.\d+\.\d+/);
+});
+
+test('référencement : robots.txt qui cache tout le site', () => {
+  assert.equal(robotsBloqueTout('User-agent: *\nDisallow: /\n'), 2);
+  assert.equal(robotsBloqueTout('# chantier\nuser-agent: GPTBot\nUser-Agent: *\ndisallow: / # tout\n'), 4);
+  assert.equal(robotsBloqueTout('User-agent: *\nDisallow: /prive/\nAllow: /\n'), 0);
+  assert.equal(robotsBloqueTout('User-agent: *\nDisallow:\n'), 0);
+  assert.equal(robotsBloqueTout('User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n'), 0);
+  const corps = '<a href="mentions-legales.html">Mentions légales</a><p>SIREN 732 829 320</p>';
+  const bloque = controlerDossier(site({ 'index.html': page(corps), 'mentions-legales.html': page('<p>Mentions</p>', '<meta name="x" content="y">').replace('<title>Titre</title>', '<title>Mentions</title>'), 'robots.txt': 'User-agent: *\nDisallow: /\n' }));
+  assert.deepEqual(bloque.problemes.filter((p) => p.niveau === 'alerte').map((p) => `${p.fichier}:${p.ligne} ${p.regle}`), ['robots.txt:2 referencement/robots-bloque-tout']);
+  const ignore = controlerDossier(site({ 'index.html': page(corps), 'robots.txt': 'User-agent: *\nDisallow: /\n' }), { ignorer: ['referencement'] });
+  assert.ok(!ignore.problemes.some((p) => p.regle.startsWith('referencement/')));
+});
+
+test('annotations GitHub Actions', () => {
+  const dossier = path.join(ici, '..', 'exemples', 'site-avec-erreurs');
+  const sortie = rapportGithub(controlerDossier(dossier), { niveauMin: 'alerte', dossier: 'exemples/site-avec-erreurs' });
+  const lignes = sortie.split('\n');
+  assert.ok(lignes.length >= 8);
+  assert.ok(lignes.every((l) => /^::error file=exemples\/site-avec-erreurs\/index\.html,line=\d+,title=[a-z]+\/[a-z-]+::\S/.test(l)));
+  const cmd = spawnSync(process.execPath, [cli, dossier, '--github']);
+  assert.match(cmd.stdout.toString(), /^::error file=/m);
+  assert.match(cmd.stdout.toString(), /^::warning file=/m);
+  const sans = spawnSync(process.execPath, [cli, dossier], { env: { ...process.env, GITHUB_ACTIONS: '' } });
+  assert.doesNotMatch(sans.stdout.toString(), /^::/m);
 });

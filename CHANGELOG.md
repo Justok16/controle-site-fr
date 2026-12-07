@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.2.0 — 7 décembre 2026
+
+- Nouvelle règle `referencement/robots-bloque-tout` : alerte quand `robots.txt` interdit tout le site aux moteurs de recherche.
+- Action GitHub : `uses: Justok16/controle-site-fr@main`.
+- Option `--github` : annotations sur la ligne concernée dans GitHub Actions (activée toute seule dans GitHub Actions).
+
 ## 0.1.0 — 6 décembre 2026
 
 Première version.

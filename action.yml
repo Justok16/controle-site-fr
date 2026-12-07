@@ -1,0 +1,31 @@
+name: 'Contrôle site FR'
+description: 'Contrôle qualité d’un site statique en français : typographie, liens cassés, images, textes de brouillon, mentions légales, SIRET.'
+author: 'Justok16'
+branding:
+  icon: 'check-circle'
+  color: 'blue'
+inputs:
+  dossier:
+    description: 'Dossier qui contient les pages HTML à contrôler.'
+    required: false
+    default: '.'
+  options:
+    description: 'Options supplémentaires de la commande (par exemple : --strict --ignorer typo).'
+    required: false
+    default: ''
+  version:
+    description: 'Version de controle-site-fr à utiliser.'
+    required: false
+    default: 'latest'
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - shell: bash
+      env:
+        CSF_DOSSIER: ${{ inputs.dossier }}
+        CSF_OPTIONS: ${{ inputs.options }}
+        CSF_VERSION: ${{ inputs.version }}
+      run: npx --yes "controle-site-fr@${CSF_VERSION}" "${CSF_DOSSIER}" ${CSF_OPTIONS}

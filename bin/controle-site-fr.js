@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import { controlerDossier, rapportTexte } from '../src/index.js';
+import { controlerDossier, rapportTexte, rapportGithub } from '../src/index.js';
 
 const AIDE = `controle-site-fr — contrôle qualité d'un site statique en français
 
@@ -9,6 +9,7 @@ Usage :
 
 Options :
   --json               rapport au format JSON
+  --github             ajoute des annotations GitHub Actions (automatique dans GitHub Actions)
   --strict             code de sortie 1 aussi pour les avertissements
   --niveau <niveau>    n'afficher qu'à partir de : alerte, avertissement ou info (défaut : info)
   --ignorer <règles>   règles à ignorer, séparées par des virgules (ex. typo,liens/http)
@@ -25,6 +26,7 @@ const options = { ignorer: [], exclure: [] };
 let dossier;
 let json = false;
 let strict = false;
+let github = process.env.GITHUB_ACTIONS === 'true';
 let niveauMin = 'info';
 let couleur = process.stdout.isTTY && !process.env.NO_COLOR;
 
@@ -39,6 +41,7 @@ for (let i = 0; i < args.length; i++) {
     process.exit(0);
   } else if (a === '--json') json = true;
   else if (a === '--strict') strict = true;
+  else if (a === '--github') github = true;
   else if (a === '--sans-couleur') couleur = false;
   else if (a === '--particulier') options.professionnel = false;
   else if (a === '--niveau') niveauMin = args[++i];
@@ -69,6 +72,10 @@ try {
     process.exit(2);
   }
   console.log(json ? JSON.stringify(resultat, null, 2) : rapportTexte(resultat, { couleur, niveauMin }));
+  if (github && !json) {
+    const annotations = rapportGithub(resultat, { niveauMin: niveauMin === 'info' ? 'avertissement' : niveauMin, dossier });
+    if (annotations) console.log(annotations);
+  }
   process.exit(resultat.total.alerte > 0 || (strict && resultat.total.avertissement > 0) ? 1 : 0);
 } catch (erreur) {
   console.error(`Erreur : ${erreur.message}`);

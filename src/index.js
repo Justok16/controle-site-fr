@@ -10,8 +10,9 @@ import liens from './regles/liens.js';
 import telephone from './regles/telephone.js';
 import formulaires from './regles/formulaires.js';
 import legal from './regles/legal.js';
+import referencement from './regles/referencement.js';
 
-export const REGLES = [structure, typographie, brouillon, images, liens, telephone, formulaires, legal];
+export const REGLES = [structure, typographie, brouillon, images, liens, telephone, formulaires, legal, referencement];
 export const NIVEAUX = ['alerte', 'avertissement', 'info'];
 const DOSSIERS_IGNORES = new Set(['node_modules', '.git', '.github', '.vscode']);
 export const FICHIER_CONFIG = '.controle-site-fr.json';
@@ -90,4 +91,4 @@ function trier(problemes) {
   return problemes.sort((a, b) => a.fichier.localeCompare(b.fichier) || (a.ligne || 0) - (b.ligne || 0) || NIVEAUX.indexOf(a.niveau) - NIVEAUX.indexOf(b.niveau));
 }
 
-export { rapportTexte } from './rapport.js';
+export { rapportTexte, rapportGithub } from './rapport.js';

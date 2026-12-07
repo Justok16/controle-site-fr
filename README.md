@@ -10,6 +10,8 @@ Il est pensé pour les sites vitrines d'artisans, de commerçants et d'associati
 
 > *English summary:* a zero-config command-line checker for static websites written in French. It catches French typography mistakes (non-breaking spaces before `: ; ! ?`, guillemets), leftover placeholder text, broken internal links, undersized images, non-clickable phone numbers, unlabeled form fields, and missing or mistyped French legal notices (SIREN/SIRET checksum). Messages are in plain French.
 
+![Exemple de rapport dans le terminal](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.png)
+
 ## Utilisation
 
 Il faut [Node.js](https://nodejs.org/fr) 18 ou plus récent.
@@ -56,6 +58,7 @@ Trois niveaux : **alerte** (à corriger avant la mise en ligne), **attention** (
 | `liens` | Page ou fichier introuvable, ancre inexistante, lien vide ou sans texte, lien `tel:` ou `mailto:` mal écrit. |
 | `telephone` | Numéro français affiché mais non cliquable. |
 | `formulaires` | Champ sans étiquette, formulaire sans lien vers la politique de confidentialité. |
+| `referencement` | Fichier `robots.txt` qui interdit tout le site aux moteurs de recherche (`Disallow: /` oublié après la construction). |
 | `legal` | Pas de page « Mentions légales », pas de numéro d'immatriculation, numéro SIREN ou SIRET dont la clé de contrôle est fausse. |
 
 L'outil ne se connecte jamais à internet : seuls les liens **internes** au dossier sont vérifiés. La typographie n'est contrôlée que dans le texte en français ; le contenu des balises `<code>`, `<pre>` et `<script>` est laissé de côté.
@@ -67,6 +70,7 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 | Option | Effet |
 |---|---|
 | `--json` | Rapport au format JSON, pour un autre programme. |
+| `--github` | Ajoute des annotations GitHub Actions (activé tout seul dans GitHub Actions). |
 | `--strict` | Échoue aussi quand il y a des avertissements. |
 | `--niveau alerte` | N'affiche que les alertes (`avertissement` et `info` existent aussi). |
 | `--ignorer typo,liens/http` | Ignore une famille entière ou une règle précise. |
@@ -96,14 +100,30 @@ Pour qu'un passage précis ne soit pas contrôlé, ajoutez-lui `data-controle="i
 
 ## Dans une vérification automatique (GitHub Actions)
 
+Une seule ligne dans votre fichier de vérification :
+
+```yaml
+- uses: Justok16/controle-site-fr@main
+  with:
+    dossier: public
+```
+
+Le déploiement s'arrête s'il reste une alerte. Chaque alerte et chaque avertissement s'affichent aussi **sur la ligne concernée**, dans l'onglet « Files changed » de la demande de fusion.
+
+| Entrée | Rôle | Valeur par défaut |
+|---|---|---|
+| `dossier` | Dossier qui contient les pages HTML. | `.` |
+| `options` | Options de la commande, par exemple `--strict --ignorer typo`. | aucune |
+| `version` | Version de l'outil à utiliser. | `latest` |
+
+Sans l'action, la commande suffit :
+
 ```yaml
 - uses: actions/setup-node@v4
   with:
     node-version: 22
 - run: npx controle-site-fr public/
 ```
-
-Le déploiement s'arrête s'il reste une alerte.
 
 ## Dans un programme
 

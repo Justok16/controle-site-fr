@@ -1,8 +1,8 @@
 {
   "name": "controle-site-fr",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Contrôle qualité d'un site statique en français : typographie, liens cassés, images floues, textes de brouillon oubliés, mentions légales, SIRET, accessibilité de base.",
-  "keywords": ["french", "francais", "typographie", "typography", "lint", "html", "static-site", "qualite", "accessibilite", "siret", "mentions-legales", "rgpd", "cli"],
+  "keywords": ["french", "francais", "typographie", "typography", "lint", "html", "static-site", "qualite", "accessibilite", "siret", "mentions-legales", "rgpd", "cli", "seo", "robots-txt", "github-action", "a11y", "linter", "france"],
   "license": "MIT",
   "author": "Justok16",
   "type": "module",

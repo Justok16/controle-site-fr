@@ -23,3 +23,16 @@ export function rapportTexte(resultat, { couleur = false, niveauMin = 'info' } =
   if (alerte === 0 && avertissement === 0) lignes.push('Rien de bloquant : le site peut être mis en ligne.');
   return lignes.join('\n').replace(/^\n/, '');
 }
+
+/** Annotations pour GitHub Actions : chaque problème s'affiche sur sa ligne, dans la demande de fusion. */
+export function rapportGithub(resultat, { niveauMin = 'info', dossier = '' } = {}) {
+  const ordre = ['alerte', 'avertissement', 'info'];
+  const commandes = { alerte: 'error', avertissement: 'warning', info: 'notice' };
+  const donnee = (texte) => String(texte).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  const propriete = (texte) => donnee(texte).replace(/:/g, '%3A').replace(/,/g, '%2C');
+  const prefixe = dossier && dossier !== '.' ? `${dossier.replace(/\\/g, '/').replace(/\/+$/, '')}/` : '';
+  return resultat.problemes
+    .filter((p) => ordre.indexOf(p.niveau) <= ordre.indexOf(niveauMin))
+    .map((p) => `::${commandes[p.niveau]} file=${propriete(prefixe + p.fichier)},line=${p.ligne ?? 1},title=${propriete(p.regle)}::${donnee(p.aide ? `${p.message} ${p.aide}` : p.message)}`)
+    .join('\n');
+}
