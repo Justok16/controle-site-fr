@@ -1,5 +1,9 @@
 # Journal des versions
 
+## Non publié
+
+- Projet : badge OpenSSF Best Practices (niveau « passing ») et protection de la branche main (ni suppression ni réécriture de l'historique).
+
 ## 0.3.3 — 7 décembre 2026
 
 - Sécurité : les « / » en fin de chemin sont retirés sans expression régulière, qui pouvait devenir très lente sur un chemin piégé (alertes CodeQL).
