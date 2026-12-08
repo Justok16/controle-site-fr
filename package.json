@@ -21,7 +21,12 @@
     "github-action",
     "a11y",
     "linter",
-    "france"
+    "france",
+    "broken-links",
+    "link-checker",
+    "accessibility",
+    "sitemap",
+    "siren"
   ],
   "license": "MIT",
   "author": "Justok16",
