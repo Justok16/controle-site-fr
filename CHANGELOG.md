@@ -2,6 +2,9 @@
 
 ## Non publié
 
+- Tests par propriétés (fuzzing) avec fast-check : des milliers de pages générées au hasard à chaque test. Ils ont trouvé trois cas limites de `--corriger`, corrigés : « :: » n'est plus coupé par une espace ; « » » suivi de « ! » ou « ? » est corrigé en une seule fois ; un texte qui contient du HTML mal formé (`<!…>`, `<?`) n'est plus modifié.
+- Publication npm avec Node 24 (npm 11 inclus), sans installation non épinglée.
+
 ## 0.5.0 — 9 décembre 2026
 
 - Nouveaux formats de rapport pour toutes les plateformes d'intégration : `--junit` (Jenkins, GitLab, Azure DevOps, CircleCI, Bitbucket) et `--gitlab` (GitLab Code Quality, empreintes stables même quand les lignes bougent). Option `-o, --sortie <fichier>` et commande `--init` qui crée le fichier de réglages. Exemple GitLab CI dans le README.
