@@ -2,6 +2,8 @@
 
 ## Non publié
 
+## 0.5.0 — 9 décembre 2026
+
 - Nouveaux formats de rapport pour toutes les plateformes d'intégration : `--junit` (Jenkins, GitLab, Azure DevOps, CircleCI, Bitbucket) et `--gitlab` (GitLab Code Quality, empreintes stables même quand les lignes bougent). Option `-o, --sortie <fichier>` et commande `--init` qui crée le fichier de réglages. Exemple GitLab CI dans le README.
 - Version en ligne : chaque problème affiche sa référence (critère WCAG 2.2, article de loi) et un lien vers la documentation de la règle ; bouton « Corriger la typographie » pour le code collé (espaces insécables, guillemets français, points de suspension), avec copie du code corrigé.
 - Projet : code de conduite (Contributor Covenant 2.1), modèle de demande de fusion bilingue, publication npm avec attestation de provenance (le paquet prouve qu'il a été construit par GitHub Actions depuis ce dépôt).
