@@ -2,6 +2,9 @@
 
 ## Non publié
 
+- Site : en-têtes de sécurité (politique de sécurité du contenu stricte sans `unsafe-inline`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`) ; scripts et styles sortis du HTML et désormais vérifiés par ESLint ; un test garantit qu'aucun script ne revient dans les pages. Fichier `llms.txt` pour les assistants IA.
+- README : `rev` de pre-commit corrigé (l'étiquette `v0.4.0` n'existait pas) ; épinglé sur le commit de la 0.6.0.
+
 ## 0.6.0 — 9 décembre 2026
 
 - Trois nouvelles règles sur le contenu de la page « Mentions légales » (LCEN, art. 1-1) : `legal/hebergeur-absent` (exigé même pour un particulier), `legal/directeur-publication-absent` et `legal/telephone-absent`. La vraie page de mentions légales est préférée à un article qui en parle. 57 règles.

@@ -16,4 +16,10 @@ export default [
       'prefer-const': 'error',
     },
   },
+  {
+    // Scripts des pages du site : chargés après controle.js, qui définit ControleSiteFr.
+    files: ['web/*.js'],
+    ignores: ['web/construire.js', 'web/entree.js', 'web/fs-navigateur.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.browser, ControleSiteFr: 'readonly' } },
+  },
 ];

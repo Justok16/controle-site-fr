@@ -1,0 +1,6 @@
+/* Page des mentions légales (fichier séparé : la politique de sécurité du site interdit les styles dans le HTML). */
+body { margin: 0 auto; max-width: 42rem; padding: 3rem 1.25rem; background: #f6f3ec; color: #1c2420; font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1 { font: 700 2rem/1.2 Georgia, "Times New Roman", serif; }
+h2 { font: 700 1.2rem/1.3 Georgia, "Times New Roman", serif; margin-top: 2rem; }
+a { color: #1d4f3a; }
+@media (prefers-color-scheme: dark) { body { background: #141a17; color: #ecefe9; } a { color: #8fd0ad; } }

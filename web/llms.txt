@@ -1,0 +1,21 @@
+# Contrôle site FR
+
+> Free, open-source (MIT) quality checker for static websites written in French. It reports broken links, leftover placeholder text, missing or incomplete French legal notices ("mentions légales", LCEN article 1-1), invalid SIREN/SIRET checksums, accessibility issues (WCAG 2.2) and French typography errors, with the exact line and a fix. Runs as a CLI (`npx controle-site-fr <folder>`), in CI (GitHub Actions, GitLab, Jenkins via JUnit, SARIF) and in the browser, where files never leave the computer.
+
+## Outils en ligne (français)
+
+- [Contrôler un site](https://controle-site-fr.vercel.app/): dossier complet, page en ligne ou code HTML collé.
+- [Correcteur typographique](https://controle-site-fr.vercel.app/corriger-typographie.html): espaces insécables, guillemets « », points de suspension.
+- [Vérifier un SIRET ou SIREN](https://controle-site-fr.vercel.app/verifier-siret.html): clé de contrôle (formule de Luhn).
+
+## Guides (français)
+
+- [Mentions légales obligatoires](https://controle-site-fr.vercel.app/mentions-legales-obligatoires.html): article 1-1 de la LCEN depuis la loi SREN de 2024.
+- [Liste de contrôle avant mise en ligne](https://controle-site-fr.vercel.app/checklist-mise-en-ligne.html): 20 points.
+
+## Documentation
+
+- [English overview](https://controle-site-fr.vercel.app/en/)
+- [README](https://github.com/Justok16/controle-site-fr#readme)
+- [All 57 rules, French and English, with WCAG and legal references](https://github.com/Justok16/controle-site-fr/blob/main/docs/regles.md)
+- [npm package](https://www.npmjs.com/package/controle-site-fr)

@@ -380,3 +380,16 @@ test('mentions légales : la vraie page est préférée à un article qui en par
   const visees = controlerDossier(dossier).problemes.filter((p) => p.regle === 'legal/hebergeur-absent').map((p) => p.fichier);
   assert.deepEqual(visees, ['mentions-legales.html']);
 });
+
+test('site : aucun script ni style dans le HTML (politique de sécurité stricte de vercel.json)', () => {
+  const racine = path.join(ici, '..', 'web');
+  const pages = fs.readdirSync(racine, { recursive: true }).filter((f) => /\.html$/.test(f) && !/^google/.test(path.basename(f)));
+  assert.ok(pages.length >= 7);
+  for (const f of pages) {
+    const html = fs.readFileSync(path.join(racine, f), 'utf8');
+    for (const [, attributs] of html.matchAll(/<script\b([^>]*)>/g)) assert.match(attributs, /\bsrc=|type="application\/ld\+json"/, `${f} : script dans le HTML`);
+    assert.doesNotMatch(html, /<style\b|\sstyle="|\son[a-z]+="/, `${f} : style ou gestionnaire d'événement dans le HTML`);
+  }
+  const csp = JSON.parse(fs.readFileSync(path.join(ici, '..', 'vercel.json'), 'utf8')).headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+});
