@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- Projet : code de conduite (Contributor Covenant 2.1), modèle de demande de fusion bilingue, publication npm avec attestation de provenance (le paquet prouve qu'il a été construit par GitHub Actions depuis ce dépôt).
 - Commentaires de désactivation, comme avec ESLint : `<!-- controle-site-fr ignorer-ligne-suivante regle -->`, `ignorer-ligne` et `ignorer-fichier`.
 - Catalogue des 54 règles, en français et en anglais, avec niveau et référence (WCAG 2.2, LCEN, RGPD) : `docs/regles.md`, option `--regles`, et descriptions dans le rapport SARIF (chaque règle renvoie vers sa documentation). Un test vérifie que le catalogue et le code restent d'accord.
 - Nouvelle option `--markdown` : rapport en tableau Markdown. Dans GitHub Actions, un résumé s'affiche tout seul sur la page de la tâche (`$GITHUB_STEP_SUMMARY`). Fonction `rapportMarkdown` dans l'API.

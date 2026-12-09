@@ -34,3 +34,7 @@ npm run lint
 - Contraste des couleurs.
 - Vérification des liens externes (option `--externe`).
 - Plan du site et fichier `robots.txt`.
+
+## Code de conduite
+
+Ce projet suit le [code de conduite Contributor Covenant 2.1](CODE_OF_CONDUCT.md). En participant, vous acceptez de le respecter.

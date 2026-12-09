@@ -79,5 +79,9 @@
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "path-browserify": "^1.0.1"
+  },
+  "publishConfig": {
+    "provenance": true,
+    "access": "public"
   }
 }
