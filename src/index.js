@@ -98,4 +98,5 @@ function trier(problemes) {
   return problemes.sort((a, b) => a.fichier.localeCompare(b.fichier) || (a.ligne || 0) - (b.ligne || 0) || NIVEAUX.indexOf(a.niveau) - NIVEAUX.indexOf(b.niveau));
 }
 
-export { rapportTexte, rapportGithub } from './rapport.js';
+export { rapportTexte, rapportGithub, rapportSarif } from './rapport.js';
+export { controlerLiensExternes, listerLiensExternes, verifierAdresse } from './externes.js';

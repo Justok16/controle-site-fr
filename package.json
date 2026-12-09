@@ -34,11 +34,18 @@
   "bin": {
     "controle-site-fr": "bin/controle-site-fr.js"
   },
-  "exports": "./src/index.js",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "types": "./src/index.d.ts",
   "files": [
     "bin",
     "src",
     "README.md",
+    "README.en.md",
     "LICENSE",
     "CHANGELOG.md"
   ],

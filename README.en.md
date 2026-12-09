@@ -1,0 +1,147 @@
+# controle-site-fr
+
+[![npm](https://img.shields.io/npm/v/controle-site-fr)](https://www.npmjs.com/package/controle-site-fr) [![Tests](https://github.com/Justok16/controle-site-fr/actions/workflows/ci.yml/badge.svg)](https://github.com/Justok16/controle-site-fr/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Justok16/controle-site-fr/badge)](https://scorecard.dev/viewer/?uri=github.com/Justok16/controle-site-fr) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17715/badge)](https://www.bestpractices.dev/projects/17715)
+
+*[Version française](README.md)*
+
+**Pre-launch quality checks for websites written in French.**
+
+One command, zero configuration: the tool reads every HTML page in a folder and reports what a hurried proofreader misses — leftover "lorem ipsum", broken links, blurry images, phone numbers you cannot tap, missing non-breaking spaces before a question mark, a French company number (SIRET) with a typo.
+
+It is built for small business websites — craftspeople, shops, associations — where every detail shows. Reports are written in plain French, because the people who fix these sites usually speak French.
+
+**No install needed:** the [online version](https://controle-site-fr.vercel.app/) runs the same checks in the browser. Files never leave your computer.
+
+![Terminal report example](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.png)
+
+## Usage
+
+Requires [Node.js](https://nodejs.org/) 18 or later.
+
+```bash
+npx controle-site-fr my-site/
+```
+
+`my-site/` is the folder containing your `.html` files. Exit code: `0` when there is no error, `1` when there is at least one, `2` on usage errors.
+
+## What is checked
+
+Three levels: **alerte** (error — fix before going live), **attention** (warning — have a look), **conseil** (tip — good practice).
+
+| Family | What the tool looks for |
+|---|---|
+| `typo` | French typography: missing non-breaking space before `: ; ! ?` and `»` or after `«`; regular space instead of a non-breaking one; straight quotes `"…"`; `...` instead of `…`. Only French text is checked (`lang` attributes are respected). |
+| `page` | Missing `lang`, missing charset, no mobile viewport, missing/too long/duplicate `<title>`, missing or too long meta description, missing `<h1>`. |
+| `brouillon` | Placeholder text: "Lorem ipsum", `TODO` notes, "Votre texte ici", sample phone numbers or e-mails, unreplaced template variables `{{ … }}`. |
+| `images` | Missing or useless `alt` text, missing file, image smaller than its displayed size, image over 500 kB. |
+| `liens` | Missing page or file, missing anchor, empty link or link without text, malformed `tel:` or `mailto:`. With `--externe`: broken links to other websites. |
+| `telephone` | French phone number shown as plain text instead of a tappable link. |
+| `formulaires` | Field without a label, form without a link to the privacy policy (GDPR). |
+| `referencement` | `robots.txt` blocking the whole site (`Disallow: /` left over after development); missing `sitemap.xml`, sitemap pointing to a missing page or forgetting a page. |
+| `legal` | French legal requirements: no "Mentions légales" page, no company registration number, SIREN or SIRET whose checksum is wrong. |
+
+Legal checks are a proofreading aid, not legal advice. The official list of mandatory notices is on [Service Public Entreprendre](https://entreprendre.service-public.gouv.fr/vosdroits/F37351).
+
+## Options
+
+| Option | Effect |
+|---|---|
+| `--externe` | Also check links to other websites (connects to the internet). |
+| `--json` | JSON report, for another program. |
+| `--sarif` | [SARIF 2.1.0](https://sarifweb.azurewebsites.net/) report, read by GitHub Code scanning, GitLab and code editors. |
+| `--github` | GitHub Actions annotations (automatic inside GitHub Actions). |
+| `--strict` | Also fail on warnings. |
+| `--niveau alerte` | Only show errors (`avertissement` and `info` also exist). |
+| `--ignorer typo,liens/http` | Ignore a whole family or a single rule. |
+| `--exclure drafts,old.html` | Do not check these folders or files. |
+| `--particulier` | Personal (non-business) site: skip legal notice checks. |
+| `--sans-couleur` | No colors. |
+
+### External links (`--externe`)
+
+By default the tool never connects to the internet. With `--externe`, each `http(s)` address is tested once, at most 8 at a time, with a 10-second timeout (HEAD first, then GET if the server refuses HEAD).
+
+| Rule | Level | Case |
+|---|---|---|
+| `liens/externe-introuvable` | error | The page no longer exists (404 or 410). |
+| `liens/externe-erreur` | warning | The target site is down (5xx) or returns another error. |
+| `liens/externe-injoignable` | warning | Unknown domain, connection refused, invalid certificate or no answer. |
+
+Sites that block bots (401, 403, 429 — LinkedIn for example) are not reported: there is no way to know whether the page exists.
+
+### Configuration file
+
+A `.controle-site-fr.json` file at the root of the site:
+
+```json
+{
+  "ignorer": ["typo/guillemets-droits"],
+  "exclure": ["drafts"],
+  "professionnel": true,
+  "externe": true,
+  "externesIgnores": ["linkedin.com"]
+}
+```
+
+To skip a specific passage, add `data-controle="ignorer"`:
+
+```html
+<p data-controle="ignorer">Hello! This text is left alone.</p>
+```
+
+## GitHub Actions
+
+```yaml
+- uses: Justok16/controle-site-fr@main
+  with:
+    dossier: public
+```
+
+The build fails if an error remains, and each problem is shown **on the affected line** in the pull request.
+
+| Input | Role | Default |
+|---|---|---|
+| `dossier` | Folder containing the HTML pages. | `.` |
+| `options` | Extra command options, e.g. `--strict --externe`. | none |
+| `version` | Tool version to use. | `latest` |
+
+To track problems in **Security → Code scanning**:
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v7
+  - uses: actions/setup-node@v7
+    with:
+      node-version: 22
+  - run: npx controle-site-fr public/ --sarif > controle-site-fr.sarif || true
+  - uses: github/codeql-action/upload-sarif@v4
+    with:
+      sarif_file: controle-site-fr.sarif
+```
+
+## API
+
+```js
+import { controlerDossier, controlerHtml, controlerLiensExternes, rapportSarif } from 'controle-site-fr';
+
+const result = controlerDossier('my-site');          // offline, synchronous
+console.log(result.total);                            // { alerte: 0, avertissement: 2, info: 5 }
+
+const problems = controlerHtml('<html lang="fr">…</html>');
+
+const withExternal = await controlerLiensExternes(result, { parallele: 4, delai: 5000 });
+const sarif = rapportSarif(withExternal);
+```
+
+Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide }` (file, line, level, rule, message, excerpt, help). TypeScript types are included.
+
+## Contributing
+
+False-positive reports and rule ideas are welcome — issues and pull requests can be written in English or French. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE)

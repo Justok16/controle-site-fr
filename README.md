@@ -10,7 +10,7 @@ Une commande, zéro réglage : l'outil lit toutes les pages HTML d'un dossier et
 
 Il est pensé pour les sites vitrines d'artisans, de commerçants et d'associations : des sites simples, en français, où chaque détail se voit.
 
-> *English summary:* a zero-config command-line checker for static websites written in French. It catches French typography mistakes (non-breaking spaces before `: ; ! ?`, guillemets), leftover placeholder text, broken internal links, undersized images, non-clickable phone numbers, unlabeled form fields, and missing or mistyped French legal notices (SIREN/SIRET checksum). Messages are in plain French.
+> *English:* a zero-config checker for static websites written in French — see the [English documentation](README.en.md).
 
 ![Exemple de rapport dans le terminal](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.png)
 
@@ -63,7 +63,7 @@ Trois niveaux : **alerte** (à corriger avant la mise en ligne), **attention** (
 | `referencement` | Fichier `robots.txt` qui interdit tout le site aux moteurs de recherche (`Disallow: /` oublié après la construction). Plan du site (`sitemap.xml`) absent, qui cite une page inexistante ou qui oublie une page. |
 | `legal` | Pas de page « Mentions légales », pas de numéro d'immatriculation, numéro SIREN ou SIRET dont la clé de contrôle est fausse. |
 
-L'outil ne se connecte jamais à internet : seuls les liens **internes** au dossier sont vérifiés. La typographie n'est contrôlée que dans le texte en français ; le contenu des balises `<code>`, `<pre>` et `<script>` est laissé de côté.
+Par défaut, l'outil ne se connecte jamais à internet : seuls les liens **internes** au dossier sont vérifiés. L'option `--externe` vérifie aussi les liens vers d'autres sites (voir plus bas). La typographie n'est contrôlée que dans le texte en français ; le contenu des balises `<code>`, `<pre>` et `<script>` est laissé de côté.
 
 Les règles légales sont une aide à la relecture, pas un avis juridique. La liste officielle des mentions obligatoires est sur [Service Public Entreprendre](https://entreprendre.service-public.gouv.fr/vosdroits/F37351).
 
@@ -71,7 +71,9 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 
 | Option | Effet |
 |---|---|
+| `--externe` | Vérifie aussi les liens vers d'autres sites (voir ci-dessous). |
 | `--json` | Rapport au format JSON, pour un autre programme. |
+| `--sarif` | Rapport au format [SARIF](https://sarifweb.azurewebsites.net/), lu par GitHub (onglet « Code scanning »), GitLab et les éditeurs de code. |
 | `--github` | Ajoute des annotations GitHub Actions (activé tout seul dans GitHub Actions). |
 | `--strict` | Échoue aussi quand il y a des avertissements. |
 | `--niveau alerte` | N'affiche que les alertes (`avertissement` et `info` existent aussi). |
@@ -82,6 +84,22 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 
 La commande renvoie le code `0` s'il n'y a aucune alerte, `1` s'il y en a, `2` en cas d'erreur d'utilisation.
 
+### Liens vers d'autres sites (`--externe`)
+
+```bash
+npx controle-site-fr mon-site/ --externe
+```
+
+Chaque adresse `http(s)` est testée une seule fois, 8 à la fois au maximum, avec un délai de 10 secondes. Le résultat :
+
+| Règle | Niveau | Cas |
+|---|---|---|
+| `liens/externe-introuvable` | alerte | La page n'existe plus (erreur 404 ou 410). |
+| `liens/externe-erreur` | attention | Le site visé est en panne (erreur 5xx) ou répond par une autre erreur. |
+| `liens/externe-injoignable` | attention | Nom de domaine inconnu, connexion refusée, certificat invalide ou aucune réponse. |
+
+Les sites qui refusent les robots (erreurs 401, 403, 429, comme LinkedIn) ne sont pas signalés : impossible de savoir si la page existe.
+
 ### Réglages permanents
 
 Un fichier `.controle-site-fr.json` à la racine du site évite de retaper les options :
@@ -90,9 +108,13 @@ Un fichier `.controle-site-fr.json` à la racine du site évite de retaper les o
 {
   "ignorer": ["typo/guillemets-droits"],
   "exclure": ["brouillons"],
-  "professionnel": true
+  "professionnel": true,
+  "externe": true,
+  "externesIgnores": ["linkedin.com"]
 }
 ```
+
+`externe` active `--externe` à chaque fois ; `externesIgnores` liste les domaines à ne jamais interroger.
 
 Pour qu'un passage précis ne soit pas contrôlé, ajoutez-lui `data-controle="ignorer"` :
 
@@ -118,10 +140,27 @@ Le déploiement s'arrête s'il reste une alerte. Chaque alerte et chaque avertis
 | `options` | Options de la commande, par exemple `--strict --ignorer typo`. | aucune |
 | `version` | Version de l'outil à utiliser. | `latest` |
 
+Pour voir les problèmes dans l'onglet **Security → Code scanning** de GitHub, avec leur historique :
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v7
+  - uses: actions/setup-node@v7
+    with:
+      node-version: 22
+  - run: npx controle-site-fr public/ --sarif > controle-site-fr.sarif || true
+  - uses: github/codeql-action/upload-sarif@v4
+    with:
+      sarif_file: controle-site-fr.sarif
+```
+
 Sans l'action, la commande suffit :
 
 ```yaml
-- uses: actions/setup-node@v4
+- uses: actions/setup-node@v7
   with:
     node-version: 22
 - run: npx controle-site-fr public/
@@ -139,6 +178,17 @@ const problemes = controlerHtml('<html lang="fr">…</html>');
 ```
 
 Chaque problème a cette forme : `{ fichier, ligne, niveau, regle, message, extrait, aide }`.
+
+Liens externes et rapport SARIF :
+
+```js
+import { controlerDossier, controlerLiensExternes, rapportSarif } from 'controle-site-fr';
+
+const resultat = await controlerLiensExternes(controlerDossier('mon-site'), { parallele: 4 });
+const sarif = rapportSarif(resultat);
+```
+
+Les types TypeScript sont fournis : l'éditeur complète les noms et signale les erreurs.
 
 ## Contribuer
 

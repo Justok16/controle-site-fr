@@ -43,3 +43,48 @@ export function rapportGithub(resultat, { niveauMin = 'info', dossier = '' } = {
     .map((p) => `::${commandes[p.niveau]} file=${propriete(prefixe + p.fichier)},line=${p.ligne ?? 1},title=${propriete(p.regle)}::${donnee(p.aide ? `${p.message} ${p.aide}` : p.message)}`)
     .join('\n');
 }
+
+/**
+ * Rapport SARIF 2.1.0 : format standard lu par GitHub (onglet « Security → Code scanning »),
+ * GitLab, Azure DevOps et de nombreux éditeurs.
+ */
+export function rapportSarif(resultat, { dossier = '', version = '0.0.0' } = {}) {
+  const niveaux = { alerte: 'error', avertissement: 'warning', info: 'note' };
+  const prefixe = dossier && dossier !== '.' ? `${sansBarresFinales(dossier.replace(/\\/g, '/'))}/` : '';
+  const regles = [...new Set(resultat.problemes.map((p) => p.regle))].sort();
+  return {
+    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+    version: '2.1.0',
+    runs: [
+      {
+        tool: {
+          driver: {
+            name: 'controle-site-fr',
+            version,
+            informationUri: 'https://github.com/Justok16/controle-site-fr',
+            rules: regles.map((id) => ({
+              id,
+              name: id.replace(/[/-](\w)/g, (_, l) => l.toUpperCase()),
+              helpUri: `https://github.com/Justok16/controle-site-fr#ce-qui-est-contr%C3%B4l%C3%A9`,
+              properties: { tags: [id.split('/')[0]] },
+            })),
+          },
+        },
+        results: resultat.problemes.map((p) => ({
+          ruleId: p.regle,
+          ruleIndex: regles.indexOf(p.regle),
+          level: niveaux[p.niveau],
+          message: { text: [p.message, p.extrait && `(${p.extrait})`, p.aide].filter(Boolean).join(' ') },
+          locations: [
+            {
+              physicalLocation: {
+                artifactLocation: { uri: encodeURI(prefixe + p.fichier) },
+                region: { startLine: p.ligne ?? 1 },
+              },
+            },
+          ],
+        })),
+      },
+    ],
+  };
+}

@@ -1,0 +1,95 @@
+// Types de l'API de controle-site-fr (pour TypeScript et l'autocomplétion des éditeurs).
+
+export type Niveau = 'alerte' | 'avertissement' | 'info';
+
+export interface Probleme {
+  /** Fichier concerné, relatif au dossier contrôlé (ex. `contact/index.html`, `robots.txt`). */
+  fichier: string;
+  /** Identifiant de la règle, sous la forme `famille/regle` (ex. `liens/page-introuvable`). */
+  regle: string;
+  niveau: Niveau;
+  ligne?: number;
+  message: string;
+  extrait?: string;
+  aide?: string;
+}
+
+export interface Total {
+  alerte: number;
+  avertissement: number;
+  info: number;
+}
+
+export interface Resultat {
+  /** Chemin absolu du dossier contrôlé. */
+  dossier: string;
+  /** Pages HTML contrôlées, relatives au dossier. */
+  pages: string[];
+  problemes: Probleme[];
+  total: Total;
+  /** Présent après controlerLiensExternes. */
+  externes?: { adresses: number; cassees: number };
+}
+
+export interface Options {
+  /** Règles ou familles de règles à ignorer (ex. `['typo', 'liens/http']`). */
+  ignorer?: string[];
+  /** Dossiers ou fichiers à ne pas contrôler, relatifs au dossier. */
+  exclure?: string[];
+  /** `false` pour un site de particulier : pas de contrôle des mentions légales. */
+  professionnel?: boolean;
+}
+
+export interface OptionsHtml {
+  ignorer?: string[];
+  /** Nom de fichier affiché dans les problèmes (défaut : `page.html`). */
+  fichier?: string;
+  professionnel?: boolean;
+}
+
+export interface ReponseHttp {
+  code?: number;
+  erreur?: string;
+}
+
+export interface OptionsExternes {
+  ignorer?: string[];
+  /** Domaines à ne pas interroger (ex. `['linkedin.com']`). */
+  externesIgnores?: string[];
+  /** Nombre maximal de requêtes simultanées (défaut : 8). */
+  parallele?: number;
+  /** Délai maximal par requête, en millisecondes (défaut : 10000). */
+  delai?: number;
+  /** En-tête User-Agent envoyé aux sites. */
+  agent?: string;
+  /** Remplace la vérification réseau (utile pour les tests). */
+  verifier?: (adresse: string, options: OptionsExternes) => Promise<ReponseHttp>;
+}
+
+export interface Regle {
+  nom: string;
+  page?: (page: unknown, signaler: (p: Omit<Probleme, 'fichier'>) => void, contexte: unknown) => void;
+  site?: (pages: unknown[], signaler: (p: Probleme) => void, contexte: unknown) => void;
+}
+
+export const REGLES: Regle[];
+export const NIVEAUX: Niveau[];
+export const FICHIER_CONFIG: '.controle-site-fr.json';
+
+/** Contrôle toutes les pages HTML d'un dossier (hors ligne). */
+export function controlerDossier(dossier: string, options?: Options): Resultat;
+/** Contrôle une seule page donnée sous forme de texte HTML (sans accès aux fichiers). */
+export function controlerHtml(html: string, options?: OptionsHtml): Probleme[];
+/** Lit le fichier `.controle-site-fr.json` du dossier, s'il existe. */
+export function lireConfiguration(dossier: string): Record<string, unknown>;
+export function compter(problemes: Probleme[]): Total;
+
+/** Ajoute les liens externes cassés au résultat (se connecte à internet). */
+export function controlerLiensExternes(resultat: Resultat, options?: OptionsExternes): Promise<Resultat>;
+export function listerLiensExternes(pages: unknown[]): Map<string, { fichier: string; ligne: number; brute: string }[]>;
+export function verifierAdresse(adresse: string, options?: OptionsExternes): Promise<ReponseHttp>;
+
+export function rapportTexte(resultat: Resultat, options?: { couleur?: boolean; niveauMin?: Niveau }): string;
+export function rapportGithub(resultat: Resultat, options?: { niveauMin?: Niveau; dossier?: string }): string;
+/** Rapport au format SARIF 2.1.0 (GitHub Code scanning, GitLab, éditeurs). */
+export function rapportSarif(resultat: Resultat, options?: { dossier?: string; version?: string }): object;

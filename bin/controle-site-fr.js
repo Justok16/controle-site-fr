@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import { controlerDossier, rapportTexte, rapportGithub } from '../src/index.js';
+import { controlerDossier, controlerLiensExternes, lireConfiguration, rapportTexte, rapportGithub, rapportSarif } from '../src/index.js';
 
 const AIDE = `controle-site-fr — contrôle qualité d'un site statique en français
 
@@ -9,6 +9,8 @@ Usage :
 
 Options :
   --json               rapport au format JSON
+  --sarif              rapport au format SARIF (GitHub Code scanning, GitLab, éditeurs de code)
+  --externe            vérifie aussi les liens vers d'autres sites (se connecte à internet)
   --github             ajoute des annotations GitHub Actions (automatique dans GitHub Actions)
   --strict             code de sortie 1 aussi pour les avertissements
   --niveau <niveau>    n'afficher qu'à partir de : alerte, avertissement ou info (défaut : info)
@@ -19,12 +21,16 @@ Options :
   -v, --version        numéro de version
   -h, --help           cette aide
 
+Documentation : https://github.com/Justok16/controle-site-fr#readme
+
 Code de sortie : 0 si aucune alerte, 1 s'il y en a, 2 en cas d'erreur d'utilisation.`;
 
 const args = process.argv.slice(2);
 const options = { ignorer: [], exclure: [] };
 let dossier;
 let json = false;
+let sarif = false;
+let externe = false;
 let strict = false;
 let github = process.env.GITHUB_ACTIONS === 'true';
 let niveauMin = 'info';
@@ -40,6 +46,8 @@ for (let i = 0; i < args.length; i++) {
     console.log(JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
     process.exit(0);
   } else if (a === '--json') json = true;
+  else if (a === '--sarif') sarif = true;
+  else if (a === '--externe') externe = true;
   else if (a === '--strict') strict = true;
   else if (a === '--github') github = true;
   else if (a === '--sans-couleur') couleur = false;
@@ -64,15 +72,29 @@ if (!dossier) {
   console.error(AIDE);
   process.exit(2);
 }
+if (json && sarif) {
+  console.error('Choisir --json ou --sarif, pas les deux.');
+  process.exit(2);
+}
+const version = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
 try {
-  const resultat = controlerDossier(dossier, options);
+  let resultat = controlerDossier(dossier, options);
   if (resultat.pages.length === 0) {
     console.error(`Aucune page HTML trouvée dans ${dossier}.`);
     process.exit(2);
   }
-  console.log(json ? JSON.stringify(resultat, null, 2) : rapportTexte(resultat, { couleur, niveauMin }));
-  if (github && !json) {
+  const config = lireConfiguration(resultat.dossier);
+  if (externe || config.externe === true) {
+    if (!json && !sarif) process.stderr.write('Vérification des liens externes…\n');
+    resultat = await controlerLiensExternes(resultat, {
+      ignorer: [...(config.ignorer || []), ...options.ignorer],
+      externesIgnores: config.externesIgnores,
+    });
+  }
+  if (sarif) console.log(JSON.stringify(rapportSarif(resultat, { dossier, version }), null, 2));
+  else console.log(json ? JSON.stringify(resultat, null, 2) : rapportTexte(resultat, { couleur, niveauMin }));
+  if (github && !json && !sarif) {
     const annotations = rapportGithub(resultat, { niveauMin: niveauMin === 'info' ? 'avertissement' : niveauMin, dossier });
     if (annotations) console.log(annotations);
   }
