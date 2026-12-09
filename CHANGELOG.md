@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- Site : guide « Espace insécable » (copie en un clic, raccourcis Windows, Mac, Word, LibreOffice, Google Docs, HTML ; règles d’usage ; Excel : `SUBSTITUE` et rechercher-remplacer, SUPPRESPACE ne les retirant pas).
 - Site : guide « Texte alternatif d’une image » (bons et mauvais exemples, image décorative, logo, image dans un lien, WordPress ; d’après le RGAA et le W3C), relié depuis toutes les pages, la liste de contrôle, le plan du site et `llms.txt`.
 
 ## 0.8.0 — 9 décembre 2026

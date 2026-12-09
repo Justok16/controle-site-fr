@@ -13,6 +13,7 @@
 - [Mentions légales obligatoires](https://controle-site-fr.vercel.app/mentions-legales-obligatoires.html): article 1-1 de la LCEN depuis la loi SREN de 2024.
 - [Bandeau cookies obligatoire ?](https://controle-site-fr.vercel.app/bandeau-cookies-obligatoire.html): article 82 de la loi Informatique et Libertés, cookies dispensés de consentement, solutions gratuites.
 - [Texte alternatif d’une image](https://controle-site-fr.vercel.app/texte-alternatif-image.html): bons et mauvais exemples d’attribut alt, d’après le RGAA et le W3C.
+- [Espace insécable](https://controle-site-fr.vercel.app/espace-insecable.html): copier-coller, raccourcis Windows, Mac, Word, Excel, Google Docs, règles d’usage.
 - [Liste de contrôle avant mise en ligne](https://controle-site-fr.vercel.app/checklist-mise-en-ligne.html): 20 points.
 
 ## Documentation
