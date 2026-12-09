@@ -61,6 +61,7 @@ Trois niveaux : **alerte** (à corriger avant la mise en ligne), **attention** (
 | `telephone` | Numéro français affiché mais non cliquable. |
 | `formulaires` | Champ sans étiquette, formulaire sans lien vers la politique de confidentialité. |
 | `referencement` | Fichier `robots.txt` qui interdit tout le site aux moteurs de recherche (`Disallow: /` oublié après la construction). Plan du site (`sitemap.xml`) absent, qui cite une page inexistante ou qui oublie une page. |
+| `accessibilite` | Zoom bloqué sur téléphone, code de langue invalide, bouton sans texte, cadre (`<iframe>`) sans titre, identifiant en double, niveau de titre sauté. Chaque message cite le critère [WCAG 2.2](https://www.w3.org/TR/WCAG22/) concerné (le [RGAA](https://accessibilite.numerique.gouv.fr/) français s'appuie sur les mêmes critères). |
 | `legal` | Pas de page « Mentions légales », pas de numéro d'immatriculation, numéro SIREN ou SIRET dont la clé de contrôle est fausse. |
 
 Par défaut, l'outil ne se connecte jamais à internet : seuls les liens **internes** au dossier sont vérifiés. L'option `--externe` vérifie aussi les liens vers d'autres sites (voir plus bas). La typographie n'est contrôlée que dans le texte en français ; le contenu des balises `<code>`, `<pre>` et `<script>` est laissé de côté.
@@ -106,6 +107,7 @@ Un fichier `.controle-site-fr.json` à la racine du site évite de retaper les o
 
 ```json
 {
+  "$schema": "https://unpkg.com/controle-site-fr/schema.json",
   "ignorer": ["typo/guillemets-droits"],
   "exclure": ["brouillons"],
   "professionnel": true,
@@ -114,7 +116,7 @@ Un fichier `.controle-site-fr.json` à la racine du site évite de retaper les o
 }
 ```
 
-`externe` active `--externe` à chaque fois ; `externesIgnores` liste les domaines à ne jamais interroger.
+`externe` active `--externe` à chaque fois ; `externesIgnores` liste les domaines à ne jamais interroger. La ligne `$schema` permet à l'éditeur de code (VS Code…) de compléter et vérifier les réglages. Un réglage mal écrit est refusé avec un message clair (« réglage inconnu « ignore » (vouliez-vous dire « ignorer » ?) »).
 
 Pour qu'un passage précis ne soit pas contrôlé, ajoutez-lui `data-controle="ignorer"` :
 
@@ -164,6 +166,19 @@ Sans l'action, la commande suffit :
   with:
     node-version: 22
 - run: npx controle-site-fr public/
+```
+
+## Avant chaque commit (pre-commit)
+
+Avec [pre-commit](https://pre-commit.com), dans `.pre-commit-config.yaml` :
+
+```yaml
+repos:
+  - repo: https://github.com/Justok16/controle-site-fr
+    rev: v0.4.0
+    hooks:
+      - id: controle-site-fr
+        args: ['public']
 ```
 
 ## Dans un programme

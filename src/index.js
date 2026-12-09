@@ -11,8 +11,9 @@ import telephone from './regles/telephone.js';
 import formulaires from './regles/formulaires.js';
 import legal from './regles/legal.js';
 import referencement from './regles/referencement.js';
+import accessibilite from './regles/accessibilite.js';
 
-export const REGLES = [structure, typographie, brouillon, images, liens, telephone, formulaires, legal, referencement];
+export const REGLES = [structure, typographie, brouillon, images, liens, telephone, formulaires, accessibilite, legal, referencement];
 export const NIVEAUX = ['alerte', 'avertissement', 'info'];
 const DOSSIERS_IGNORES = new Set(['node_modules', '.git', '.github', '.vscode']);
 export const FICHIER_CONFIG = '.controle-site-fr.json';
@@ -40,13 +41,35 @@ function listerPages(dossier, exclure, relatif = '') {
   return pages;
 }
 
+const CLES_CONFIG = { $schema: 'string', ignorer: 'liste', exclure: 'liste', professionnel: 'boolean', externe: 'boolean', externesIgnores: 'liste' };
+
+/** Vérifie un objet de réglages : renvoie la liste des problèmes (clé inconnue, mauvais type). */
+export function verifierConfiguration(config) {
+  const erreurs = [];
+  if (!config || typeof config !== 'object' || Array.isArray(config)) return [`${FICHIER_CONFIG} doit contenir un objet JSON { … }.`];
+  for (const [cle, valeur] of Object.entries(config)) {
+    const attendu = CLES_CONFIG[cle];
+    if (!attendu) {
+      const proche = Object.keys(CLES_CONFIG).find((k) => k.toLowerCase() === cle.toLowerCase() || k.startsWith(cle.slice(0, 4)));
+      erreurs.push(`réglage inconnu « ${cle} »${proche ? ` (vouliez-vous dire « ${proche} » ?)` : ''}.`);
+    } else if (attendu === 'liste' ? !(Array.isArray(valeur) && valeur.every((v) => typeof v === 'string')) : typeof valeur !== attendu) {
+      erreurs.push(`« ${cle} » doit être ${attendu === 'liste' ? 'une liste de textes ["…"]' : attendu === 'boolean' ? 'true ou false' : 'un texte'}.`);
+    }
+  }
+  return erreurs;
+}
+
 export function lireConfiguration(dossier) {
   const chemin = path.join(dossier, FICHIER_CONFIG);
   if (!fs.existsSync(chemin)) return {};
   try {
-    return JSON.parse(fs.readFileSync(chemin, 'utf8'));
+    const config = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+    const erreurs = verifierConfiguration(config);
+    if (erreurs.length) throw new Error(`${FICHIER_CONFIG} : ${erreurs.join(' ')}`);
+    return config;
   } catch (erreur) {
-    throw new Error(`${FICHIER_CONFIG} illisible : ${erreur.message}`);
+    if (erreur instanceof SyntaxError) throw new Error(`${FICHIER_CONFIG} illisible : ${erreur.message}`);
+    throw erreur;
   }
 }
 

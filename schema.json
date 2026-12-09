@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://unpkg.com/controle-site-fr/schema.json",
+  "title": "controle-site-fr",
+  "description": "Réglages de controle-site-fr (fichier .controle-site-fr.json à la racine du site).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "ignorer": {
+      "description": "Règles ou familles de règles à ignorer, par exemple « typo » ou « liens/http ».",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z]+(/[a-z0-9-]+)?$" },
+      "uniqueItems": true
+    },
+    "exclure": {
+      "description": "Dossiers ou fichiers à ne pas contrôler, relatifs à la racine du site.",
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "professionnel": {
+      "description": "false pour un site de particulier : pas de contrôle des mentions légales.",
+      "type": "boolean",
+      "default": true
+    },
+    "externe": {
+      "description": "Vérifie aussi les liens vers d'autres sites, comme l'option --externe.",
+      "type": "boolean",
+      "default": false
+    },
+    "externesIgnores": {
+      "description": "Domaines à ne jamais interroger avec --externe, par exemple « linkedin.com ».",
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    }
+  }
+}

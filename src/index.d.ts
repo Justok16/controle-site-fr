@@ -82,6 +82,8 @@ export function controlerDossier(dossier: string, options?: Options): Resultat;
 export function controlerHtml(html: string, options?: OptionsHtml): Probleme[];
 /** Lit le fichier `.controle-site-fr.json` du dossier, s'il existe. */
 export function lireConfiguration(dossier: string): Record<string, unknown>;
+/** Vérifie un objet de réglages ; renvoie la liste des problèmes (vide si tout va bien). */
+export function verifierConfiguration(config: unknown): string[];
 export function compter(problemes: Probleme[]): Total;
 
 /** Ajoute les liens externes cassés au résultat (se connecte à internet). */

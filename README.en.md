@@ -38,6 +38,7 @@ Three levels: **alerte** (error — fix before going live), **attention** (warni
 | `telephone` | French phone number shown as plain text instead of a tappable link. |
 | `formulaires` | Field without a label, form without a link to the privacy policy (GDPR). |
 | `referencement` | `robots.txt` blocking the whole site (`Disallow: /` left over after development); missing `sitemap.xml`, sitemap pointing to a missing page or forgetting a page. |
+| `accessibilite` | Accessibility: zoom disabled on mobile, invalid language code, button without a name, `<iframe>` without a title, duplicate `id`, skipped heading level. Each message cites the relevant [WCAG 2.2](https://www.w3.org/TR/WCAG22/) success criterion. |
 | `legal` | French legal requirements: no "Mentions légales" page, no company registration number, SIREN or SIRET whose checksum is wrong. |
 
 Legal checks are a proofreading aid, not legal advice. The official list of mandatory notices is on [Service Public Entreprendre](https://entreprendre.service-public.gouv.fr/vosdroits/F37351).
@@ -75,6 +76,7 @@ A `.controle-site-fr.json` file at the root of the site:
 
 ```json
 {
+  "$schema": "https://unpkg.com/controle-site-fr/schema.json",
   "ignorer": ["typo/guillemets-droits"],
   "exclure": ["drafts"],
   "professionnel": true,
@@ -82,6 +84,8 @@ A `.controle-site-fr.json` file at the root of the site:
   "externesIgnores": ["linkedin.com"]
 }
 ```
+
+The `$schema` line gives completion and validation in VS Code and other editors. A misspelled setting is rejected with a clear message and a suggestion.
 
 To skip a specific passage, add `data-controle="ignorer"`:
 
@@ -120,6 +124,19 @@ steps:
   - uses: github/codeql-action/upload-sarif@v4
     with:
       sarif_file: controle-site-fr.sarif
+```
+
+## pre-commit
+
+With [pre-commit](https://pre-commit.com), in `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/Justok16/controle-site-fr
+    rev: v0.4.0
+    hooks:
+      - id: controle-site-fr
+        args: ['public']
 ```
 
 ## API

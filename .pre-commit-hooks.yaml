@@ -1,0 +1,9 @@
+# Crochet pour pre-commit (https://pre-commit.com) : contrôle le site avant chaque commit.
+- id: controle-site-fr
+  name: controle-site-fr
+  description: Contrôle qualité d'un site statique en français (typographie, liens, images, accessibilité, mentions légales).
+  entry: controle-site-fr
+  language: node
+  pass_filenames: false
+  args: ['.']
+  files: \.(html?|json|txt|xml)$

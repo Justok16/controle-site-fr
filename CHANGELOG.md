@@ -2,13 +2,15 @@
 
 ## Non publié
 
+- Nouvelle famille `accessibilite`, rattachée aux critères WCAG 2.2 : `zoom-bloque` (1.4.4), `langue-invalide` (3.1.1), `bouton-sans-nom` (4.1.2, 1.1.1), `cadre-sans-titre` (4.1.2), `id-en-double`, `titre-saute` (1.3.1). Essayée sans faux positif sur les exemples et sur plusieurs grands sites français.
+- Réglages vérifiés : un réglage inconnu ou mal typé dans `.controle-site-fr.json` est refusé avec un message clair et une suggestion. Schéma JSON fourni (`schema.json`) pour la complétion dans les éditeurs.
+- Crochet [pre-commit](https://pre-commit.com) (`.pre-commit-hooks.yaml`).
 - Nouvelle option `--externe` : vérifie aussi les liens vers d'autres sites (règles `liens/externe-introuvable`, `liens/externe-erreur`, `liens/externe-injoignable`). Chaque adresse est testée une fois, 8 à la fois au maximum, délai de 10 s, HEAD puis GET. Réglages `externe` et `externesIgnores` dans `.controle-site-fr.json`. Hors ligne par défaut, comme avant (ticket #2).
 - Nouvelle option `--sarif` : rapport SARIF 2.1.0 pour l'onglet « Code scanning » de GitHub, GitLab et les éditeurs de code. Fonction `rapportSarif` dans l'API.
 - Types TypeScript fournis (`src/index.d.ts`).
 - Documentation complète en anglais (`README.en.md`).
 - Tests automatiques sur Windows et Linux, avec Node.js 18, 20, 22 et 24.
 - Action GitHub : `actions/setup-node` épinglée à une version précise (sécurité de la chaîne d'approvisionnement).
-
 - Projet : vérification du code par ESLint dans les tests automatiques.
 - Projet : badge OpenSSF Best Practices (niveau « passing ») et protection de la branche main (ni suppression ni réécriture de l'historique).
 

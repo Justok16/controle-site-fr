@@ -221,3 +221,40 @@ test('annotations GitHub : « / » de fin retirés, sans ralentissement sur un c
   rapportGithub(resultat, { dossier: `${'/'.repeat(100000)}a` });
   assert.ok(Date.now() - debut < 1000);
 });
+
+test('accessibilité : zoom bloqué, langue invalide, boutons et cadres sans nom', () => {
+  const zoom = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"><title>T</title><meta name="description" content="D."></head><body><h1>T</h1></body></html>';
+  assert.deepEqual(regles(zoom), ['accessibilite/zoom-bloque']);
+  assert.deepEqual(regles(zoom.replace('user-scalable=no', 'maximum-scale=1')), ['accessibilite/zoom-bloque']);
+  assert.deepEqual(regles(zoom.replace(', user-scalable=no', ', maximum-scale=5')), []);
+  assert.deepEqual(regles(page('<p lang="francais">x</p>')), ['accessibilite/langue-invalide']);
+  assert.deepEqual(regles(page('<p lang="fr-BE">x</p><p lang="en">x</p>')), []);
+  assert.deepEqual(regles(page('<button><svg></svg></button><button aria-label="Fermer"><svg></svg></button><button>Envoyer</button>')), ['accessibilite/bouton-sans-nom']);
+  assert.deepEqual(regles(page('<form><input type="image" src="ok.png"><input type="submit" value=""><input type="submit"></form>')), ['accessibilite/bouton-sans-nom', 'accessibilite/bouton-sans-nom']);
+  assert.deepEqual(regles(page('<iframe src="https://carte.fr"></iframe><iframe src="https://carte.fr" title="Plan d’accès"></iframe>')), ['accessibilite/cadre-sans-titre']);
+});
+
+test('accessibilité : identifiants en double (un seul signalement par id) et titres sautés', () => {
+  const r = controlerHtml(page('<p id="a">1</p><p id="a">2</p><p id="a">3</p><p id="b">4</p>'));
+  assert.deepEqual(r.map((p) => p.regle), ['accessibilite/id-en-double']);
+  assert.match(r[0].message, /3 fois/);
+  assert.deepEqual(regles(page('<h2>A</h2><h4>B</h4><h2>C</h2><h3>D</h3>')), ['accessibilite/titre-saute']);
+});
+
+test('réglages : clé inconnue (avec suggestion) et mauvais type refusés clairement', async () => {
+  const { verifierConfiguration } = await import('../src/index.js');
+  assert.deepEqual(verifierConfiguration({ ignorer: ['typo'], professionnel: false, $schema: 'x' }), []);
+  assert.match(verifierConfiguration({ ignore: ['typo'] })[0], /inconnu « ignore ».*« ignorer »/);
+  assert.match(verifierConfiguration({ externe: 'oui' })[0], /true ou false/);
+  const dossier = site({ 'index.html': page('<p>Texte.</p>'), '.controle-site-fr.json': '{"exclue": ["x"]}' });
+  assert.throws(() => controlerDossier(dossier), /réglage inconnu « exclue »/);
+  const r = spawnSync(process.execPath, [cli, dossier]);
+  assert.equal(r.status, 2);
+});
+
+test('schéma JSON des réglages : cohérent avec les clés acceptées', async () => {
+  const schema = JSON.parse(fs.readFileSync(path.join(ici, '..', 'schema.json'), 'utf8'));
+  const { verifierConfiguration } = await import('../src/index.js');
+  const exemple = Object.fromEntries(Object.entries(schema.properties).map(([cle, def]) => [cle, def.type === 'array' ? ['a'] : def.type === 'boolean' ? true : 'x']));
+  assert.deepEqual(verifierConfiguration(exemple), []);
+});
