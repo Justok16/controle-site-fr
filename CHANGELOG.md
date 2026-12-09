@@ -2,6 +2,8 @@
 
 ## Non publié
 
+## 0.8.0 — 9 décembre 2026
+
 - Deux nouvelles règles inspirées des audits de Lighthouse : `liens/texte-vague` (« cliquez ici », « en savoir plus », « lire la suite »… sans autre précision ; WCAG 2.4.4) et `images/dimensions-absentes` (image sans `width` et `height`, qui fait sauter la page pendant le chargement et dégrade le CLS mesuré par Google). Niveau « conseil ». 60 règles.
 
 ## 0.7.0 — 9 décembre 2026
