@@ -59,7 +59,7 @@ Trois niveaux : **alerte** (à corriger avant la mise en ligne), **attention** (
 | `page` | Langue non déclarée, encodage absent, page non adaptée au téléphone, titre absent, trop long ou en double, description absente ou trop longue, titre principal absent. |
 | `brouillon` | « Lorem ipsum », notes `TODO`, « Votre texte ici », numéro de téléphone ou e-mail d'exemple, variable de gabarit `{{ … }}` non remplacée. |
 | `images` | Texte alternatif absent ou inutile, fichier introuvable, image plus petite que sa taille d'affichage, image de plus de 500 ko, image sans `width` et `height` (la page saute au chargement). |
-| `liens` | Page ou fichier introuvable, ancre inexistante, lien vide ou sans texte, lien `tel:` ou `mailto:` mal écrit, texte de lien trop vague (« cliquez ici »). |
+| `liens` | Page ou fichier introuvable, ancre inexistante, lien vide ou sans texte, lien `tel:` ou `mailto:` mal écrit, texte de lien trop vague (« cliquez ici »), page orpheline (aucune autre page n’y mène). |
 | `telephone` | Numéro français affiché mais non cliquable. |
 | `formulaires` | Champ sans étiquette, formulaire sans lien vers la politique de confidentialité. |
 | `vie-privee` | Traceur (Google Analytics, pixel Meta, Hotjar, vidéo YouTube…) chargé sans outil de consentement aux cookies (loi Informatique et Libertés, art. 82). |
@@ -91,7 +91,7 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 | `--exclure brouillons,vieux.html` | Ne contrôle pas ces dossiers ou fichiers. |
 | `--particulier` | Site non professionnel : seul l'hébergeur est exigé dans les mentions légales (un particulier peut rester anonyme). |
 | `--sans-couleur` | Rapport sans couleurs. |
-| `--regles` | Liste les 60 règles (détails dans [docs/regles.md](docs/regles.md)). |
+| `--regles` | Liste les 61 règles (détails dans [docs/regles.md](docs/regles.md)). |
 
 La commande renvoie le code `0` s'il n'y a aucune alerte, `1` s'il y en a, `2` en cas d'erreur d'utilisation.
 

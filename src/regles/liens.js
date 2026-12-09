@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { cheminLocal, estExterne } from '../chemins.js';
+import { horsIndex } from './referencement.js';
 
 /** Textes de lien qui ne disent pas où mène le lien (liste inspirée de l'audit « link-text » de Lighthouse). */
 export const TEXTES_VAGUES = new Set(['ici', 'là', 'cliquez ici', 'cliquer ici', 'clique ici', 'cliquez là', 'en savoir plus', 'en savoir +', 'savoir plus', 'pour en savoir plus', 'lire la suite', 'lire plus', 'la suite', 'suite', 'plus', 'voir plus', 'voir', 'lien', 'ce lien', 'cette page', 'click here', 'here', 'read more', 'more', 'learn more', 'link', 'this']);
@@ -100,6 +101,25 @@ export default {
           signaler({ regle: 'liens/fichier-introuvable', niveau: 'alerte', ligne: page.ligne(element), message: 'Fichier appelé par la page mais introuvable.', extrait: adresse });
         }
       }
+    }
+  },
+
+  // Page orpheline : aucune autre page du site n'y mène, donc ni les visiteurs ni Google ne la trouvent en naviguant.
+  site(pages, signaler, contexte) {
+    if (!contexte.racine || pages.length < 3) return;
+    const recues = new Set();
+    for (const page of pages) {
+      const source = path.join(contexte.racine, page.fichier);
+      for (const lien of page.tous('a[href]')) {
+        const chemin = cheminLocal(lien.getAttribute('href').trim(), page.fichier, contexte.racine);
+        const cible = chemin && fichierCible(chemin);
+        if (cible && cible !== source) recues.add(cible);
+      }
+    }
+    for (const page of pages) {
+      const fichier = path.join(contexte.racine, page.fichier);
+      if (recues.has(fichier) || horsIndex(page) || /^index\.html?$/i.test(page.fichier)) continue;
+      signaler({ regle: 'liens/page-orpheline', niveau: 'info', fichier: page.fichier, ligne: 1, message: 'Page orpheline : aucune autre page du site ne mène ici.', aide: 'Ajouter un lien depuis le menu, le pied de page ou une page proche. Google trouve et classe mieux une page reliée au reste du site.' });
     }
   },
 };

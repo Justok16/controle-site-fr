@@ -347,7 +347,7 @@ test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles
   }
   for (const id of Object.keys(CATALOGUE)) assert.ok(trouvees.has(id), `règle du catalogue inconnue du code : ${id}`);
   assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8').replace(/\r\n/g, '\n'), documentRegles(), 'lancer : node scripts/doc-regles.js');
-  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /60 règles/);
+  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /61 règles/);
 });
 
 test('rapports JUnit et GitLab Code Quality, écriture dans un fichier avec --sortie', async () => {
@@ -451,4 +451,19 @@ test('site : données structurées JSON-LD valides, plan du site complet et sans
 test('site : en-têtes de sécurité', () => {
   const csp = JSON.parse(fs.readFileSync(path.join(ici, '..', 'vercel.json'), 'utf8')).headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
   assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+});
+
+test('liens : page orpheline (aucune autre page n’y mène)', () => {
+  const avec = (corps, tete = '') => page(corps, tete);
+  const orph = (r) => r.problemes.filter((p) => p.regle === 'liens/page-orpheline').map((p) => p.fichier.replace(/\\/g, '/'));
+  const fichiers = {
+    'index.html': avec('<p><a href="/tarifs/">Nos tarifs</a> et <a href="contact.html#formulaire">le contact</a>.</p>'),
+    'tarifs/index.html': avec('<p><a href="../index.html">Accueil</a> <a href="/tarifs/">Cette page</a>.</p>'),
+    'contact.html': avec('<p id="formulaire"><a href="/">Accueil</a>.</p>'),
+    'guide/index.html': avec('<p><a href="/guide/">Lien vers elle-même seulement</a>.</p>'),
+    'merci.html': avec('<p>Merci.</p>', '<meta name="robots" content="noindex">'),
+    '404.html': avec('<p>Introuvable.</p>'),
+  };
+  assert.deepEqual(orph(controlerDossier(site(fichiers))), ['guide/index.html']);
+  assert.deepEqual(orph(controlerDossier(site({ 'index.html': avec('<p>Seule.</p>'), 'a.html': avec('<p>A.</p>') }))), []);
 });

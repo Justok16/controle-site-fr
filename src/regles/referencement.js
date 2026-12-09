@@ -55,7 +55,7 @@ function candidats(chemin) {
   return [`${chemin}.html`, `${chemin}/index.html`, `${chemin}.htm`, chemin];
 }
 
-function horsIndex(page) {
+export function horsIndex(page) {
   return /noindex/i.test(page.un('meta[name="robots"]')?.getAttribute('content') || '') || /^(?:404|403|500)\.html?$/i.test(path.posix.basename(page.fichier));
 }
 

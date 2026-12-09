@@ -2,9 +2,9 @@
 
 <!-- Fichier généré par scripts/doc-regles.js : ne pas modifier à la main. -->
 
-60 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
+61 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
 
-*60 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
+*61 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
 
 ## Page (`page`)
 
@@ -264,6 +264,14 @@ Lien qui ne mène nulle part (#, javascript:, vide).
 Texte de lien trop vague (« cliquez ici », « en savoir plus »…).
 
 *Non-descriptive link text (“click here”, “read more”…).*
+
+### liens/page-orpheline
+
+**Niveau · Level :** conseil · *note*
+
+Aucune autre page du site ne mène à cette page.
+
+*No other page of the site links to this page.*
 
 ### liens/telephone
 

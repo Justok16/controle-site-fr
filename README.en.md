@@ -36,7 +36,7 @@ Three levels: **alerte** (error — fix before going live), **attention** (warni
 | `page` | Missing `lang`, missing charset, no mobile viewport, missing/too long/duplicate `<title>`, missing or too long meta description, missing `<h1>`. |
 | `brouillon` | Placeholder text: "Lorem ipsum", `TODO` notes, "Votre texte ici", sample phone numbers or e-mails, unreplaced template variables `{{ … }}`. |
 | `images` | Missing or useless `alt` text, missing file, image smaller than its displayed size, image over 500 kB, image without `width` and `height` (layout shift). |
-| `liens` | Missing page or file, missing anchor, empty link or link without text, malformed `tel:` or `mailto:`, vague link text (“cliquez ici”). With `--externe`: broken links to other websites. |
+| `liens` | Missing page or file, missing anchor, empty link or link without text, malformed `tel:` or `mailto:`, vague link text (“cliquez ici”), orphan page (no other page links to it). With `--externe`: broken links to other websites. |
 | `telephone` | French phone number shown as plain text instead of a tappable link. |
 | `formulaires` | Field without a label, form without a link to the privacy policy (GDPR). |
 | `vie-privee` | Tracker (Google Analytics, Meta Pixel, Hotjar, YouTube embed…) loaded without a cookie consent tool (ePrivacy, art. 5(3)). |
@@ -66,7 +66,7 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 | `--exclure drafts,old.html` | Do not check these folders or files. |
 | `--particulier` | Personal (non-business) site: only the hosting provider is required in the legal notice. |
 | `--sans-couleur` | No colors. |
-| `--regles` | List all 60 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
+| `--regles` | List all 61 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
 
 ### Automatic fixes (`--corriger`)
 

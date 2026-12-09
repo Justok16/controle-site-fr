@@ -39,6 +39,7 @@ export const CATALOGUE = {
   'liens/sans-nom': { niveau: 'alerte', fr: 'Lien sans texte.', en: 'Link without text.', ref: W('2.4.4') },
   'liens/vide': { niveau: 'avertissement', fr: 'Lien qui ne mène nulle part (#, javascript:, vide).', en: 'Link that goes nowhere (#, javascript:, empty).' },
   'liens/texte-vague': { niveau: 'info', fr: 'Texte de lien trop vague (« cliquez ici », « en savoir plus »…).', en: 'Non-descriptive link text (“click here”, “read more”…).', ref: W('2.4.4') },
+  'liens/page-orpheline': { niveau: 'info', fr: 'Aucune autre page du site ne mène à cette page.', en: 'No other page of the site links to this page.' },
   'liens/telephone': { niveau: 'alerte', fr: 'Lien tel: mal écrit.', en: 'Malformed tel: link.' },
   'liens/courriel': { niveau: 'alerte', fr: 'Lien mailto: mal écrit.', en: 'Malformed mailto: link.' },
   'liens/http': { niveau: 'info', fr: 'Lien en http:// au lieu de https://.', en: 'http:// link instead of https://.' },
