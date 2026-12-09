@@ -33,10 +33,12 @@ export const CATALOGUE = {
   'images/illisible': { niveau: 'avertissement', fr: 'Fichier image illisible ou abîmé.', en: 'Unreadable or corrupt image file.' },
   'images/floue': { niveau: 'avertissement', fr: 'Image plus petite que sa taille d’affichage : floue.', en: 'Image smaller than its displayed size: blurry.' },
   'images/nettete-telephone': { niveau: 'info', fr: 'Image pas assez grande pour les écrans haute densité.', en: 'Image not large enough for high-density screens.' },
+  'images/dimensions-absentes': { niveau: 'info', fr: 'Image sans attributs width et height : la page saute au chargement (CLS).', en: 'Image without width and height attributes: layout shift while loading (CLS).' },
   'images/poids': { niveau: 'avertissement', fr: 'Image de plus de 500 ko.', en: 'Image over 500 kB.' },
 
   'liens/sans-nom': { niveau: 'alerte', fr: 'Lien sans texte.', en: 'Link without text.', ref: W('2.4.4') },
   'liens/vide': { niveau: 'avertissement', fr: 'Lien qui ne mène nulle part (#, javascript:, vide).', en: 'Link that goes nowhere (#, javascript:, empty).' },
+  'liens/texte-vague': { niveau: 'info', fr: 'Texte de lien trop vague (« cliquez ici », « en savoir plus »…).', en: 'Non-descriptive link text (“click here”, “read more”…).', ref: W('2.4.4') },
   'liens/telephone': { niveau: 'alerte', fr: 'Lien tel: mal écrit.', en: 'Malformed tel: link.' },
   'liens/courriel': { niveau: 'alerte', fr: 'Lien mailto: mal écrit.', en: 'Malformed mailto: link.' },
   'liens/http': { niveau: 'info', fr: 'Lien en http:// au lieu de https://.', en: 'http:// link instead of https://.' },

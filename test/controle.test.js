@@ -69,10 +69,10 @@ test('brouillon : textes oubliés', () => {
 });
 
 test('images : texte alternatif', () => {
-  assert.deepEqual(regles(page('<img src="a.jpg">')), ['images/alt-absent']);
-  assert.deepEqual(regles(page('<img src="a.jpg" alt="">')), []);
-  assert.deepEqual(regles(page('<img src="a.jpg" alt="IMG_2034.jpg">')), ['images/alt-inutile']);
-  assert.ok(regles(page('<a href="https://site.fr"><img src="a.jpg" alt=""></a>')).includes('images/alt-vide-dans-lien'));
+  assert.deepEqual(regles(page('<img width="4" height="3" src="a.jpg">')), ['images/alt-absent']);
+  assert.deepEqual(regles(page('<img width="4" height="3" src="a.jpg" alt="">')), []);
+  assert.deepEqual(regles(page('<img width="4" height="3" src="a.jpg" alt="IMG_2034.jpg">')), ['images/alt-inutile']);
+  assert.ok(regles(page('<a href="https://site.fr"><img width="4" height="3" src="a.jpg" alt=""></a>')).includes('images/alt-vide-dans-lien'));
 });
 
 test('liens : téléphone, e-mail, lien vide, ancre', () => {
@@ -80,9 +80,9 @@ test('liens : téléphone, e-mail, lien vide, ancre', () => {
   assert.deepEqual(regles(page('<a href="tel:appel">Appeler</a>')), ['liens/telephone']);
   assert.deepEqual(regles(page('<a href="mailto:contact@">Écrire</a>')), ['liens/courriel']);
   assert.deepEqual(regles(page('<a href="mailto:contact@menuiserie-durand.fr?subject=Devis">Écrire</a>')), []);
-  assert.deepEqual(regles(page('<a href="#">Lien</a>')), ['liens/vide']);
-  assert.deepEqual(regles(page('<a href="#contact">Lien</a>')), ['liens/ancre-absente']);
-  assert.deepEqual(regles(page('<a href="#contact">Lien</a><div id="contact"></div>')), []);
+  assert.deepEqual(regles(page('<a href="#">Contact</a>')), ['liens/vide']);
+  assert.deepEqual(regles(page('<a href="#contact">Contact</a>')), ['liens/ancre-absente']);
+  assert.deepEqual(regles(page('<a href="#contact">Contact</a><div id="contact"></div>')), []);
   assert.deepEqual(regles(page('<a href="https://site.fr"><svg></svg></a>')), ['liens/sans-nom']);
   assert.deepEqual(regles(page('<a href="https://site.fr" aria-label="Notre page"><svg></svg></a>')), []);
 });
@@ -101,6 +101,26 @@ test('vie privée : traceurs sans outil de consentement', () => {
   assert.deepEqual(r('', '<script>gtag("consent", "default", {analytics_storage: "denied"});</script>' + ga), [], 'mode consentement de Google');
   assert.deepEqual(r('', '<script type="text/plain" data-category="analytics" src="https://www.googletagmanager.com/gtag/js"></script>'), [], 'script bloqué jusqu’au consentement');
   assert.deepEqual(r('<p>Nous utilisons Google Analytics.</p><a href="https://analytics.google.com">Lien</a>'), [], 'simple mention ou lien');
+});
+
+test('liens : texte trop vague', () => {
+  const r = (corps) => regles(page(corps)).filter((x) => x === 'liens/texte-vague');
+  for (const texte of ['Cliquez ici', 'ici', 'En savoir plus →', 'Lire la suite…', 'Read more', 'en savoir&nbsp;plus']) {
+    assert.deepEqual(r(`<a href="tarifs.html">${texte}</a>`), ['liens/texte-vague'], texte);
+  }
+  assert.deepEqual(r('<a href="tarifs.html">Voir nos tarifs</a>'), []);
+  assert.deepEqual(r('<a href="tarifs.html">En savoir plus sur nos tarifs</a>'), []);
+  assert.deepEqual(r('<a href="tarifs.html" aria-label="En savoir plus sur nos tarifs">En savoir plus</a>'), []);
+});
+
+test('images : dimensions width et height', () => {
+  const r = (corps) => regles(page(corps)).filter((x) => x === 'images/dimensions-absentes');
+  assert.deepEqual(r('<img src="a.jpg" alt="Atelier">'), ['images/dimensions-absentes']);
+  assert.deepEqual(r('<img src="a.jpg" alt="Atelier" width="800">'), ['images/dimensions-absentes']);
+  assert.deepEqual(r('<img src="a.jpg" alt="Atelier" width="800" height="600">'), []);
+  assert.deepEqual(r('<img src="a.jpg" alt="Atelier" style="aspect-ratio: 4/3; width: 100%">'), []);
+  assert.deepEqual(r('<img src="a.jpg" alt="Atelier" style="width: 80px; height: 60px">'), []);
+  assert.deepEqual(r('<img src="" alt="">'), [], 'déjà signalée comme src vide');
 });
 
 test('téléphone : numéro non cliquable', () => {
@@ -327,7 +347,7 @@ test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles
   }
   for (const id of Object.keys(CATALOGUE)) assert.ok(trouvees.has(id), `règle du catalogue inconnue du code : ${id}`);
   assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8').replace(/\r\n/g, '\n'), documentRegles(), 'lancer : node scripts/doc-regles.js');
-  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /58 règles/);
+  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /60 règles/);
 });
 
 test('rapports JUnit et GitLab Code Quality, écriture dans un fichier avec --sortie', async () => {

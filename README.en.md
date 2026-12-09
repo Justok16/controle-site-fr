@@ -35,8 +35,8 @@ Three levels: **alerte** (error — fix before going live), **attention** (warni
 | `typo` | French typography: missing non-breaking space before `: ; ! ?` and `»` or after `«`; regular space instead of a non-breaking one; straight quotes `"…"`; `...` instead of `…`. Only French text is checked (`lang` attributes are respected). |
 | `page` | Missing `lang`, missing charset, no mobile viewport, missing/too long/duplicate `<title>`, missing or too long meta description, missing `<h1>`. |
 | `brouillon` | Placeholder text: "Lorem ipsum", `TODO` notes, "Votre texte ici", sample phone numbers or e-mails, unreplaced template variables `{{ … }}`. |
-| `images` | Missing or useless `alt` text, missing file, image smaller than its displayed size, image over 500 kB. |
-| `liens` | Missing page or file, missing anchor, empty link or link without text, malformed `tel:` or `mailto:`. With `--externe`: broken links to other websites. |
+| `images` | Missing or useless `alt` text, missing file, image smaller than its displayed size, image over 500 kB, image without `width` and `height` (layout shift). |
+| `liens` | Missing page or file, missing anchor, empty link or link without text, malformed `tel:` or `mailto:`, vague link text (“cliquez ici”). With `--externe`: broken links to other websites. |
 | `telephone` | French phone number shown as plain text instead of a tappable link. |
 | `formulaires` | Field without a label, form without a link to the privacy policy (GDPR). |
 | `vie-privee` | Tracker (Google Analytics, Meta Pixel, Hotjar, YouTube embed…) loaded without a cookie consent tool (ePrivacy, art. 5(3)). |
@@ -66,7 +66,7 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 | `--exclure drafts,old.html` | Do not check these folders or files. |
 | `--particulier` | Personal (non-business) site: only the hosting provider is required in the legal notice. |
 | `--sans-couleur` | No colors. |
-| `--regles` | List all 58 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
+| `--regles` | List all 60 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
 
 ### Automatic fixes (`--corriger`)
 
@@ -199,7 +199,7 @@ Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide
 
 ## Project quality
 
-50 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 18 to 24, alongside ESLint, CodeQL and OpenSSF Scorecard.
+52 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 18 to 24, alongside ESLint, CodeQL and OpenSSF Scorecard.
 
 ## Contributing
 

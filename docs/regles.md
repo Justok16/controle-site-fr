@@ -2,9 +2,9 @@
 
 <!-- Fichier généré par scripts/doc-regles.js : ne pas modifier à la main. -->
 
-58 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
+60 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
 
-*58 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
+*60 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
 
 ## Page (`page`)
 
@@ -221,6 +221,14 @@ Image pas assez grande pour les écrans haute densité.
 
 *Image not large enough for high-density screens.*
 
+### images/dimensions-absentes
+
+**Niveau · Level :** conseil · *note*
+
+Image sans attributs width et height : la page saute au chargement (CLS).
+
+*Image without width and height attributes: layout shift while loading (CLS).*
+
 ### images/poids
 
 **Niveau · Level :** attention · *warning*
@@ -247,6 +255,15 @@ Lien sans texte.
 Lien qui ne mène nulle part (#, javascript:, vide).
 
 *Link that goes nowhere (#, javascript:, empty).*
+
+### liens/texte-vague
+
+**Niveau · Level :** conseil · *note*  
+**Référence · Reference :** WCAG 2.2 — 2.4.4
+
+Texte de lien trop vague (« cliquez ici », « en savoir plus »…).
+
+*Non-descriptive link text (“click here”, “read more”…).*
 
 ### liens/telephone
 

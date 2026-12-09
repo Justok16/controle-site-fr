@@ -3,6 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cheminLocal, estExterne } from '../chemins.js';
 
+/** Textes de lien qui ne disent pas où mène le lien (liste inspirée de l'audit « link-text » de Lighthouse). */
+export const TEXTES_VAGUES = new Set(['ici', 'là', 'cliquez ici', 'cliquer ici', 'clique ici', 'cliquez là', 'en savoir plus', 'en savoir +', 'savoir plus', 'pour en savoir plus', 'lire la suite', 'lire plus', 'la suite', 'suite', 'plus', 'voir plus', 'voir', 'lien', 'ce lien', 'cette page', 'click here', 'here', 'read more', 'more', 'learn more', 'link', 'this']);
+
+/** Texte de lien ramené à sa forme simple : minuscules, sans flèches ni ponctuation finale. */
+export function texteSimple(texte) {
+  return texte.toLowerCase().replace(/[\s\u00a0\u202f]+/g, ' ').replace(/^[\s›»→>….:!-]+|[\s›»→>….:!-]+$/gu, '').trim();
+}
+
 function fichierCible(chemin) {
   if (!fs.existsSync(chemin)) {
     if (!path.extname(chemin) && fs.existsSync(`${chemin}.html`)) return `${chemin}.html`;
@@ -31,6 +39,8 @@ export default {
       const adresse = href.trim();
       if (!nomAccessible?.trim()) {
         signaler({ regle: 'liens/sans-nom', niveau: 'alerte', ligne, message: 'Lien sans texte : impossible de savoir où il mène.', extrait: adresse });
+      } else if (nom && TEXTES_VAGUES.has(texteSimple(nom)) && !lien.getAttribute('aria-label') && !lien.getAttribute('aria-labelledby') && !lien.getAttribute('title')) {
+        signaler({ regle: 'liens/texte-vague', niveau: 'info', ligne, message: `Texte de lien trop vague : « ${nom} ». Ni Google ni un lecteur d’écran ne savent où il mène.`, extrait: nom, aide: 'Dire où mène le lien, par exemple « Voir nos tarifs » au lieu de « Cliquez ici ».' });
       }
       if (adresse === '' || adresse === '#' || /^javascript:/i.test(adresse)) {
         signaler({ regle: 'liens/vide', niveau: 'avertissement', ligne, message: 'Lien qui ne mène nulle part.', extrait: nom || adresse });

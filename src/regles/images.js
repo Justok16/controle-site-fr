@@ -26,6 +26,11 @@ export default {
         signaler({ regle: 'images/src-vide', niveau: 'alerte', ligne, message: 'Image sans adresse (attribut src vide).' });
         continue;
       }
+      const style = img.getAttribute('style') || '';
+      const dimensionne = (img.getAttribute('width') && img.getAttribute('height')) || /aspect-ratio/i.test(style) || (/(?:^|;)\s*width\s*:/i.test(style) && /(?:^|;)\s*height\s*:/i.test(style));
+      if (!dimensionne) {
+        signaler({ regle: 'images/dimensions-absentes', niveau: 'info', ligne, message: 'Image sans attributs width et height : la page saute pendant le chargement.', extrait: src, aide: 'Indiquer la largeur et la hauteur d’origine (width="800" height="600") : le navigateur réserve la place. Google le mesure (CLS, Core Web Vitals).' });
+      }
       if (!contexte.racine) continue;
       const chemin = cheminLocal(src, page.fichier, contexte.racine);
       if (!chemin) continue; // image externe ou data:
