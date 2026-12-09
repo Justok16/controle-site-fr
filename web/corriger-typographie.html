@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav class="fil" aria-label="Outils"><a href="./">Contrôler tout un site</a><a href="verifier-siret.html">Vérifier un SIRET</a><a href="checklist-mise-en-ligne.html">Liste de contrôle avant mise en ligne</a><a href="espace-insecable.html">Espace insécable</a><a href="mentions-legales-obligatoires.html">Mentions légales obligatoires</a><a href="bandeau-cookies-obligatoire.html">Bandeau cookies</a><a href="texte-alternatif-image.html">Texte alternatif des images</a></nav>
+<nav class="fil" aria-label="Menu principal"><a href="./">Contrôler tout un site</a><a href="verifier-siret.html">Vérifier un SIRET</a><a href="corriger-typographie.html" aria-current="page">Correcteur typographique</a><a href="guides.html">Guides</a></nav>
 <header>
   <h1>Correcteur typographique gratuit</h1>
   <p class="chapo">Collez votre texte&nbsp;: les espaces insécables, les guillemets français et les points de suspension sont corrigés en un clic. Le reste du texte n’est pas touché.</p>
@@ -71,7 +71,11 @@
   <p>Pour un site entier, <a href="./">Contrôle site FR</a> trouve les fautes de typographie de toutes les pages, avec la ligne exacte, en plus des liens cassés, des mentions légales et du SIRET. En ligne de commande, <code>npx controle-site-fr mon-site --corriger</code> corrige directement les fichiers HTML. C’est un logiciel libre et gratuit.</p>
 </main>
 <footer>
-  <p>Contrôle site FR, logiciel libre publié par Justok16. Cette page ne dépose aucun cookie et ne collecte aucune donnée. <a href="mentions-legales.html">Mentions légales</a></p>
+  <div class="plan">
+    <nav aria-label="Outils gratuits"><h2>Outils gratuits</h2><ul><li><a href="./">Contrôler tout un site</a></li><li><a href="verifier-siret.html">Vérifier un SIRET</a></li><li><a href="corriger-typographie.html">Correcteur typographique</a></li></ul></nav>
+    <nav aria-label="Guides"><h2>Guides</h2><ul><li><a href="checklist-mise-en-ligne.html">Liste de contrôle avant mise en ligne</a></li><li><a href="mentions-legales-obligatoires.html">Mentions légales obligatoires</a></li><li><a href="bandeau-cookies-obligatoire.html">Bandeau cookies obligatoire&nbsp;?</a></li><li><a href="texte-alternatif-image.html">Texte alternatif des images</a></li><li><a href="espace-insecable.html">Espace insécable</a></li><li><a href="guides.html">Tous les guides</a></li></ul></nav>
+  </div>
+  <p>Contrôle site FR, logiciel libre publié par Justok16. Cette page ne dépose aucun cookie et ne collecte aucune donnée. <a href="mentions-legales.html">Mentions légales</a> · <a href="https://github.com/Justok16/controle-site-fr">Code source sur GitHub</a></p>
 </footer>
 <script src="controle.js"></script>
 <script src="typographie.js"></script>

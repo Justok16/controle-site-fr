@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- Site : menu court (outils et page « Guides ») au lieu de huit liens, pied de page avec tous les outils et guides, nouvelle page « Guides » (données structurées CollectionPage). Un test vérifie que chaque JSON-LD est valide et sans entité HTML, et que le plan du site cite toutes les pages et seulement des pages qui existent.
 - Site : guide « Espace insécable » (copie en un clic, raccourcis Windows, Mac, Word, LibreOffice, Google Docs, HTML ; règles d’usage ; Excel : `SUBSTITUE` et rechercher-remplacer, SUPPRESPACE ne les retirant pas).
 - Site : guide « Texte alternatif d’une image » (bons et mauvais exemples, image décorative, logo, image dans un lien, WordPress ; d’après le RGAA et le W3C), relié depuis toutes les pages, la liste de contrôle, le plan du site et `llms.txt`.
 

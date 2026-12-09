@@ -426,6 +426,29 @@ test('site : aucun script ni style dans le HTML (politique de sécurité stricte
     for (const [, attributs] of html.matchAll(/<script\b([^>]*)>/g)) assert.match(attributs, /\bsrc=|type="application\/ld\+json"/, `${f} : script dans le HTML`);
     assert.doesNotMatch(html, /<style\b|\sstyle="|\son[a-z]+="/, `${f} : style ou gestionnaire d'événement dans le HTML`);
   }
+});
+
+test('site : données structurées JSON-LD valides, plan du site complet et sans page absente', () => {
+  const racine = path.join(ici, '..', 'web');
+  const pages = fs.readdirSync(racine, { recursive: true }).filter((f) => /\.html$/.test(f) && !/^google/.test(path.basename(f)));
+  for (const f of pages) {
+    const html = fs.readFileSync(path.join(racine, f), 'utf8');
+    for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      assert.doesNotThrow(() => JSON.parse(json), `${f} : JSON-LD invalide`);
+      assert.doesNotMatch(json, /&[a-z]+;|&#\d+;/, `${f} : entité HTML dans le JSON-LD (non décodée par Google)`);
+    }
+  }
+  const plan = fs.readFileSync(path.join(racine, 'sitemap.xml'), 'utf8');
+  for (const [, adresse] of plan.matchAll(/<loc>https:\/\/controle-site-fr\.vercel\.app\/([^<]*)<\/loc>/g)) {
+    const fichier = adresse === '' || adresse.endsWith('/') ? `${adresse}index.html` : adresse;
+    assert.ok(fs.existsSync(path.join(racine, fichier)), `plan du site : ${fichier} introuvable`);
+  }
+  for (const f of pages.filter((p) => !p.includes('/') && !/^mentions-legales\.html$/.test(p))) {
+    assert.match(plan, new RegExp(`/${f === 'index.html' ? '' : f.replace('.', '\\.')}<`), `${f} absente du plan du site`);
+  }
+});
+
+test('site : en-têtes de sécurité', () => {
   const csp = JSON.parse(fs.readFileSync(path.join(ici, '..', 'vercel.json'), 'utf8')).headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
   assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
 });

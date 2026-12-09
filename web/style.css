@@ -48,6 +48,12 @@ footer { padding: 3rem 1.25rem 3rem; color: var(--doux); font-size: .92rem; }
 [hidden] { display: none !important; }
 nav.fil { max-width: 54rem; margin: 0 auto; padding: 1.25rem 1.25rem 0; font-size: .95rem; }
 nav.fil a { margin-right: 1rem; }
+nav.fil a[aria-current="page"] { font-weight: 600; text-decoration: none; }
+footer .plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem 2rem; margin-bottom: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--trait); }
+footer .plan h2 { margin: 0 0 .4rem; font-size: 1rem; color: var(--encre); }
+footer .plan ul { margin: 0; padding: 0; list-style: none; } footer .plan li { margin-bottom: .3rem; }
+.guides { margin: 0; padding: 0; list-style: none; } .guides li { margin: 0 0 1rem; padding: 1rem 1.25rem; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; }
+.guides h2 { margin: 0 0 .3rem; font-size: 1.2rem; } .guides p { margin: 0; color: var(--doux); }
 input[type="text"] { width: 100%; max-width: 26rem; font: 1.3rem/1.4 ui-monospace, Consolas, monospace; padding: .65rem .8rem; border: 2px solid var(--trait); border-radius: 10px; background: var(--carte); color: var(--encre); }
 input[type="text"]:focus-visible { outline: 3px solid var(--conseil); outline-offset: 2px; }
 .verdict { margin: 1rem 0; padding: 1rem 1.25rem; border-radius: 12px; font-weight: 600; background: var(--carte); border: 1px solid var(--trait); }
