@@ -26,7 +26,12 @@
     "link-checker",
     "accessibility",
     "sitemap",
-    "siren"
+    "siren",
+    "cookies",
+    "cnil",
+    "gdpr",
+    "core-web-vitals",
+    "lighthouse"
   ],
   "license": "MIT",
   "author": "Justok16",
