@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Non publié
+## 0.4.0 — 9 décembre 2026
 
 - Nouvelle option `--corriger` : corrige toute seule la typographie française dans les fichiers (espaces insécables avant `: ; ! ?` et dans « », guillemets droits, points de suspension). Seul le texte en français est touché ; correction idempotente. Essayée sur de vraies pages (Alsacréations, LinuxFr) : toutes les remarques `typo` disparaissent, balises intactes. Fonctions `corrigerHtml` et `corrigerTexte` dans l'API.
 - Nouvelle famille `accessibilite`, rattachée aux critères WCAG 2.2 : `zoom-bloque` (1.4.4), `langue-invalide` (3.1.1), `bouton-sans-nom` (4.1.2, 1.1.1), `cadre-sans-titre` (4.1.2), `id-en-double`, `titre-saute` (1.3.1). Essayée sans faux positif sur les exemples et sur plusieurs grands sites français.
