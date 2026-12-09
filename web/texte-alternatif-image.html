@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texte alternatif d’une image (balise alt)&nbsp;: exemples</title>
+<meta name="description" content="Comment écrire le texte alternatif (attribut alt) d’une image&nbsp;: exemples bons et mauvais, image décorative, logo, image dans un lien, WordPress.">
+<meta property="og:title" content="Texte alternatif d’une image (balise alt) : exemples">
+<meta property="og:description" content="Bons et mauvais exemples d’attribut alt, image décorative, logo, image dans un lien. D’après le RGAA et le W3C.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://controle-site-fr.vercel.app/texte-alternatif-image.html">
+<meta property="og:image" content="https://controle-site-fr.vercel.app/apercu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://controle-site-fr.vercel.app/texte-alternatif-image.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Texte alternatif d’une image (balise alt) : exemples","inLanguage":"fr","datePublished":"2026-12-09","dateModified":"2026-12-09","author":{"@type":"Person","name":"Justok16","url":"https://github.com/Justok16"},"publisher":{"@type":"Organization","name":"Contrôle site FR","url":"https://controle-site-fr.vercel.app/"},"mainEntityOfPage":"https://controle-site-fr.vercel.app/texte-alternatif-image.html","image":"https://controle-site-fr.vercel.app/apercu.png","citation":["https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/","https://www.w3.org/WAI/tutorials/images/decision-tree/fr"]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4f3a'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="fil" aria-label="Outils"><a href="./">Contrôler tout un site</a><a href="verifier-siret.html">Vérifier un SIRET</a><a href="corriger-typographie.html">Correcteur typographique</a><a href="mentions-legales-obligatoires.html">Mentions légales obligatoires</a><a href="bandeau-cookies-obligatoire.html">Bandeau cookies</a><a href="checklist-mise-en-ligne.html">Liste de contrôle avant mise en ligne</a></nav>
+<header>
+  <h1>Texte alternatif d’une image&nbsp;: comment l’écrire, avec des exemples</h1>
+  <p class="chapo">Le texte alternatif, c’est l’attribut <code>alt</code> de la balise <code>&lt;img&gt;</code>. Une personne aveugle l’entend à la place de l’image, et Google le lit pour comprendre ce qu’elle montre. Voici comment l’écrire.</p>
+</header>
+<main>
+  <p class="prive">D’après le RGAA (référentiel général d’amélioration de l’accessibilité) et les tutoriels du W3C, consultés le 9&nbsp;décembre 2026.</p>
+
+  <h2>La règle en une phrase</h2>
+  <p>Écrivez ce que l’image <strong>apporte</strong> à la page, en quelques mots, comme si vous la décriviez au téléphone. Si elle n’apporte rien, laissez l’attribut vide&nbsp;: <code>alt=""</code>. Ne supprimez jamais l’attribut&nbsp;: sans lui, un lecteur d’écran peut lire le nom du fichier.</p>
+
+  <h2>Bons et mauvais exemples</h2>
+  <div class="defile">
+  <table>
+    <thead><tr><th>Image</th><th>Texte alternatif à éviter</th><th>Mieux</th></tr></thead>
+    <tbody>
+      <tr><td>Photo d’une cuisine rénovée</td><td>«&nbsp;IMG_2034.jpg&nbsp;»</td><td>«&nbsp;Cuisine en chêne rénovée, plan de travail en granit&nbsp;»</td></tr>
+      <tr><td>Photo de l’équipe</td><td>«&nbsp;photo&nbsp;»</td><td>«&nbsp;Paul et Léa devant l’atelier&nbsp;»</td></tr>
+      <tr><td>Logo en haut de page, qui mène à l’accueil</td><td>«&nbsp;logo&nbsp;»</td><td>«&nbsp;Menuiserie Durand, accueil&nbsp;»</td></tr>
+      <tr><td>Icône de téléphone à côté du numéro écrit</td><td>«&nbsp;icône téléphone&nbsp;»</td><td>vide&nbsp;: <code>alt=""</code> (le numéro est déjà écrit)</td></tr>
+      <tr><td>Image qui contient du texte (affiche, promotion)</td><td>«&nbsp;promotion&nbsp;»</td><td>«&nbsp;−20&nbsp;% sur les fenêtres jusqu’au 31&nbsp;janvier&nbsp;»</td></tr>
+      <tr><td>Motif de fond, séparateur</td><td>«&nbsp;décoration&nbsp;»</td><td>vide&nbsp;: <code>alt=""</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Les cas particuliers</h2>
+  <ul class="liste">
+    <li><strong>Image décorative</strong>&nbsp;: <code>alt=""</code>, sans espace. Le RGAA demande que chaque image de décoration soit ignorée par les technologies d’assistance (critère&nbsp;1.2).</li>
+    <li><strong>Image seule dans un lien</strong>&nbsp;: le texte alternatif sert de texte au lien. Il doit dire où mène le lien, jamais rester vide.</li>
+    <li><strong>Image qui contient du texte</strong>&nbsp;: reprenez ce texte dans l’attribut <code>alt</code>.</li>
+    <li><strong>Graphique ou schéma</strong>&nbsp;: un texte court dans <code>alt</code>, et les chiffres ou les explications dans la page, juste à côté.</li>
+    <li><strong>Inutile d’écrire «&nbsp;image de&nbsp;» ou «&nbsp;photo de&nbsp;»</strong>&nbsp;: le lecteur d’écran annonce déjà qu’il s’agit d’une image.</li>
+  </ul>
+
+  <h2>Ce que demandent les règles d’accessibilité</h2>
+  <p>Le <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/">RGAA</a>, la méthode officielle en France, pose trois questions sur les images&nbsp;:</p>
+  <ul class="liste">
+    <li>Chaque image porteuse d’information a-t-elle une alternative textuelle&nbsp;? (critère&nbsp;1.1)</li>
+    <li>Chaque image de décoration est-elle correctement ignorée par les technologies d’assistance&nbsp;? (critère&nbsp;1.2)</li>
+    <li>Cette alternative est-elle pertinente&nbsp;? (critère&nbsp;1.3)</li>
+  </ul>
+  <p>Le W3C propose un <a href="https://www.w3.org/WAI/tutorials/images/decision-tree/fr">arbre de décision en français</a> pour choisir le bon texte selon le rôle de l’image. La règle correspond au critère&nbsp;1.1.1 des WCAG («&nbsp;Contenu non textuel&nbsp;»).</p>
+
+  <h2>Où le remplir&nbsp;?</h2>
+  <ul class="liste">
+    <li><strong>En HTML</strong>&nbsp;: <code>&lt;img src="cuisine.jpg" alt="Cuisine en chêne rénovée" width="800" height="600"&gt;</code>.</li>
+    <li><strong>WordPress</strong>&nbsp;: dans la bibliothèque de médias, cliquez sur l’image, puis remplissez le champ «&nbsp;Texte alternatif&nbsp;».</li>
+    <li><strong>Word ou PowerPoint</strong>&nbsp;: clic droit sur l’image, puis «&nbsp;Afficher le texte de remplacement&nbsp;» ou «&nbsp;Modifier le texte de remplacement&nbsp;», selon la version.</li>
+  </ul>
+
+  <h2>Vérifier toutes les images de votre site</h2>
+  <p><a href="./">Contrôle site FR</a> repère les images sans attribut <code>alt</code>, les textes inutiles (nom de fichier, «&nbsp;image&nbsp;», «&nbsp;photo&nbsp;»), les images seules dans un lien avec un texte vide, et les images sans dimensions. C’est un logiciel libre et gratuit&nbsp;: vos fichiers restent sur votre ordinateur.</p>
+</main>
+<footer>
+  <p>Contrôle site FR, logiciel libre publié par Justok16. Cette page ne dépose aucun cookie et ne collecte aucune donnée. <a href="mentions-legales.html">Mentions légales</a></p>
+</footer>
+</body>
+</html>
