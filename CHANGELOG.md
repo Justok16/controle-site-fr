@@ -2,6 +2,8 @@
 
 ## Non publié
 
+## 0.5.2 — 9 décembre 2026
+
 - `--corriger` : les guillemets droits ne sont convertis que s'ils forment tous des paires propres ; un guillemet orphelin (`""id="a"`) n'est plus converti à moitié. Cas trouvé par les tests par propriétés.
 - Référence légale à jour : les mentions légales relèvent de l'article 1-1 de la LCEN depuis la loi SREN du 21 mai 2024 (l'ancien article 6, III n'existe plus). Catalogue, `docs/regles.md` et rapport SARIF corrigés.
 - Site : nouvelle page « Correcteur typographique gratuit » (texte corrigé en un clic, caractères à copier, raccourcis clavier) ; liste de contrôle et mentions légales du site alignées sur l'article 1-1.
