@@ -73,6 +73,8 @@ export interface Regle {
 }
 
 export const REGLES: Regle[];
+/** Catalogue des règles : niveau, description en français et en anglais, référence (WCAG, loi). */
+export const CATALOGUE: Record<string, { niveau: Niveau; fr: string; en: string; ref?: string }>;
 export const NIVEAUX: Niveau[];
 export const FICHIER_CONFIG: '.controle-site-fr.json';
 

@@ -289,3 +289,27 @@ test('rapport Markdown : tableau échappé, résumé GitHub Actions écrit tout 
   assert.match(fs.readFileSync(resume, 'utf8'), /brouillon\/texte-oublie/);
   assert.equal(spawnSync(process.execPath, [cli, dossier, '--markdown', '--json']).status, 2);
 });
+
+test('commentaires de désactivation : ligne suivante, même ligne, fichier entier', () => {
+  const html = (corps) => page(corps).replace('<body>', '<body>\n');
+  assert.deepEqual(regles(html('<!-- controle-site-fr ignorer-ligne-suivante -->\n<p>Bonjour!</p>\n<p>Salut!</p>')), ['typo/espace-avant-ponctuation']);
+  assert.deepEqual(regles(html('<!-- controle-site-fr ignorer-ligne-suivante typo/espace-avant-ponctuation -->\n<p>Lorem ipsum!</p>')), ['brouillon/texte-oublie']);
+  assert.deepEqual(regles(html('<p>Bonjour!</p> <!-- controle-site-fr ignorer-ligne typo -->')), []);
+  assert.deepEqual(regles(html('<!-- controle-site-fr ignorer-fichier typo, brouillon -->\n<p>Lorem!</p>\n<p>Ok?</p>')), []);
+  assert.deepEqual(regles(html('<!-- controle-site-fr ignorer-ligne-suivante liens -->\n<p>Bonjour!</p>')), ['typo/espace-avant-ponctuation'], 'autre famille : rien n’est masqué');
+});
+
+test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles.md à jour', async () => {
+  const { CATALOGUE } = await import('../src/index.js');
+  const { documentRegles } = await import('../scripts/doc-regles.js');
+  const sources = fs.readdirSync(path.join(ici, '..', 'src', 'regles')).map((f) => fs.readFileSync(path.join(ici, '..', 'src', 'regles', f), 'utf8')).join('\n') + fs.readFileSync(path.join(ici, '..', 'src', 'externes.js'), 'utf8');
+  const trouvees = new Map();
+  for (const m of sources.matchAll(/regle: '([^']+)'(?:, niveau: '([^']+)')?/g)) trouvees.set(m[1], m[2] || trouvees.get(m[1]));
+  for (const [id, niveau] of trouvees) {
+    assert.ok(CATALOGUE[id], `règle absente du catalogue : ${id}`);
+    if (niveau) assert.equal(CATALOGUE[id].niveau, niveau, id);
+  }
+  for (const id of Object.keys(CATALOGUE)) assert.ok(trouvees.has(id), `règle du catalogue inconnue du code : ${id}`);
+  assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8'), documentRegles(), 'lancer : node scripts/doc-regles.js');
+  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /54 règles/);
+});

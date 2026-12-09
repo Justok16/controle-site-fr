@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- Commentaires de désactivation, comme avec ESLint : `<!-- controle-site-fr ignorer-ligne-suivante regle -->`, `ignorer-ligne` et `ignorer-fichier`.
+- Catalogue des 54 règles, en français et en anglais, avec niveau et référence (WCAG 2.2, LCEN, RGPD) : `docs/regles.md`, option `--regles`, et descriptions dans le rapport SARIF (chaque règle renvoie vers sa documentation). Un test vérifie que le catalogue et le code restent d'accord.
 - Nouvelle option `--markdown` : rapport en tableau Markdown. Dans GitHub Actions, un résumé s'affiche tout seul sur la page de la tâche (`$GITHUB_STEP_SUMMARY`). Fonction `rapportMarkdown` dans l'API.
 - Mesure de la couverture des tests (`npm run couverture`, environ 98 % des lignes), affichée dans les tests automatiques.
 - Projet : ESLint 10, node-html-parser 9.0.17.

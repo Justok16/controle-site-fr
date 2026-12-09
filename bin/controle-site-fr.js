@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
-import { controlerDossier, controlerLiensExternes, corrigerHtml, lireConfiguration, rapportTexte, rapportGithub, rapportSarif, rapportMarkdown } from '../src/index.js';
+import { controlerDossier, controlerLiensExternes, corrigerHtml, lireConfiguration, rapportTexte, rapportGithub, rapportSarif, rapportMarkdown, CATALOGUE } from '../src/index.js';
 
 const AIDE = `controle-site-fr — contrôle qualité d'un site statique en français
 
@@ -21,6 +21,7 @@ Options :
   --exclure <chemins>  dossiers ou fichiers à ne pas contrôler, séparés par des virgules
   --particulier        site non professionnel : pas de contrôle des mentions légales
   --sans-couleur       rapport sans couleurs
+  --regles             liste toutes les règles
   -v, --version        numéro de version
   -h, --help           cette aide
 
@@ -49,6 +50,11 @@ for (let i = 0; i < args.length; i++) {
     process.exit(0);
   } else if (a === '-v' || a === '--version') {
     console.log(JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
+    process.exit(0);
+  } else if (a === '--regles') {
+    const etiquettes = { alerte: 'ALERTE   ', avertissement: 'ATTENTION', info: 'CONSEIL  ' };
+    for (const [id, r] of Object.entries(CATALOGUE)) console.log(`${etiquettes[r.niveau]}  ${id.padEnd(38)} ${r.fr}`);
+    console.log(`\n${Object.keys(CATALOGUE).length} règles. Détails : https://github.com/Justok16/controle-site-fr/blob/main/docs/regles.md`);
     process.exit(0);
   } else if (a === '--json') json = true;
   else if (a === '--sarif') sarif = true;

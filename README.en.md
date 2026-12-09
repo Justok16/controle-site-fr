@@ -26,6 +26,8 @@ npx controle-site-fr my-site/
 
 ## What is checked
 
+The full rule list, with level and reference (WCAG, law), is in [docs/regles.md](docs/regles.md).
+
 Three levels: **alerte** (error — fix before going live), **attention** (warning — have a look), **conseil** (tip — good practice).
 
 | Family | What the tool looks for |
@@ -59,6 +61,7 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 | `--exclure drafts,old.html` | Do not check these folders or files. |
 | `--particulier` | Personal (non-business) site: skip legal notice checks. |
 | `--sans-couleur` | No colors. |
+| `--regles` | List all 54 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
 
 ### Automatic fixes (`--corriger`)
 
@@ -97,6 +100,17 @@ To skip a specific passage, add `data-controle="ignorer"`:
 
 ```html
 <p data-controle="ignorer">Hello! This text is left alone.</p>
+```
+
+Or use an ESLint-style comment (no rule name = all rules):
+
+```html
+<!-- controle-site-fr ignorer-ligne-suivante liens/http -->
+<a href="http://old-partner.example">Partner</a>
+
+<p>Ouvert 7j/7!</p> <!-- controle-site-fr ignorer-ligne typo -->
+
+<!-- controle-site-fr ignorer-fichier brouillon -->
 ```
 
 ## GitHub Actions

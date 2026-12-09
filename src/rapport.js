@@ -1,4 +1,5 @@
 // Mise en forme du rapport pour le terminal.
+import { CATALOGUE, URL_DOC, ancre } from './catalogue.js';
 const COULEURS = { alerte: '\x1b[31m', avertissement: '\x1b[33m', info: '\x1b[36m', gris: '\x1b[90m', gras: '\x1b[1m', fin: '\x1b[0m' };
 const ETIQUETTES = { alerte: 'ALERTE', avertissement: 'ATTENTION', info: 'CONSEIL' };
 
@@ -65,8 +66,13 @@ export function rapportSarif(resultat, { dossier = '', version = '0.0.0' } = {})
             rules: regles.map((id) => ({
               id,
               name: id.replace(/[/-](\w)/g, (_, l) => l.toUpperCase()),
-              helpUri: `https://github.com/Justok16/controle-site-fr#ce-qui-est-contr%C3%B4l%C3%A9`,
-              properties: { tags: [id.split('/')[0]] },
+              ...(CATALOGUE[id] && {
+                shortDescription: { text: CATALOGUE[id].en },
+                fullDescription: { text: CATALOGUE[id].fr },
+                defaultConfiguration: { level: niveaux[CATALOGUE[id].niveau] },
+              }),
+              helpUri: `${URL_DOC}#${ancre(id)}`,
+              properties: { tags: [id.split('/')[0], ...(CATALOGUE[id]?.ref?.startsWith('WCAG') ? ['accessibility'] : [])] },
             })),
           },
         },

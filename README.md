@@ -49,6 +49,8 @@ Le dépôt contient deux sites d'essai : `exemples/site-avec-erreurs` et `exempl
 
 ## Ce qui est contrôlé
 
+La liste complète des règles, avec leur niveau et leur référence (WCAG, loi), est dans [docs/regles.md](docs/regles.md).
+
 Trois niveaux : **alerte** (à corriger avant la mise en ligne), **attention** (à regarder), **conseil** (pour bien faire).
 
 | Famille | Ce que l'outil cherche |
@@ -84,6 +86,7 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 | `--exclure brouillons,vieux.html` | Ne contrôle pas ces dossiers ou fichiers. |
 | `--particulier` | Site non professionnel : pas de contrôle des mentions légales. |
 | `--sans-couleur` | Rapport sans couleurs. |
+| `--regles` | Liste les 54 règles (détails dans [docs/regles.md](docs/regles.md)). |
 
 La commande renvoie le code `0` s'il n'y a aucune alerte, `1` s'il y en a, `2` en cas d'erreur d'utilisation.
 
@@ -132,6 +135,17 @@ Pour qu'un passage précis ne soit pas contrôlé, ajoutez-lui `data-controle="i
 
 ```html
 <p data-controle="ignorer">Hello! This text is left alone.</p>
+```
+
+Ou utilisez un commentaire, comme avec ESLint (sans nom de règle, toutes les règles sont concernées) :
+
+```html
+<!-- controle-site-fr ignorer-ligne-suivante liens/http -->
+<a href="http://vieux-partenaire.fr">Notre partenaire</a>
+
+<p>Ouvert 7j/7!</p> <!-- controle-site-fr ignorer-ligne typo -->
+
+<!-- controle-site-fr ignorer-fichier brouillon -->
 ```
 
 ## Dans une vérification automatique (GitHub Actions)

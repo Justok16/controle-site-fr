@@ -29,6 +29,14 @@ function estIgnoree(regle, ignorer) {
   return ignorer.some((motif) => regle === motif || regle.startsWith(`${motif}/`));
 }
 
+/** Problème désactivé par un commentaire <!-- controle-site-fr … --> dans la page ? */
+function desactive(page, probleme) {
+  return page.directives.some((d) => {
+    const concerne = d.regles.length === 0 || estIgnoree(probleme.regle, d.regles);
+    return concerne && (d.type === 'ignorer-fichier' || d.ligne === (probleme.ligne ?? 1));
+  });
+}
+
 function listerPages(dossier, exclure, relatif = '') {
   const pages = [];
   for (const entree of fs.readdirSync(path.join(dossier, relatif), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -79,7 +87,7 @@ export function controlerHtml(html, options = {}) {
   const page = lirePage(html, options.fichier || 'page.html');
   const problemes = [];
   const signaler = (p) => {
-    if (!estIgnoree(p.regle, ignorer)) problemes.push({ fichier: page.fichier, ...p });
+    if (!estIgnoree(p.regle, ignorer) && !desactive(page, p)) problemes.push({ fichier: page.fichier, ...p });
   };
   for (const regle of REGLES) regle.page?.(page, signaler, { racine: null, options });
   return trier(problemes);
@@ -98,12 +106,14 @@ export function controlerDossier(dossier, options = {}) {
   const problemes = [];
   for (const page of pages) {
     const signaler = (p) => {
-      if (!estIgnoree(p.regle, ignorer)) problemes.push({ fichier: page.fichier, ...p });
+      if (!estIgnoree(p.regle, ignorer) && !desactive(page, p)) problemes.push({ fichier: page.fichier, ...p });
     };
     for (const regle of REGLES) regle.page?.(page, signaler, contexte);
   }
+  const pageDe = new Map(pages.map((p) => [p.fichier, p]));
   const signalerSite = (p) => {
-    if (!estIgnoree(p.regle, ignorer)) problemes.push(p);
+    const page = pageDe.get(p.fichier);
+    if (!estIgnoree(p.regle, ignorer) && !(page && desactive(page, p))) problemes.push(p);
   };
   for (const regle of REGLES) regle.site?.(pages, signalerSite, contexte);
 
@@ -123,4 +133,5 @@ function trier(problemes) {
 
 export { rapportTexte, rapportGithub, rapportSarif, rapportMarkdown } from './rapport.js';
 export { corrigerHtml, corrigerTexte } from './corriger.js';
+export { CATALOGUE } from './catalogue.js';
 export { controlerLiensExternes, listerLiensExternes, verifierAdresse } from './externes.js';

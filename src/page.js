@@ -50,9 +50,31 @@ export function lirePage(html, fichier = 'page.html') {
   };
   parcourir(racine, false);
 
+  // Commentaires de désactivation : <!-- controle-site-fr ignorer-ligne-suivante liens/http, typo -->
+  const directives = [];
+  const motif = /<!--\s*controle-site-fr\s+(ignorer-ligne-suivante|ignorer-ligne|ignorer-fichier)\b([\s\S]*?)-->/g;
+  let m;
+  const ligneDe = (position) => {
+    let bas = 0;
+    let haut = debutsDeLigne.length - 1;
+    while (bas < haut) {
+      const milieu = (bas + haut + 1) >> 1;
+      if (debutsDeLigne[milieu] <= position) bas = milieu;
+      else haut = milieu - 1;
+    }
+    return bas + 1;
+  };
+  while ((m = motif.exec(html))) {
+    const regles = m[2].split(/[\s,]+/).filter(Boolean);
+    const type = m[1];
+    const ligneCible = type === 'ignorer-ligne-suivante' ? ligneDe(m.index + m[0].length) + 1 : type === 'ignorer-ligne' ? ligneDe(m.index) : null;
+    directives.push({ type, regles, ligne: ligneCible });
+  }
+
   return {
     fichier,
     html,
+    directives,
     racine,
     langue,
     textes,
