@@ -11,7 +11,15 @@ export function corrigerTexte(texte) {
   // ... → …
   t = t.replace(/(?<!\.)\.\.\.(?!\.)/gu, '…');
   // "texte" → « texte »
-  t = t.replace(/"([^"\n]{1,200})"/gu, (_, dedans) => `«${NBSP}${dedans.trim()}${NBSP}»`);
+  // Seulement si tous les guillemets droits forment des paires propres (1er avec 2e, 3e avec 4e…) :
+  // un guillemet orphelin ou une paire vide rendrait l'appariement incertain, on ne touche alors à rien.
+  const morceaux = t.split('"');
+  if (morceaux.length > 1 && morceaux.length % 2 === 1) {
+    const dedans = morceaux.filter((_, i) => i % 2 === 1);
+    if (dedans.every((m) => m.trim() && !m.includes('\n') && m.length <= 200)) {
+      t = morceaux.map((m, i) => (i % 2 === 1 ? `«${NBSP}${m.trim()}${NBSP}»` : m)).join('');
+    }
+  }
   // « texte : espace insécable après le guillemet ouvrant (remplace une espace ordinaire éventuelle).
   t = t.replace(new RegExp(`«[ \\t]?(?![${INSECABLES}])`, 'gu'), `«${NBSP}`);
   // Espace ordinaire avant ; : ! ? » → insécable.
