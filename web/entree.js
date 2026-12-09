@@ -16,3 +16,5 @@ export function controlerTexte(html, options = {}) {
 
 export { siretValide, sirenValide } from '../src/regles/legal.js';
 export { robotsBloqueTout } from '../src/regles/referencement.js';
+export { corrigerHtml } from '../src/corriger.js';
+export { CATALOGUE, URL_DOC, ancre } from '../src/catalogue.js';

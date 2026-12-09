@@ -49,7 +49,12 @@
     <summary>Je n’ai qu’une page&nbsp;: coller son code HTML</summary>
     <label for="html">Code HTML de la page</label>
     <textarea id="html" spellcheck="false"></textarea>
-    <button type="button" id="coller">Contrôler ce code</button>
+    <div class="boutons">
+      <button type="button" id="coller">Contrôler ce code</button>
+      <button type="button" class="second" id="corriger">Corriger la typographie</button>
+      <button type="button" class="second" id="copier" hidden>Copier le code corrigé</button>
+    </div>
+    <p class="prive" id="corrige" aria-live="polite" hidden></p>
   </details>
 
   <section id="resultat" aria-live="polite" hidden>
@@ -105,6 +110,15 @@
         li.append(el('span', 'niveau', NOMS[p.niveau]), el('span', 'ligne', p.ligne ? `ligne ${p.ligne} ` : ''), document.createTextNode(p.message + ' '), el('span', 'regle', p.regle));
         if (p.extrait) li.append(el('span', 'extrait', p.extrait));
         if (p.aide) li.append(el('p', 'aide', p.aide));
+        const fiche = ControleSiteFr.CATALOGUE[p.regle];
+        if (fiche) {
+          const ref = el('p', 'reference');
+          if (fiche.ref) ref.append(document.createTextNode(`Référence : ${fiche.ref}. `));
+          const lien = el('a', '', 'En savoir plus sur cette règle');
+          lien.href = `${ControleSiteFr.URL_DOC}#${ControleSiteFr.ancre(p.regle)}`;
+          ref.append(lien);
+          li.append(ref);
+        }
         ul.append(li);
       }
       liste.append(ul);
@@ -204,6 +218,23 @@
     const html = $('html').value;
     if (!html.trim()) return erreur('Collez d’abord le code HTML de la page.');
     try { afficher(ControleSiteFr.controlerTexte(html)); } catch (e) { erreur(`Le contrôle a échoué : ${e.message}`); }
+  });
+
+  // Correction automatique des espaces insécables, guillemets et points de suspension.
+  $('corriger').addEventListener('click', () => {
+    const zone = $('html');
+    if (!zone.value.trim()) return erreur('Collez d’abord le code HTML de la page.');
+    const { html, corrections } = ControleSiteFr.corrigerHtml(zone.value);
+    zone.value = html;
+    const note = $('corrige');
+    note.hidden = false;
+    note.textContent = corrections ? `${pluriel(corrections, 'texte')} ${corrections > 1 ? 'corrigés' : 'corrigé'}. Le code corrigé a remplacé l’ancien : copiez-le dans votre fichier.` : 'Rien à corriger (ou la page n’est pas en français).';
+    $('copier').hidden = !corrections;
+  });
+  $('copier').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('html').value); $('copier').textContent = 'Copié'; }
+    catch { $('html').select(); $('copier').textContent = 'Sélectionné : faites Ctrl+C'; }
+    setTimeout(() => { $('copier').textContent = 'Copier le code corrigé'; }, 2500);
   });
 
   const EXEMPLE = {

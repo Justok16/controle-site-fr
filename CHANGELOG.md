@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- Version en ligne : chaque problème affiche sa référence (critère WCAG 2.2, article de loi) et un lien vers la documentation de la règle ; bouton « Corriger la typographie » pour le code collé (espaces insécables, guillemets français, points de suspension), avec copie du code corrigé.
 - Projet : code de conduite (Contributor Covenant 2.1), modèle de demande de fusion bilingue, publication npm avec attestation de provenance (le paquet prouve qu'il a été construit par GitHub Actions depuis ce dépôt).
 - Commentaires de désactivation, comme avec ESLint : `<!-- controle-site-fr ignorer-ligne-suivante regle -->`, `ignorer-ligne` et `ignorer-fichier`.
 - Catalogue des 54 règles, en français et en anglais, avec niveau et référence (WCAG 2.2, LCEN, RGPD) : `docs/regles.md`, option `--regles`, et descriptions dans le rapport SARIF (chaque règle renvoie vers sa documentation). Un test vérifie que le catalogue et le code restent d'accord.

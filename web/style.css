@@ -41,6 +41,7 @@ li.alerte { border-left-color: var(--alerte); } li.avertissement { border-left-c
 .ligne, .regle { color: var(--doux); font-size: .85rem; font-family: ui-monospace, Consolas, monospace; }
 .extrait { display: block; margin: .4rem 0 0; padding: .35rem .6rem; background: var(--fond); border-radius: 6px; font: .85rem/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 .aide { margin: .4rem 0 0; color: var(--doux); font-size: .95rem; }
+.reference { margin: .3rem 0 0; color: var(--doux); font-size: .85rem; }
 .liste { padding-left: 1.2rem; } .liste li { margin-bottom: .35rem; }
 code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; padding: .1rem .35rem; }
 footer { padding: 3rem 1.25rem 3rem; color: var(--doux); font-size: .92rem; }
