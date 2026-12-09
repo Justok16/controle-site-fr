@@ -62,6 +62,7 @@ Trois niveaux : **alerte** (à corriger avant la mise en ligne), **attention** (
 | `liens` | Page ou fichier introuvable, ancre inexistante, lien vide ou sans texte, lien `tel:` ou `mailto:` mal écrit. |
 | `telephone` | Numéro français affiché mais non cliquable. |
 | `formulaires` | Champ sans étiquette, formulaire sans lien vers la politique de confidentialité. |
+| `vie-privee` | Traceur (Google Analytics, pixel Meta, Hotjar, vidéo YouTube…) chargé sans outil de consentement aux cookies (loi Informatique et Libertés, art. 82). |
 | `referencement` | Fichier `robots.txt` qui interdit tout le site aux moteurs de recherche (`Disallow: /` oublié après la construction). Plan du site (`sitemap.xml`) absent, qui cite une page inexistante ou qui oublie une page. |
 | `accessibilite` | Zoom bloqué sur téléphone, code de langue invalide, bouton sans texte, cadre (`<iframe>`) sans titre, identifiant en double, niveau de titre sauté. Chaque message cite le critère [WCAG 2.2](https://www.w3.org/TR/WCAG22/) concerné (le [RGAA](https://accessibilite.numerique.gouv.fr/) français s'appuie sur les mêmes critères). |
 | `legal` | Pas de page « Mentions légales » ; page sans hébergeur, sans directeur de la publication ou sans téléphone (article 1-1 de la LCEN) ; pas de numéro d'immatriculation ; numéro SIREN ou SIRET dont la clé de contrôle est fausse. |
@@ -90,7 +91,7 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 | `--exclure brouillons,vieux.html` | Ne contrôle pas ces dossiers ou fichiers. |
 | `--particulier` | Site non professionnel : seul l'hébergeur est exigé dans les mentions légales (un particulier peut rester anonyme). |
 | `--sans-couleur` | Rapport sans couleurs. |
-| `--regles` | Liste les 57 règles (détails dans [docs/regles.md](docs/regles.md)). |
+| `--regles` | Liste les 58 règles (détails dans [docs/regles.md](docs/regles.md)). |
 
 La commande renvoie le code `0` s'il n'y a aucune alerte, `1` s'il y en a, `2` en cas d'erreur d'utilisation.
 
@@ -254,7 +255,7 @@ Les types TypeScript sont fournis : l'éditeur complète les noms et signale les
 
 ## Qualité du projet
 
-48 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 18 à 24. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard.
+50 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 18 à 24. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard.
 
 ## Contribuer
 

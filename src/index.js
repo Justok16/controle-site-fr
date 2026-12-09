@@ -12,8 +12,9 @@ import formulaires from './regles/formulaires.js';
 import legal from './regles/legal.js';
 import referencement from './regles/referencement.js';
 import accessibilite from './regles/accessibilite.js';
+import viePrivee from './regles/vie-privee.js';
 
-export const REGLES = [structure, typographie, brouillon, images, liens, telephone, formulaires, accessibilite, legal, referencement];
+export const REGLES = [structure, typographie, brouillon, images, liens, telephone, formulaires, viePrivee, accessibilite, legal, referencement];
 export const NIVEAUX = ['alerte', 'avertissement', 'info'];
 const DOSSIERS_IGNORES = new Set(['node_modules', '.git', '.github', '.vscode']);
 export const FICHIER_CONFIG = '.controle-site-fr.json';

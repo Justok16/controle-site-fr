@@ -53,6 +53,8 @@ export const CATALOGUE = {
   'formulaires/champ-sans-nom': { niveau: 'avertissement', fr: 'Champ de formulaire sans étiquette.', en: 'Form field without a label.', ref: W('1.3.1, 4.1.2') },
   'formulaires/donnees-personnelles': { niveau: 'avertissement', fr: 'Formulaire sans lien vers la politique de confidentialité.', en: 'Form without a link to the privacy policy.', ref: 'RGPD / GDPR, art. 13' },
 
+  'vie-privee/traceur-sans-consentement': { niveau: 'avertissement', fr: 'Traceur (Google Analytics, pixel Meta, YouTube…) chargé sans outil de consentement aux cookies.', en: 'Tracker (Google Analytics, Meta Pixel, YouTube…) loaded without a cookie consent tool.', ref: 'Loi Informatique et Libertés, art. 82 / ePrivacy, art. 5(3)' },
+
   'accessibilite/zoom-bloque': { niveau: 'alerte', fr: 'Zoom bloqué sur téléphone.', en: 'Zoom disabled on mobile.', ref: W('1.4.4') },
   'accessibilite/langue-invalide': { niveau: 'avertissement', fr: 'Code de langue invalide.', en: 'Invalid language code.', ref: W('3.1.1, 3.1.2') },
   'accessibilite/bouton-sans-nom': { niveau: 'alerte', fr: 'Bouton sans nom accessible.', en: 'Button without an accessible name.', ref: W('4.1.2') },

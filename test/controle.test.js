@@ -87,6 +87,22 @@ test('liens : téléphone, e-mail, lien vide, ancre', () => {
   assert.deepEqual(regles(page('<a href="https://site.fr" aria-label="Notre page"><svg></svg></a>')), []);
 });
 
+test('vie privée : traceurs sans outil de consentement', () => {
+  const r = (corps, tete) => regles(page(corps, tete)).filter((x) => x.startsWith('vie-privee'));
+  const ga = '<script async src="https://www.googletagmanager.com/gtag/js?id=G-ABC"></script>';
+  assert.deepEqual(r('', ga), ['vie-privee/traceur-sans-consentement']);
+  assert.deepEqual(r('', ga + '<script>gtag("js", new Date());</script>'), ['vie-privee/traceur-sans-consentement'], 'un seul signalement par traceur');
+  assert.deepEqual(r('', "<script>!function(f,b,e,v,n,t,s){}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1');</script>"), ['vie-privee/traceur-sans-consentement']);
+  assert.deepEqual(r('<iframe title="Vidéo" src="https://www.youtube.com/embed/abc"></iframe>'), ['vie-privee/traceur-sans-consentement']);
+  assert.deepEqual(r('<img alt="" src="https://www.facebook.com/tr?id=1&ev=PageView">'), ['vie-privee/traceur-sans-consentement']);
+  // Pas de faux positifs
+  assert.deepEqual(r('<iframe title="Vidéo" src="https://www.youtube-nocookie.com/embed/abc"></iframe>'), []);
+  assert.deepEqual(r('', '<script src="https://tarteaucitron.io/load.js"></script>' + ga), [], 'outil de consentement présent');
+  assert.deepEqual(r('', '<script>gtag("consent", "default", {analytics_storage: "denied"});</script>' + ga), [], 'mode consentement de Google');
+  assert.deepEqual(r('', '<script type="text/plain" data-category="analytics" src="https://www.googletagmanager.com/gtag/js"></script>'), [], 'script bloqué jusqu’au consentement');
+  assert.deepEqual(r('<p>Nous utilisons Google Analytics.</p><a href="https://analytics.google.com">Lien</a>'), [], 'simple mention ou lien');
+});
+
 test('téléphone : numéro non cliquable', () => {
   assert.deepEqual(regles(page('<p>Tél. 05 45 00 00 00</p>')), ['telephone/non-cliquable']);
   assert.deepEqual(regles(page('<p>Tél. <a href="tel:+33545000000">05 45 00 00 00</a></p>')), []);
@@ -311,7 +327,7 @@ test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles
   }
   for (const id of Object.keys(CATALOGUE)) assert.ok(trouvees.has(id), `règle du catalogue inconnue du code : ${id}`);
   assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8').replace(/\r\n/g, '\n'), documentRegles(), 'lancer : node scripts/doc-regles.js');
-  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /57 règles/);
+  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /58 règles/);
 });
 
 test('rapports JUnit et GitLab Code Quality, écriture dans un fichier avec --sortie', async () => {

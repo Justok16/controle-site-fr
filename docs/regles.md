@@ -2,9 +2,9 @@
 
 <!-- Fichier généré par scripts/doc-regles.js : ne pas modifier à la main. -->
 
-57 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
+58 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
 
-*57 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
+*58 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
 
 ## Page (`page`)
 
@@ -357,6 +357,17 @@ Champ de formulaire sans étiquette.
 Formulaire sans lien vers la politique de confidentialité.
 
 *Form without a link to the privacy policy.*
+
+## vie-privee (`vie-privee`)
+
+### vie-privee/traceur-sans-consentement
+
+**Niveau · Level :** attention · *warning*  
+**Référence · Reference :** Loi Informatique et Libertés, art. 82 / ePrivacy, art. 5(3)
+
+Traceur (Google Analytics, pixel Meta, YouTube…) chargé sans outil de consentement aux cookies.
+
+*Tracker (Google Analytics, Meta Pixel, YouTube…) loaded without a cookie consent tool.*
 
 ## Accessibilité (`accessibilite`)
 
