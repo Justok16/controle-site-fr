@@ -2,6 +2,8 @@
 
 ## Non publié
 
+## 0.9.0 — 10 décembre 2026
+
 - Nouvelle règle `liens/page-orpheline` (conseil) : page qu’aucune autre page du site ne relie. Ni les visiteurs ni Google ne la trouvent en naviguant. La page d’accueil, les pages `noindex` et les pages d’erreur (404…) sont ignorées. 61 règles.
 - Site : menu court (outils et page « Guides ») au lieu de huit liens, pied de page avec tous les outils et guides, nouvelle page « Guides » (données structurées CollectionPage). Un test vérifie que chaque JSON-LD est valide et sans entité HTML, et que le plan du site cite toutes les pages et seulement des pages qui existent.
 - Site : guide « Espace insécable » (copie en un clic, raccourcis Windows, Mac, Word, LibreOffice, Google Docs, HTML ; règles d’usage ; Excel : `SUBSTITUE` et rechercher-remplacer, SUPPRESPACE ne les retirant pas).
