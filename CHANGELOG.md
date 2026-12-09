@@ -2,6 +2,8 @@
 
 ## Non publié
 
+## 0.7.0 — 9 décembre 2026
+
 - Nouvelle règle `vie-privee/traceur-sans-consentement` : signale Google Analytics, Google Ads, le pixel Meta, Hotjar, Microsoft Clarity, LinkedIn, TikTok, X, Pinterest, Snapchat ou une vidéo YouTube (hors youtube-nocookie.com) chargés alors qu'aucun outil de consentement n'est repéré (tarteaucitron, Axeptio, Didomi, Cookiebot, OneTrust, mode consentement de Google…). Base légale : loi Informatique et Libertés, art. 82 ; lignes directrices de la CNIL du 17 septembre 2020. Un script bloqué jusqu'au consentement (`type="text/plain"`) n'est pas signalé. 58 règles.
 - Site : nouveau guide « Bandeau cookies obligatoire ? » (article 82 de la loi Informatique et Libertés, cookies dispensés de consentement selon la CNIL, solutions gratuites), relié depuis toutes les pages, le plan du site et `llms.txt`.
 - Site : en-têtes de sécurité (politique de sécurité du contenu stricte sans `unsafe-inline`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`) ; scripts et styles sortis du HTML et désormais vérifiés par ESLint ; un test garantit qu'aucun script ne revient dans les pages. Fichier `llms.txt` pour les assistants IA.
