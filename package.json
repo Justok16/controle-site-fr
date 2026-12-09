@@ -1,6 +1,6 @@
 {
   "name": "controle-site-fr",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Contrôle qualité d'un site statique en français : typographie, liens cassés, images floues, textes de brouillon oubliés, mentions légales, SIRET, accessibilité de base.",
   "keywords": [
     "french",

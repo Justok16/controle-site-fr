@@ -2,6 +2,8 @@
 
 ## Non publié
 
+## 0.6.0 — 9 décembre 2026
+
 - Trois nouvelles règles sur le contenu de la page « Mentions légales » (LCEN, art. 1-1) : `legal/hebergeur-absent` (exigé même pour un particulier), `legal/directeur-publication-absent` et `legal/telephone-absent`. La vraie page de mentions légales est préférée à un article qui en parle. 57 règles.
 - Site : guide « Mentions légales obligatoires » (texte de loi vérifié sur Légifrance, modèle à copier) et page d'accueil en anglais (`/en/`, avec hreflang).
 
