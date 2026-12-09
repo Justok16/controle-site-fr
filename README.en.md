@@ -47,6 +47,7 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 
 | Option | Effect |
 |---|---|
+| `--corriger` | Automatically fix French typography in the files (non-breaking spaces, « » quotes, ellipsis). |
 | `--externe` | Also check links to other websites (connects to the internet). |
 | `--json` | JSON report, for another program. |
 | `--sarif` | [SARIF 2.1.0](https://sarifweb.azurewebsites.net/) report, read by GitHub Code scanning, GitLab and code editors. |
@@ -57,6 +58,10 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 | `--exclure drafts,old.html` | Do not check these folders or files. |
 | `--particulier` | Personal (non-business) site: skip legal notice checks. |
 | `--sans-couleur` | No colors. |
+
+### Automatic fixes (`--corriger`)
+
+Rewrites HTML files: `Bonjour!` → `Bonjour&nbsp;!`, `"oui"` → `«&nbsp;oui&nbsp;»`, `...` → `…`. Only French text is changed — never tags, attributes, code (`<pre>`, `<code>`, `<script>`) or `data-controle="ignorer"` passages. Running it twice changes nothing. Commit your work first to review the diff.
 
 ### External links (`--externe`)
 

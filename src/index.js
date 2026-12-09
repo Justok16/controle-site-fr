@@ -122,4 +122,5 @@ function trier(problemes) {
 }
 
 export { rapportTexte, rapportGithub, rapportSarif } from './rapport.js';
+export { corrigerHtml, corrigerTexte } from './corriger.js';
 export { controlerLiensExternes, listerLiensExternes, verifierAdresse } from './externes.js';

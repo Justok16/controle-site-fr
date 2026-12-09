@@ -258,3 +258,23 @@ test('schéma JSON des réglages : cohérent avec les clés acceptées', async (
   const exemple = Object.fromEntries(Object.entries(schema.properties).map(([cle, def]) => [cle, def.type === 'array' ? ['a'] : def.type === 'boolean' ? true : 'x']));
   assert.deepEqual(verifierConfiguration(exemple), []);
 });
+
+test('correction automatique : typographie corrigée, reste du HTML intact, idempotente', async () => {
+  const { corrigerHtml, corrigerTexte } = await import('../src/index.js');
+  assert.equal(corrigerTexte('Bonjour! Ça va ? Il dit "oui"... à 9:30 :-)'), 'Bonjour ! Ça va ? Il dit « oui »… à 9:30 :-)');
+  const avant = page('<p class="a:b">Horaires: 9 h &amp; plus!</p><pre>a: b;</pre><code>x?</code><p lang="en">Hello!</p><p data-controle="ignorer">Non!</p>');
+  const { html, corrections } = corrigerHtml(avant);
+  assert.equal(corrections, 1);
+  assert.match(html, /<p class="a:b">Horaires&nbsp;: 9 h &amp; plus&nbsp;!<\/p><pre>a: b;<\/pre><code>x\?<\/code><p lang="en">Hello!<\/p><p data-controle="ignorer">Non!<\/p>/);
+  assert.deepEqual(regles(html), []);
+  assert.equal(corrigerHtml(html).corrections, 0);
+  assert.equal(corrigerHtml(avant.replace('lang="fr"', 'lang="en"')).corrections, 0);
+});
+
+test('ligne de commande : --corriger réécrit les fichiers puis contrôle', () => {
+  const dossier = site({ 'index.html': page('<p>Bonjour! Voir la page...</p>') });
+  const r = spawnSync(process.execPath, [cli, dossier, '--corriger', '--particulier', '--ignorer', 'referencement'], { encoding: 'utf8' });
+  assert.match(r.stderr, /Corrigé : index\.html/);
+  assert.match(fs.readFileSync(path.join(dossier, 'index.html'), 'utf8'), /Bonjour&nbsp;! Voir la page…/);
+  assert.equal(r.status, 0);
+});

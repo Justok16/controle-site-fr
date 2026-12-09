@@ -91,6 +91,11 @@ export function controlerLiensExternes(resultat: Resultat, options?: OptionsExte
 export function listerLiensExternes(pages: unknown[]): Map<string, { fichier: string; ligne: number; brute: string }[]>;
 export function verifierAdresse(adresse: string, options?: OptionsExternes): Promise<ReponseHttp>;
 
+/** Corrige la typographie française d'une page (espaces insécables, guillemets « », points de suspension). */
+export function corrigerHtml(html: string): { html: string; corrections: number };
+/** Corrige la typographie d'un texte brut (déjà décodé). */
+export function corrigerTexte(texte: string): string;
+
 export function rapportTexte(resultat: Resultat, options?: { couleur?: boolean; niveauMin?: Niveau }): string;
 export function rapportGithub(resultat: Resultat, options?: { niveauMin?: Niveau; dossier?: string }): string;
 /** Rapport au format SARIF 2.1.0 (GitHub Code scanning, GitLab, éditeurs). */

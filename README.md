@@ -72,6 +72,7 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 
 | Option | Effet |
 |---|---|
+| `--corriger` | Corrige tout seul la typographie dans les fichiers : espaces insécables, guillemets « », points de suspension (voir ci-dessous). |
 | `--externe` | Vérifie aussi les liens vers d'autres sites (voir ci-dessous). |
 | `--json` | Rapport au format JSON, pour un autre programme. |
 | `--sarif` | Rapport au format [SARIF](https://sarifweb.azurewebsites.net/), lu par GitHub (onglet « Code scanning »), GitLab et les éditeurs de code. |
@@ -84,6 +85,14 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 | `--sans-couleur` | Rapport sans couleurs. |
 
 La commande renvoie le code `0` s'il n'y a aucune alerte, `1` s'il y en a, `2` en cas d'erreur d'utilisation.
+
+### Correction automatique (`--corriger`)
+
+```bash
+npx controle-site-fr mon-site/ --corriger
+```
+
+Les fichiers HTML sont réécrits : `Bonjour!` devient `Bonjour&nbsp;!`, `"oui"` devient `«&nbsp;oui&nbsp;»`, `...` devient `…`. Seul le texte en français est modifié : ni les balises, ni les attributs, ni le code (`<pre>`, `<code>`, `<script>`), ni les passages `data-controle="ignorer"`. Une deuxième correction ne change plus rien. Pensez à enregistrer votre travail (git) avant, pour voir les changements.
 
 ### Liens vers d'autres sites (`--externe`)
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import { controlerDossier, controlerLiensExternes, lireConfiguration, rapportTexte, rapportGithub, rapportSarif } from '../src/index.js';
+import path from 'node:path';
+import { controlerDossier, controlerLiensExternes, corrigerHtml, lireConfiguration, rapportTexte, rapportGithub, rapportSarif } from '../src/index.js';
 
 const AIDE = `controle-site-fr — contrôle qualité d'un site statique en français
 
@@ -10,6 +11,7 @@ Usage :
 Options :
   --json               rapport au format JSON
   --sarif              rapport au format SARIF (GitHub Code scanning, GitLab, éditeurs de code)
+  --corriger           corrige la typographie dans les fichiers (espaces insécables, « », …)
   --externe            vérifie aussi les liens vers d'autres sites (se connecte à internet)
   --github             ajoute des annotations GitHub Actions (automatique dans GitHub Actions)
   --strict             code de sortie 1 aussi pour les avertissements
@@ -31,6 +33,7 @@ let dossier;
 let json = false;
 let sarif = false;
 let externe = false;
+let corriger = false;
 let strict = false;
 let github = process.env.GITHUB_ACTIONS === 'true';
 let niveauMin = 'info';
@@ -48,6 +51,7 @@ for (let i = 0; i < args.length; i++) {
   } else if (a === '--json') json = true;
   else if (a === '--sarif') sarif = true;
   else if (a === '--externe') externe = true;
+  else if (a === '--corriger') corriger = true;
   else if (a === '--strict') strict = true;
   else if (a === '--github') github = true;
   else if (a === '--sans-couleur') couleur = false;
@@ -83,6 +87,21 @@ try {
   if (resultat.pages.length === 0) {
     console.error(`Aucune page HTML trouvée dans ${dossier}.`);
     process.exit(2);
+  }
+  if (corriger) {
+    let fichiers = 0;
+    for (const fichier of resultat.pages) {
+      const chemin = path.join(resultat.dossier, fichier);
+      const avant = fs.readFileSync(chemin, 'utf8');
+      const { html, corrections } = corrigerHtml(avant);
+      if (corrections > 0) {
+        fs.writeFileSync(chemin, html);
+        fichiers++;
+        process.stderr.write(`Corrigé : ${fichier} (${corrections} passage${corrections > 1 ? 's' : ''})\n`);
+      }
+    }
+    process.stderr.write(fichiers ? `Typographie corrigée dans ${fichiers} fichier${fichiers > 1 ? 's' : ''}.\n\n` : 'Aucune correction de typographie nécessaire.\n\n');
+    resultat = controlerDossier(dossier, options);
   }
   const config = lireConfiguration(resultat.dossier);
   if (externe || config.externe === true) {
