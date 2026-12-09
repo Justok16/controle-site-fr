@@ -310,6 +310,6 @@ test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles
     if (niveau) assert.equal(CATALOGUE[id].niveau, niveau, id);
   }
   for (const id of Object.keys(CATALOGUE)) assert.ok(trouvees.has(id), `règle du catalogue inconnue du code : ${id}`);
-  assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8'), documentRegles(), 'lancer : node scripts/doc-regles.js');
+  assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8').replace(/\r\n/g, '\n'), documentRegles(), 'lancer : node scripts/doc-regles.js');
   assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /54 règles/);
 });
