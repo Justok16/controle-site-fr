@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correcteur typographique gratuit en ligne</title>
+<meta name="description" content="Collez votre texte&nbsp;: espaces insécables, guillemets français et points de suspension corrigés en un clic. Gratuit, sans inscription.">
+<meta property="og:title" content="Correcteur typographique gratuit (typographie française)">
+<meta property="og:description" content="Espaces insécables, guillemets « », points de suspension : votre texte corrigé en un clic, dans votre navigateur.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://controle-site-fr.vercel.app/corriger-typographie.html">
+<meta property="og:image" content="https://controle-site-fr.vercel.app/apercu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://controle-site-fr.vercel.app/corriger-typographie.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Correcteur typographique — Contrôle site FR","url":"https://controle-site-fr.vercel.app/corriger-typographie.html","description":"Corrige la typographie française d’un texte : espaces insécables avant les signes doubles, guillemets français, points de suspension.","applicationCategory":"UtilitiesApplication","operatingSystem":"Navigateur","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://opensource.org/licenses/MIT"}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4f3a'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="fil" aria-label="Outils"><a href="./">Contrôler tout un site</a><a href="verifier-siret.html">Vérifier un SIRET</a><a href="checklist-mise-en-ligne.html">Liste de contrôle avant mise en ligne</a></nav>
+<header>
+  <h1>Correcteur typographique gratuit</h1>
+  <p class="chapo">Collez votre texte&nbsp;: les espaces insécables, les guillemets français et les points de suspension sont corrigés en un clic. Le reste du texte n’est pas touché.</p>
+</header>
+<main>
+  <label for="texte">Votre texte</label>
+  <textarea id="texte" spellcheck="false" placeholder="Bonjour! Il a dit &quot;oui&quot;... Rendez-vous à 9:30 : venez nombreux!"></textarea>
+  <div class="boutons">
+    <button type="button" id="corriger">Corriger la typographie</button>
+    <button type="button" class="second" id="copier" hidden>Copier le texte corrigé</button>
+  </div>
+  <p class="verdict" id="verdict" aria-live="polite" hidden></p>
+  <p class="prive">Le texte reste dans votre navigateur&nbsp;: rien n’est envoyé sur internet.</p>
+
+  <h2>Les règles appliquées</h2>
+  <ul class="liste" data-controle="ignorer">
+    <li><strong>Avant «&nbsp;:&nbsp;», «&nbsp;;&nbsp;», «&nbsp;!&nbsp;» et «&nbsp;?&nbsp;»</strong>, une espace insécable&nbsp;: le signe ne part jamais seul à la ligne suivante. «&nbsp;Bonjour!&nbsp;» devient «&nbsp;Bonjour&nbsp;!&nbsp;».</li>
+    <li><strong>Les guillemets droits "…"</strong> deviennent des guillemets français «&nbsp;…&nbsp;», avec une espace insécable à l’intérieur.</li>
+    <li><strong>Trois points</strong> «&nbsp;...&nbsp;» deviennent le caractère unique «&nbsp;…&nbsp;».</li>
+    <li><strong>Les exceptions sont respectées</strong>&nbsp;: les heures (9:30), les adresses web (https://), les frimousses :-) et les suites de signes comme «&nbsp;?!&nbsp;».</li>
+  </ul>
+  <p>Ces règles suivent l’usage de l’Imprimerie nationale, la référence de la typographie française. L’espace fine insécable, plus étroite, est aussi correcte avant «&nbsp;;&nbsp;», «&nbsp;!&nbsp;» et «&nbsp;?&nbsp;»&nbsp;; le correcteur ne la remplace pas si elle est déjà là.</p>
+
+  <h2>Copier-coller les caractères</h2>
+  <p>Cliquez sur un caractère pour le copier.</p>
+  <div class="boutons" id="caracteres" data-controle="ignorer">
+    <button type="button" class="second" data-car="«" aria-label="Copier le guillemet ouvrant">«</button>
+    <button type="button" class="second" data-car="»" aria-label="Copier le guillemet fermant">»</button>
+    <button type="button" class="second" data-car="&#160;" aria-label="Copier une espace insécable">espace insécable</button>
+    <button type="button" class="second" data-car="&#8239;" aria-label="Copier une espace fine insécable">espace fine</button>
+    <button type="button" class="second" data-car="…" aria-label="Copier les points de suspension">…</button>
+    <button type="button" class="second" data-car="’" aria-label="Copier l’apostrophe typographique">’</button>
+  </div>
+
+  <h2>Au clavier</h2>
+  <div class="defile"><table data-controle="ignorer">
+    <thead><tr><th scope="col">Caractère</th><th scope="col">Windows</th><th scope="col">Mac (clavier français)</th><th scope="col">Word, LibreOffice</th></tr></thead>
+    <tbody>
+      <tr><td>«</td><td>Alt + 0171</td><td>Option + 7</td><td>Automatique en tapant "</td></tr>
+      <tr><td>»</td><td>Alt + 0187</td><td>Option + Maj + 7</td><td>Automatique en tapant "</td></tr>
+      <tr><td>Espace insécable</td><td>Alt + 0160</td><td>Option + Espace</td><td>Ctrl + Maj + Espace</td></tr>
+      <tr><td>…</td><td>Alt + 0133</td><td>Menu Édition › Emoji et symboles</td><td>Automatique en tapant ...</td></tr>
+    </tbody>
+  </table></div>
+  <p>Les codes Alt se tapent avec le pavé numérique. En HTML, l’espace insécable s’écrit <code>&amp;nbsp;</code> et l’espace fine <code>&amp;#8239;</code>.</p>
+
+  <h2>Corriger tout un site d’un coup</h2>
+  <p>Pour un site entier, <a href="./">Contrôle site FR</a> trouve les fautes de typographie de toutes les pages, avec la ligne exacte, en plus des liens cassés, des mentions légales et du SIRET. En ligne de commande, <code>npx controle-site-fr mon-site --corriger</code> corrige directement les fichiers HTML. C’est un logiciel libre et gratuit.</p>
+</main>
+<footer>
+  <p>Contrôle site FR, logiciel libre publié par Justok16. Cette page ne dépose aucun cookie et ne collecte aucune donnée. <a href="mentions-legales.html">Mentions légales</a></p>
+</footer>
+<script src="controle.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const copier = async (texte, bouton, etiquette) => {
+    try { await navigator.clipboard.writeText(texte); bouton.textContent = 'Copié'; }
+    catch { bouton.textContent = 'Copie impossible'; }
+    setTimeout(() => { bouton.textContent = etiquette; }, 1500);
+  };
+  $('corriger').addEventListener('click', () => {
+    const zone = $('texte');
+    const verdict = $('verdict');
+    verdict.hidden = false;
+    if (!zone.value.trim()) { verdict.className = 'verdict'; verdict.textContent = 'Collez d’abord votre texte.'; return; }
+    const avant = zone.value;
+    const apres = avant.split('\n').map((ligne) => ControleSiteFr.corrigerTexte(ligne)).join('\n');
+    zone.value = apres;
+    let changes = 0;
+    const a = avant.split('\n'), b = apres.split('\n');
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) changes++;
+    verdict.className = 'verdict' + (changes ? ' bon' : '');
+    verdict.textContent = changes ? `Texte corrigé (${changes} ligne${changes > 1 ? 's modifiées' : ' modifiée'}). Copiez-le avec le bouton ci-dessus.` : 'Rien à corriger : la typographie est déjà bonne.';
+    $('copier').hidden = !changes;
+  });
+  $('copier').addEventListener('click', (ev) => copier($('texte').value, ev.currentTarget, 'Copier le texte corrigé'));
+  for (const bouton of document.querySelectorAll('#caracteres button')) {
+    const etiquette = bouton.textContent;
+    bouton.addEventListener('click', () => copier(bouton.dataset.car, bouton, etiquette));
+  }
+})();
+</script>
+</body>
+</html>

@@ -62,3 +62,8 @@ button:disabled { opacity: .6; cursor: progress; }
 .ou { margin: 0 0 1rem; }
 .zone { margin-top: 1.25rem; }
 #note { margin: .75rem 0 0; }
+.defile { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .5rem; border-bottom: 1px solid var(--trait); }
+th { font-weight: 600; }
+code { overflow-wrap: anywhere; }

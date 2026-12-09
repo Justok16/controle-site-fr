@@ -452,7 +452,7 @@ Page absente de sitemap.xml.
 ### legal/mentions-legales
 
 **Niveau · Level :** attention · *warning*  
-**Référence · Reference :** Loi n° 2004-575 (LCEN), art. 6
+**Référence · Reference :** Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)
 
 Pas de page « Mentions légales ».
 
@@ -461,7 +461,7 @@ Pas de page « Mentions légales ».
 ### legal/numero-absent
 
 **Niveau · Level :** attention · *warning*  
-**Référence · Reference :** Loi n° 2004-575 (LCEN), art. 6
+**Référence · Reference :** Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)
 
 Aucun numéro d’immatriculation (SIREN, SIRET, RCS, RNE).
 

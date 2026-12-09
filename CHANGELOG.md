@@ -2,6 +2,9 @@
 
 ## Non publié
 
+- Référence légale à jour : les mentions légales relèvent de l'article 1-1 de la LCEN depuis la loi SREN du 21 mai 2024 (l'ancien article 6, III n'existe plus). Catalogue, `docs/regles.md` et rapport SARIF corrigés.
+- Site : nouvelle page « Correcteur typographique gratuit » (texte corrigé en un clic, caractères à copier, raccourcis clavier) ; liste de contrôle et mentions légales du site alignées sur l'article 1-1.
+
 ## 0.5.1 — 9 décembre 2026
 
 - Tests par propriétés (fuzzing) avec fast-check : des milliers de pages générées au hasard à chaque test. Ils ont trouvé trois cas limites de `--corriger`, corrigés : « :: » n'est plus coupé par une espace ; « » » suivi de « ! » ou « ? » est corrigé en une seule fois ; un texte qui contient du HTML mal formé (`<!…>`, `<?`) n'est plus modifié.

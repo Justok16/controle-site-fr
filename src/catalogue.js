@@ -65,8 +65,8 @@ export const CATALOGUE = {
   'referencement/plan-page-introuvable': { niveau: 'avertissement', fr: 'sitemap.xml cite une page inexistante.', en: 'sitemap.xml lists a missing page.' },
   'referencement/plan-page-oubliee': { niveau: 'info', fr: 'Page absente de sitemap.xml.', en: 'Page missing from sitemap.xml.' },
 
-  'legal/mentions-legales': { niveau: 'avertissement', fr: 'Pas de page « Mentions légales ».', en: 'No "Mentions légales" (legal notice) page.', ref: 'Loi n° 2004-575 (LCEN), art. 6' },
-  'legal/numero-absent': { niveau: 'avertissement', fr: 'Aucun numéro d’immatriculation (SIREN, SIRET, RCS, RNE).', en: 'No French company registration number.', ref: 'Loi n° 2004-575 (LCEN), art. 6' },
+  'legal/mentions-legales': { niveau: 'avertissement', fr: 'Pas de page « Mentions légales ».', en: 'No "Mentions légales" (legal notice) page.', ref: 'Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)' },
+  'legal/numero-absent': { niveau: 'avertissement', fr: 'Aucun numéro d’immatriculation (SIREN, SIRET, RCS, RNE).', en: 'No French company registration number.', ref: 'Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)' },
   'legal/numero-invalide': { niveau: 'alerte', fr: 'SIREN ou SIRET dont la clé de contrôle est fausse.', en: 'SIREN or SIRET with an invalid checksum.' },
 };
 
