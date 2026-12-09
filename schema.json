@@ -20,7 +20,7 @@
       "uniqueItems": true
     },
     "professionnel": {
-      "description": "false pour un site de particulier : pas de contrôle des mentions légales.",
+      "description": "false pour un site de particulier : seul l’hébergeur est exigé dans les mentions légales.",
       "type": "boolean",
       "default": true
     },

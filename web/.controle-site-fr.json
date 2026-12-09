@@ -1,4 +1,7 @@
 {
   "$schema": "https://unpkg.com/controle-site-fr/schema.json",
-  "exclure": ["google360237d9edfa9282.html"]
+  "exclure": [
+    "google360237d9edfa9282.html"
+  ],
+  "professionnel": false
 }

@@ -23,7 +23,7 @@ Options :
   --niveau <niveau>    n'afficher qu'à partir de : alerte, avertissement ou info (défaut : info)
   --ignorer <règles>   règles à ignorer, séparées par des virgules (ex. typo,liens/http)
   --exclure <chemins>  dossiers ou fichiers à ne pas contrôler, séparés par des virgules
-  --particulier        site non professionnel : pas de contrôle des mentions légales
+  --particulier        site non professionnel : seul l'hébergeur est exigé dans les mentions légales
   --sans-couleur       rapport sans couleurs
   --regles             liste toutes les règles
   -v, --version        numéro de version

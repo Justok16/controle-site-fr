@@ -139,7 +139,7 @@ test('dossier : liens cassés, images, titres en double, mentions légales', () 
 test('dossier : fichier de configuration et exclusions', () => {
   const dossier = site({
     'index.html': page('<p>Bonjour!</p><a href="mentions-legales.html">Mentions légales</a><p>SIRET&nbsp;: 732 829 320 00074</p>'),
-    'mentions-legales.html': page('<p>Mentions</p>').replace('<title>Titre</title>', '<title>Mentions légales</title>'),
+    'mentions-legales.html': page('<p>Directeur de la publication : Paul Durand. Téléphone <a href="tel:+33545123456">05 45 12 34 56</a>. Hébergeur : Atelier Web, Angoulême.</p>').replace('<title>Titre</title>', '<title>Mentions légales</title>'),
     'brouillons/essai.html': '<p>Lorem ipsum</p>',
     '.controle-site-fr.json': JSON.stringify({ ignorer: ['typo', 'referencement/plan-absent'], exclure: ['brouillons'] }),
   });
@@ -311,7 +311,7 @@ test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles
   }
   for (const id of Object.keys(CATALOGUE)) assert.ok(trouvees.has(id), `règle du catalogue inconnue du code : ${id}`);
   assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8').replace(/\r\n/g, '\n'), documentRegles(), 'lancer : node scripts/doc-regles.js');
-  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /54 règles/);
+  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /57 règles/);
 });
 
 test('rapports JUnit et GitLab Code Quality, écriture dans un fichier avec --sortie', async () => {
@@ -353,4 +353,30 @@ test('ligne de commande : --init crée le fichier de réglages, sans écraser', 
   assert.equal(config.$schema, 'https://unpkg.com/controle-site-fr/schema.json');
   assert.equal(spawnSync(process.execPath, [cli, dossier]).status, 0, 'le fichier créé est valide');
   assert.equal(spawnSync(process.execPath, [cli, '--init', dossier]).status, 2);
+});
+
+test('mentions légales : hébergeur, directeur de la publication et téléphone (LCEN, art. 1-1)', () => {
+  const regles = (dossier, options) => controlerDossier(dossier, options).problemes.map((p) => p.regle).filter((r) => r.startsWith('legal/'));
+  const vide = site({
+    'index.html': page('<a href="mentions-legales.html">Mentions légales</a><p>SIRET&nbsp;: 732 829 320 00074</p>'),
+    'mentions-legales.html': page('<p>Menuiserie Durand.</p>').replace('<h1>Titre</h1>', '<h1>Mentions légales</h1>'),
+  });
+  assert.deepEqual(regles(vide).sort(), ['legal/directeur-publication-absent', 'legal/hebergeur-absent', 'legal/telephone-absent']);
+  // Un particulier peut rester anonyme, mais doit citer l'hébergeur (art. 1-1, II).
+  assert.deepEqual(regles(vide, { professionnel: false }), ['legal/hebergeur-absent']);
+  const complet = site({
+    'index.html': page('<a href="mentions-legales.html">Mentions légales</a>'),
+    'mentions-legales.html': page('<p>SIRET&nbsp;: 732 829 320 00074. Tél. +33 5 45 12 34 56. Directrice de publication&nbsp;: Anne Roy. Hébergé par Atelier Web.</p>').replace('<h1>Titre</h1>', '<h1>Mentions légales</h1>'),
+  });
+  assert.deepEqual(regles(complet), []);
+});
+
+test('mentions légales : la vraie page est préférée à un article qui en parle', () => {
+  const dossier = site({
+    'index.html': page('<a href="mentions-legales.html">Mentions légales</a><p>SIRET&nbsp;: 732 829 320 00074</p>'),
+    'mentions-legales-obligatoires.html': page('<p>Guide : hébergeur, directeur de la publication, téléphone 05 45 12 34 56.</p>'),
+    'mentions-legales.html': page('<p>Rien.</p>').replace('<h1>Titre</h1>', '<h1>Mentions légales</h1>'),
+  });
+  const visees = controlerDossier(dossier).problemes.filter((p) => p.regle === 'legal/hebergeur-absent').map((p) => p.fichier);
+  assert.deepEqual(visees, ['mentions-legales.html']);
 });

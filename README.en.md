@@ -41,7 +41,7 @@ Three levels: **alerte** (error — fix before going live), **attention** (warni
 | `formulaires` | Field without a label, form without a link to the privacy policy (GDPR). |
 | `referencement` | `robots.txt` blocking the whole site (`Disallow: /` left over after development); missing `sitemap.xml`, sitemap pointing to a missing page or forgetting a page. |
 | `accessibilite` | Accessibility: zoom disabled on mobile, invalid language code, button without a name, `<iframe>` without a title, duplicate `id`, skipped heading level. Each message cites the relevant [WCAG 2.2](https://www.w3.org/TR/WCAG22/) success criterion. |
-| `legal` | French legal requirements: no "Mentions légales" page, no company registration number, SIREN or SIRET whose checksum is wrong. |
+| `legal` | French legal requirements: no "Mentions légales" page; legal notice without hosting provider, publication director or phone number (article 1-1 of the LCEN); no company registration number; SIREN or SIRET whose checksum is wrong. |
 
 Legal checks are a proofreading aid, not legal advice. The official list of mandatory notices is on [Service Public Entreprendre](https://entreprendre.service-public.gouv.fr/vosdroits/F37351).
 
@@ -63,9 +63,9 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 | `--niveau alerte` | Only show errors (`avertissement` and `info` also exist). |
 | `--ignorer typo,liens/http` | Ignore a whole family or a single rule. |
 | `--exclure drafts,old.html` | Do not check these folders or files. |
-| `--particulier` | Personal (non-business) site: skip legal notice checks. |
+| `--particulier` | Personal (non-business) site: only the hosting provider is required in the legal notice. |
 | `--sans-couleur` | No colors. |
-| `--regles` | List all 54 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
+| `--regles` | List all 57 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
 
 ### Automatic fixes (`--corriger`)
 
@@ -198,7 +198,7 @@ Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide
 
 ## Project quality
 
-46 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 18 to 24, alongside ESLint, CodeQL and OpenSSF Scorecard.
+48 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 18 to 24, alongside ESLint, CodeQL and OpenSSF Scorecard.
 
 ## Contributing
 

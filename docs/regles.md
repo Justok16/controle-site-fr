@@ -2,9 +2,9 @@
 
 <!-- Fichier généré par scripts/doc-regles.js : ne pas modifier à la main. -->
 
-54 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
+57 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
 
-*54 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
+*57 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
 
 ## Page (`page`)
 
@@ -466,6 +466,33 @@ Pas de page « Mentions légales ».
 Aucun numéro d’immatriculation (SIREN, SIRET, RCS, RNE).
 
 *No French company registration number.*
+
+### legal/hebergeur-absent
+
+**Niveau · Level :** attention · *warning*  
+**Référence · Reference :** Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)
+
+Mentions légales sans hébergeur.
+
+*Legal notice does not name the hosting provider.*
+
+### legal/directeur-publication-absent
+
+**Niveau · Level :** attention · *warning*  
+**Référence · Reference :** Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)
+
+Mentions légales sans directeur de la publication.
+
+*Legal notice does not name the publication director.*
+
+### legal/telephone-absent
+
+**Niveau · Level :** attention · *warning*  
+**Référence · Reference :** Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)
+
+Mentions légales sans numéro de téléphone.
+
+*Legal notice has no phone number.*
 
 ### legal/numero-invalide
 

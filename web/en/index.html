@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrôle site FR: QA checker for French websites</title>
+<meta name="description" content="Free, open-source checker for French websites: broken links, leftover lorem ipsum, legal notice, SIRET checksum, French typography. CLI, CI, browser.">
+<meta property="og:title" content="Contrôle site FR: QA checker for French websites">
+<meta property="og:description" content="Broken links, French typography, legal notice and SIRET checks before you ship a French website. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://controle-site-fr.vercel.app/en/">
+<meta property="og:image" content="https://controle-site-fr.vercel.app/apercu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://controle-site-fr.vercel.app/en/">
+<link rel="alternate" hreflang="fr" href="https://controle-site-fr.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://controle-site-fr.vercel.app/en/">
+<link rel="alternate" hreflang="x-default" href="https://controle-site-fr.vercel.app/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Contrôle site FR","url":"https://controle-site-fr.vercel.app/en/","description":"Open-source quality checker for static websites written in French: broken links, French typography, legal notice, SIRET checksum, leftover placeholder text.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux, browser","inLanguage":"en","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/Justok16/controle-site-fr","downloadUrl":"https://www.npmjs.com/package/controle-site-fr","author":{"@type":"Person","name":"Justok16","url":"https://github.com/Justok16"}}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4f3a'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="fil" aria-label="Language"><a href="../" hreflang="fr" lang="fr">Version française</a><a href="https://github.com/Justok16/controle-site-fr">GitHub</a><a href="https://www.npmjs.com/package/controle-site-fr">npm</a></nav>
+<header>
+  <h1>Ship French websites without embarrassing mistakes</h1>
+  <p class="chapo">Contrôle site FR is a free, open-source checker for static websites written in French. It finds broken links, leftover placeholder text, missing legal notices, mistyped SIRET numbers and French typography errors, with the exact line and how to fix it.</p>
+</header>
+<main>
+  <h2>Run it</h2>
+  <pre><code>npx controle-site-fr public/</code></pre>
+  <p>Node.js 18 or later. No configuration needed. Exit code <code>1</code> when an error remains, so it can block a deployment.</p>
+  <p>Prefer a browser? The <a href="../" hreflang="fr">online checker</a> (in French) runs entirely on your computer: files are never uploaded.</p>
+
+  <h2>What it checks</h2>
+  <ul class="liste">
+    <li><strong>Links and images</strong>: missing pages and files, broken anchors, images without alt text, blurry or oversized images. With <code>--externe</code>, links to other websites too.</li>
+    <li><strong>Leftovers</strong>: lorem ipsum, TODO notes, sample phone numbers and e-mail addresses.</li>
+    <li><strong>French legal requirements</strong>: legal notice page (« Mentions légales ») with hosting provider, publication director and phone number, as required by article 1-1 of the LCEN; SIREN and SIRET checksums; privacy policy link on forms (GDPR).</li>
+    <li><strong>Accessibility</strong>: page language, buttons without a name, untitled iframes, duplicate ids, blocked zoom, skipped heading levels (WCAG 2.2).</li>
+    <li><strong>SEO</strong>: titles and descriptions, a robots.txt that blocks everything, sitemap errors.</li>
+    <li><strong>French typography</strong>: non-breaking spaces before <span lang="fr">: ; ! ?</span>, French quotes, ellipsis. <code>--corriger</code> fixes them in place, without touching tags or code.</li>
+  </ul>
+  <p>The full list of 57 rules, in French and English, with WCAG and legal references, is in <a href="https://github.com/Justok16/controle-site-fr/blob/main/docs/regles.md">docs/regles.md</a>.</p>
+
+  <h2>In your pipeline</h2>
+  <ul class="liste">
+    <li><strong>GitHub Actions</strong>: <code>uses: Justok16/controle-site-fr@main</code>, with annotations on the affected lines and a job summary. SARIF output for Code scanning.</li>
+    <li><strong>GitLab</strong>: <code>--gitlab</code> (Code Quality in merge requests) and <code>--junit</code> (Tests tab).</li>
+    <li><strong>Jenkins, Azure DevOps, CircleCI, Bitbucket</strong>: <code>--junit --sortie report.xml</code>.</li>
+    <li><strong>pre-commit</strong> hook, JSON and Markdown reports, and a typed JavaScript API.</li>
+  </ul>
+
+  <h2>Why trust it</h2>
+  <p>MIT licence. 48 automated tests, about 98&nbsp;% code coverage, and property-based tests that throw thousands of random pages at it. Checked by ESLint, CodeQL and OpenSSF Scorecard. Every npm release carries a provenance attestation proving it was built by GitHub Actions from the public repository.</p>
+  <p>Found a false positive or want a new rule? <a href="https://github.com/Justok16/controle-site-fr/issues">Open an issue</a>. Contributions are welcome.</p>
+</main>
+<footer>
+  <p>Contrôle site FR, free software by Justok16. This site sets no cookies and collects no data. <a href="../mentions-legales.html" hreflang="fr">Legal notice (French)</a></p>
+</footer>
+</body>
+</html>

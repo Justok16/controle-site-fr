@@ -15,12 +15,15 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://controle-site-fr.vercel.app/">
+<link rel="alternate" hreflang="fr" href="https://controle-site-fr.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://controle-site-fr.vercel.app/en/">
+<link rel="alternate" hreflang="x-default" href="https://controle-site-fr.vercel.app/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Contrôle site FR","url":"https://controle-site-fr.vercel.app/","description":"Outil gratuit et libre qui vérifie un site en français avant sa mise en ligne : liens cassés, textes de brouillon, mentions légales, SIRET, typographie française.","applicationCategory":"DeveloperApplication","operatingSystem":"Navigateur, Windows, macOS, Linux","inLanguage":"fr","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/Justok16/controle-site-fr","author":{"@type":"Person","name":"Justok16","url":"https://github.com/Justok16"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4f3a'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav class="fil" aria-label="Outils"><a href="verifier-siret.html">Vérifier un SIRET</a><a href="checklist-mise-en-ligne.html">Liste de contrôle avant mise en ligne</a><a href="corriger-typographie.html">Correcteur typographique</a></nav>
+<nav class="fil" aria-label="Outils"><a href="verifier-siret.html">Vérifier un SIRET</a><a href="checklist-mise-en-ligne.html">Liste de contrôle avant mise en ligne</a><a href="corriger-typographie.html">Correcteur typographique</a><a href="mentions-legales-obligatoires.html">Mentions légales obligatoires</a><a href="en/" hreflang="en" lang="en">English</a></nav>
 <header>
   <h1>Votre site est prêt&nbsp;? Vérifiez-le avant de le mettre en ligne.</h1>
   <p class="chapo" data-controle="ignorer">Liens cassés, «&nbsp;Lorem ipsum&nbsp;» oublié, numéro de téléphone non cliquable, mentions légales absentes, SIRET mal recopié, fautes de typographie française. Le rapport est en français, avec la ligne et la correction.</p>
@@ -68,7 +71,7 @@
     <li><strong>Liens et images</strong>&nbsp;: page ou fichier introuvable, ancre inexistante, image sans description, image floue ou trop lourde.</li>
     <li data-controle="ignorer"><strong>Brouillon oublié</strong>&nbsp;: «&nbsp;Lorem ipsum&nbsp;», notes TODO, «&nbsp;Votre texte ici&nbsp;», numéro ou e-mail d’exemple.</li>
     <li><strong>Téléphone et formulaires</strong>&nbsp;: numéro non cliquable, champ sans étiquette, formulaire sans lien vers la politique de confidentialité.</li>
-    <li><strong>Mentions légales</strong>&nbsp;: page absente, numéro SIREN ou SIRET dont la clé de contrôle est fausse.</li>
+    <li><strong>Mentions légales</strong>&nbsp;: page absente, hébergeur, directeur de la publication ou téléphone manquant, numéro SIREN ou SIRET dont la clé de contrôle est fausse (<a href="mentions-legales-obligatoires.html">la liste des mentions obligatoires</a>).</li>
     <li><strong>Référencement</strong>&nbsp;: titre et description, robots.txt qui cache tout le site, plan du site faux ou incomplet.</li>
     <li><strong>Typographie française</strong>&nbsp;: espaces avant «&nbsp;:&nbsp;», «&nbsp;;&nbsp;», «&nbsp;!&nbsp;», «&nbsp;?&nbsp;», guillemets, apostrophes.</li>
   </ul>

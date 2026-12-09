@@ -67,3 +67,4 @@ table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 th, td { text-align: left; vertical-align: top; padding: .45rem .5rem; border-bottom: 1px solid var(--trait); }
 th { font-weight: 600; }
 code { overflow-wrap: anywhere; }
+pre { overflow-x: auto; max-width: 100%; } pre code { overflow-wrap: normal; }
