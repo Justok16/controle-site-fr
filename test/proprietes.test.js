@@ -30,7 +30,7 @@ test('contrôle : ne plante jamais et renvoie des problèmes bien formés', () =
       assert.ok(NIVEAUX.has(p.niveau), p.niveau);
       assert.match(p.regle, /^[a-z]+\/[a-z0-9-]+$/);
       assert.equal(typeof p.message, 'string');
-      if (p.ligne != null) assert.ok(Number.isInteger(p.ligne) && p.ligne >= 1);
+      if (p.ligne !== undefined && p.ligne !== null) assert.ok(Number.isInteger(p.ligne) && p.ligne >= 1);
     }
   }), RUNS);
 });
