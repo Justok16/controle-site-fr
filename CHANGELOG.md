@@ -6,7 +6,7 @@
 - Nouvelle option `--sarif` : rapport SARIF 2.1.0 pour l'onglet « Code scanning » de GitHub, GitLab et les éditeurs de code. Fonction `rapportSarif` dans l'API.
 - Types TypeScript fournis (`src/index.d.ts`).
 - Documentation complète en anglais (`README.en.md`).
-- Tests automatiques sur Windows, macOS et Linux, avec Node.js 18, 20, 22 et 24.
+- Tests automatiques sur Windows et Linux, avec Node.js 18, 20, 22 et 24.
 - Action GitHub : `actions/setup-node` épinglée à une version précise (sécurité de la chaîne d'approvisionnement).
 
 - Projet : vérification du code par ESLint dans les tests automatiques.
