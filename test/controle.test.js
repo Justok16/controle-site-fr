@@ -443,7 +443,7 @@ test('site : données structurées JSON-LD valides, plan du site complet et sans
     const fichier = adresse === '' || adresse.endsWith('/') ? `${adresse}index.html` : adresse;
     assert.ok(fs.existsSync(path.join(racine, fichier)), `plan du site : ${fichier} introuvable`);
   }
-  for (const f of pages.filter((p) => !p.includes('/') && !/^mentions-legales\.html$/.test(p))) {
+  for (const f of pages.filter((p) => !/[\\/]/.test(p) && !/^mentions-legales\.html$/.test(p))) {
     assert.match(plan, new RegExp(`/${f === 'index.html' ? '' : f.replace('.', '\\.')}<`), `${f} absente du plan du site`);
   }
 });
