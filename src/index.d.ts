@@ -98,5 +98,7 @@ export function corrigerTexte(texte: string): string;
 
 export function rapportTexte(resultat: Resultat, options?: { couleur?: boolean; niveauMin?: Niveau }): string;
 export function rapportGithub(resultat: Resultat, options?: { niveauMin?: Niveau; dossier?: string }): string;
+/** Rapport Markdown (résumé GitHub Actions, commentaire de demande de fusion). */
+export function rapportMarkdown(resultat: Resultat, options?: { niveauMin?: Niveau; max?: number }): string;
 /** Rapport au format SARIF 2.1.0 (GitHub Code scanning, GitLab, éditeurs). */
 export function rapportSarif(resultat: Resultat, options?: { dossier?: string; version?: string }): object;

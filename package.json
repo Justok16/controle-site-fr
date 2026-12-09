@@ -57,7 +57,8 @@
     "test": "node --test",
     "lint": "eslint .",
     "exemple": "node bin/controle-site-fr.js exemples/site-avec-erreurs",
-    "web": "node web/construire.js"
+    "web": "node web/construire.js",
+    "couverture": "node --test --experimental-test-coverage"
   },
   "repository": {
     "type": "git",
@@ -70,12 +71,12 @@
   "dependencies": {
     "he": "^1.2.0",
     "image-size": "^2.0.2",
-    "node-html-parser": "^9.0.10"
+    "node-html-parser": "^9.0.17"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "esbuild": "^0.28.2",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "path-browserify": "^1.0.1"
   }

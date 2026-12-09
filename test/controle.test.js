@@ -278,3 +278,14 @@ test('ligne de commande : --corriger réécrit les fichiers puis contrôle', () 
   assert.match(fs.readFileSync(path.join(dossier, 'index.html'), 'utf8'), /Bonjour&nbsp;! Voir la page…/);
   assert.equal(r.status, 0);
 });
+
+test('rapport Markdown : tableau échappé, résumé GitHub Actions écrit tout seul', () => {
+  const dossier = site({ 'index.html': page('<p>Lorem ipsum | <b>x</b></p>') });
+  const r = spawnSync(process.execPath, [cli, dossier, '--markdown', '--particulier', '--ignorer', 'referencement'], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '' } });
+  assert.match(r.stdout, /^## controle-site-fr/);
+  assert.match(r.stdout, /\| 🔴 Alerte \| index\.html \| \d+ \|/);
+  const resume = path.join(dossier, 'resume.md');
+  spawnSync(process.execPath, [cli, dossier, '--particulier', '--ignorer', 'referencement'], { env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: resume } });
+  assert.match(fs.readFileSync(resume, 'utf8'), /brouillon\/texte-oublie/);
+  assert.equal(spawnSync(process.execPath, [cli, dossier, '--markdown', '--json']).status, 2);
+});

@@ -88,3 +88,34 @@ export function rapportSarif(resultat, { dossier = '', version = '0.0.0' } = {})
     ],
   };
 }
+
+/**
+ * Rapport Markdown : résumé de tâche GitHub Actions ($GITHUB_STEP_SUMMARY),
+ * commentaire de demande de fusion, ticket…
+ */
+export function rapportMarkdown(resultat, { niveauMin = 'info', max = 200 } = {}) {
+  const ordre = ['alerte', 'avertissement', 'info'];
+  const icones = { alerte: '🔴 Alerte', avertissement: '🟠 Attention', info: '🔵 Conseil' };
+  const cellule = (texte) => String(texte ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+  const { alerte, avertissement, info } = resultat.total;
+  const n = resultat.pages.length;
+  const lignes = [
+    '## controle-site-fr',
+    '',
+    `${n} page${n > 1 ? 's' : ''} contrôlée${n > 1 ? 's' : ''} : **${alerte} alerte${alerte > 1 ? 's' : ''}**, ${avertissement} avertissement${avertissement > 1 ? 's' : ''}, ${info} conseil${info > 1 ? 's' : ''}.`,
+    '',
+  ];
+  const visibles = resultat.problemes.filter((p) => ordre.indexOf(p.niveau) <= ordre.indexOf(niveauMin));
+  if (visibles.length === 0) {
+    lignes.push(alerte === 0 && avertissement === 0 ? '✅ Rien de bloquant : le site peut être mis en ligne.' : '✅ Rien à afficher à ce niveau.');
+    return lignes.join('\n');
+  }
+  lignes.push('| Niveau | Fichier | Ligne | Problème | Règle |', '|---|---|---|---|---|');
+  for (const p of visibles.slice(0, max)) {
+    const code = p.extrait ? `\`${String(p.extrait).replace(/`/g, "'").replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim()}\`` : '';
+    const detail = [cellule(p.message), code, p.aide && cellule(p.aide)].filter(Boolean).join(' — ');
+    lignes.push(`| ${icones[p.niveau]} | ${cellule(p.fichier)} | ${p.ligne ?? 1} | ${detail} | \`${p.regle}\` |`);
+  }
+  if (visibles.length > max) lignes.push('', `… et ${visibles.length - max} autres.`);
+  return lignes.join('\n');
+}

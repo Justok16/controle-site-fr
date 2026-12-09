@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
-import { controlerDossier, controlerLiensExternes, corrigerHtml, lireConfiguration, rapportTexte, rapportGithub, rapportSarif } from '../src/index.js';
+import { controlerDossier, controlerLiensExternes, corrigerHtml, lireConfiguration, rapportTexte, rapportGithub, rapportSarif, rapportMarkdown } from '../src/index.js';
 
 const AIDE = `controle-site-fr — contrôle qualité d'un site statique en français
 
@@ -10,6 +10,7 @@ Usage :
 
 Options :
   --json               rapport au format JSON
+  --markdown           rapport en Markdown (commentaire, ticket, résumé GitHub)
   --sarif              rapport au format SARIF (GitHub Code scanning, GitLab, éditeurs de code)
   --corriger           corrige la typographie dans les fichiers (espaces insécables, « », …)
   --externe            vérifie aussi les liens vers d'autres sites (se connecte à internet)
@@ -32,6 +33,7 @@ const options = { ignorer: [], exclure: [] };
 let dossier;
 let json = false;
 let sarif = false;
+let markdown = false;
 let externe = false;
 let corriger = false;
 let strict = false;
@@ -50,6 +52,7 @@ for (let i = 0; i < args.length; i++) {
     process.exit(0);
   } else if (a === '--json') json = true;
   else if (a === '--sarif') sarif = true;
+  else if (a === '--markdown') markdown = true;
   else if (a === '--externe') externe = true;
   else if (a === '--corriger') corriger = true;
   else if (a === '--strict') strict = true;
@@ -76,8 +79,8 @@ if (!dossier) {
   console.error(AIDE);
   process.exit(2);
 }
-if (json && sarif) {
-  console.error('Choisir --json ou --sarif, pas les deux.');
+if ([json, sarif, markdown].filter(Boolean).length > 1) {
+  console.error('Choisir un seul format : --json, --sarif ou --markdown.');
   process.exit(2);
 }
 const version = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -112,8 +115,17 @@ try {
     });
   }
   if (sarif) console.log(JSON.stringify(rapportSarif(resultat, { dossier, version }), null, 2));
+  else if (markdown) console.log(rapportMarkdown(resultat, { niveauMin }));
   else console.log(json ? JSON.stringify(resultat, null, 2) : rapportTexte(resultat, { couleur, niveauMin }));
-  if (github && !json && !sarif) {
+  // Dans GitHub Actions : résumé lisible sur la page de la tâche.
+  if (process.env.GITHUB_STEP_SUMMARY && !markdown) {
+    try {
+      fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${rapportMarkdown(resultat, { niveauMin: niveauMin === 'info' ? 'avertissement' : niveauMin })}\n`);
+    } catch {
+      /* résumé facultatif */
+    }
+  }
+  if (github && !json && !sarif && !markdown) {
     const annotations = rapportGithub(resultat, { niveauMin: niveauMin === 'info' ? 'avertissement' : niveauMin, dossier });
     if (annotations) console.log(annotations);
   }

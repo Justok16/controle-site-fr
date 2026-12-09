@@ -50,6 +50,7 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 | `--corriger` | Automatically fix French typography in the files (non-breaking spaces, « » quotes, ellipsis). |
 | `--externe` | Also check links to other websites (connects to the internet). |
 | `--json` | JSON report, for another program. |
+| `--markdown` | Markdown report for issues or comments. Inside GitHub Actions, a summary is also written to the job page automatically. |
 | `--sarif` | [SARIF 2.1.0](https://sarifweb.azurewebsites.net/) report, read by GitHub Code scanning, GitLab and code editors. |
 | `--github` | GitHub Actions annotations (automatic inside GitHub Actions). |
 | `--strict` | Also fail on warnings. |
@@ -159,6 +160,10 @@ const sarif = rapportSarif(withExternal);
 ```
 
 Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide }` (file, line, level, rule, message, excerpt, help). TypeScript types are included.
+
+## Project quality
+
+36 automated tests cover about 98% of the code (`npm run couverture`). They run on every change on Windows and Linux with Node.js 18 to 24, alongside ESLint, CodeQL and OpenSSF Scorecard.
 
 ## Contributing
 

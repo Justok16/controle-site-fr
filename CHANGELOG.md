@@ -1,5 +1,11 @@
 # Journal des versions
 
+## Non publié
+
+- Nouvelle option `--markdown` : rapport en tableau Markdown. Dans GitHub Actions, un résumé s'affiche tout seul sur la page de la tâche (`$GITHUB_STEP_SUMMARY`). Fonction `rapportMarkdown` dans l'API.
+- Mesure de la couverture des tests (`npm run couverture`, environ 98 % des lignes), affichée dans les tests automatiques.
+- Projet : ESLint 10, node-html-parser 9.0.17.
+
 ## 0.4.0 — 9 décembre 2026
 
 - Nouvelle option `--corriger` : corrige toute seule la typographie française dans les fichiers (espaces insécables avant `: ; ! ?` et dans « », guillemets droits, points de suspension). Seul le texte en français est touché ; correction idempotente. Essayée sur de vraies pages (Alsacréations, LinuxFr) : toutes les remarques `typo` disparaissent, balises intactes. Fonctions `corrigerHtml` et `corrigerTexte` dans l'API.

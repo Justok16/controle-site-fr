@@ -75,6 +75,7 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 | `--corriger` | Corrige tout seul la typographie dans les fichiers : espaces insécables, guillemets « », points de suspension (voir ci-dessous). |
 | `--externe` | Vérifie aussi les liens vers d'autres sites (voir ci-dessous). |
 | `--json` | Rapport au format JSON, pour un autre programme. |
+| `--markdown` | Rapport en Markdown, à coller dans un ticket ou un commentaire. Dans GitHub Actions, ce résumé s'affiche aussi tout seul sur la page de la tâche. |
 | `--sarif` | Rapport au format [SARIF](https://sarifweb.azurewebsites.net/), lu par GitHub (onglet « Code scanning »), GitLab et les éditeurs de code. |
 | `--github` | Ajoute des annotations GitHub Actions (activé tout seul dans GitHub Actions). |
 | `--strict` | Échoue aussi quand il y a des avertissements. |
@@ -213,6 +214,10 @@ const sarif = rapportSarif(resultat);
 ```
 
 Les types TypeScript sont fournis : l'éditeur complète les noms et signale les erreurs.
+
+## Qualité du projet
+
+36 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Ils tournent à chaque modification sur Windows et Linux, avec Node.js 18 à 24. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard.
 
 ## Contribuer
 
