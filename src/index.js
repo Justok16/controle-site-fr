@@ -131,7 +131,7 @@ function trier(problemes) {
   return problemes.sort((a, b) => a.fichier.localeCompare(b.fichier) || (a.ligne || 0) - (b.ligne || 0) || NIVEAUX.indexOf(a.niveau) - NIVEAUX.indexOf(b.niveau));
 }
 
-export { rapportTexte, rapportGithub, rapportSarif, rapportMarkdown } from './rapport.js';
+export { rapportTexte, rapportGithub, rapportSarif, rapportMarkdown, rapportJunit, rapportGitlab } from './rapport.js';
 export { corrigerHtml, corrigerTexte } from './corriger.js';
 export { CATALOGUE } from './catalogue.js';
 export { controlerLiensExternes, listerLiensExternes, verifierAdresse } from './externes.js';

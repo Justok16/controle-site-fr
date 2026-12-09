@@ -313,3 +313,44 @@ test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles
   assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8').replace(/\r\n/g, '\n'), documentRegles(), 'lancer : node scripts/doc-regles.js');
   assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /54 règles/);
 });
+
+test('rapports JUnit et GitLab Code Quality, écriture dans un fichier avec --sortie', async () => {
+  const { rapportJunit, rapportGitlab } = await import('../src/index.js');
+  const dossier = site({ 'index.html': page('<p>Lorem ipsum & "x" <b>gras</b></p>'), 'propre.html': page('<p>Rien.</p>') });
+  const resultat = controlerDossier(dossier, { professionnel: false, ignorer: ['referencement', 'typo', 'page/titre-en-double'] });
+  const xml = rapportJunit(resultat);
+  assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<testsuites name="controle-site-fr"/);
+  assert.match(xml, /<testsuite name="index\.html" tests="\d+" failures="[1-9]\d*"/);
+  assert.match(xml, /<testsuite name="propre\.html" tests="1" failures="0"[^>]*>\n {4}<testcase name="aucun problème"/);
+  assert.match(xml, /<failure message="[^"]*" type="alerte">/);
+  assert.doesNotMatch(xml, /<b>|& /, 'texte échappé');
+  const gitlab = rapportGitlab(resultat, { dossier: 'public/' });
+  assert.ok(gitlab.length > 0);
+  for (const p of gitlab) {
+    assert.match(p.fingerprint, /^[0-9a-f]{32}$/);
+    assert.ok(['major', 'minor', 'info'].includes(p.severity));
+    assert.match(p.location.path, /^public\//);
+  }
+  assert.equal(new Set(gitlab.map((p) => p.fingerprint)).size, gitlab.length, 'empreintes uniques');
+  // L'empreinte ne dépend pas du numéro de ligne.
+  const decale = { ...resultat, problemes: resultat.problemes.map((p) => ({ ...p, ligne: (p.ligne ?? 1) + 5 })) };
+  assert.deepEqual(rapportGitlab(decale, { dossier: 'public/' }).map((p) => p.fingerprint), gitlab.map((p) => p.fingerprint));
+
+  const fichier = path.join(dossier, 'rapports', 'controle.xml');
+  const r = spawnSync(process.execPath, [cli, dossier, '--junit', '--sortie', fichier, '--particulier'], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '' } });
+  assert.equal(r.stdout, '');
+  assert.match(r.stderr, /Rapport écrit dans/);
+  assert.match(fs.readFileSync(fichier, 'utf8'), /<testsuites/);
+  assert.equal(r.status, 1);
+  assert.equal(spawnSync(process.execPath, [cli, dossier, '--junit', '--gitlab']).status, 2);
+});
+
+test('ligne de commande : --init crée le fichier de réglages, sans écraser', () => {
+  const dossier = site({ 'index.html': page('<p>Rien.</p>') });
+  const r = spawnSync(process.execPath, [cli, '--init', dossier], { encoding: 'utf8' });
+  assert.equal(r.status, 0);
+  const config = JSON.parse(fs.readFileSync(path.join(dossier, '.controle-site-fr.json'), 'utf8'));
+  assert.equal(config.$schema, 'https://unpkg.com/controle-site-fr/schema.json');
+  assert.equal(spawnSync(process.execPath, [cli, dossier]).status, 0, 'le fichier créé est valide');
+  assert.equal(spawnSync(process.execPath, [cli, '--init', dossier]).status, 2);
+});

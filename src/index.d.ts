@@ -102,5 +102,19 @@ export function rapportTexte(resultat: Resultat, options?: { couleur?: boolean; 
 export function rapportGithub(resultat: Resultat, options?: { niveauMin?: Niveau; dossier?: string }): string;
 /** Rapport Markdown (résumé GitHub Actions, commentaire de demande de fusion). */
 export function rapportMarkdown(resultat: Resultat, options?: { niveauMin?: Niveau; max?: number }): string;
+/** Rapport JUnit XML (Jenkins, GitLab, Azure DevOps, CircleCI). */
+export function rapportJunit(resultat: Resultat, options?: { niveauMin?: Niveau }): string;
+/** Problème au format GitLab Code Quality (Code Climate). */
+export interface ProblemeGitlab {
+  type: 'issue';
+  check_name: string;
+  description: string;
+  categories: string[];
+  severity: 'major' | 'minor' | 'info';
+  fingerprint: string;
+  location: { path: string; lines: { begin: number } };
+}
+/** Rapport GitLab Code Quality : problèmes affichés dans les demandes de fusion. */
+export function rapportGitlab(resultat: Resultat, options?: { niveauMin?: Niveau; dossier?: string }): ProblemeGitlab[];
 /** Rapport au format SARIF 2.1.0 (GitHub Code scanning, GitLab, éditeurs). */
 export function rapportSarif(resultat: Resultat, options?: { dossier?: string; version?: string }): object;

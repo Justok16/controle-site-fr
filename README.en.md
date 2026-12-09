@@ -54,6 +54,10 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 | `--json` | JSON report, for another program. |
 | `--markdown` | Markdown report for issues or comments. Inside GitHub Actions, a summary is also written to the job page automatically. |
 | `--sarif` | [SARIF 2.1.0](https://sarifweb.azurewebsites.net/) report, read by GitHub Code scanning, GitLab and code editors. |
+| `--junit` | JUnit XML report, read by Jenkins, GitLab (Tests tab), Azure DevOps, CircleCI and Bitbucket. |
+| `--gitlab` | GitLab Code Quality report: issues show up in GitLab merge requests. |
+| `-o, --sortie report.xml` | Write the report to a file instead of printing it. |
+| `--init` | Create the `.controle-site-fr.json` settings file. |
 | `--github` | GitHub Actions annotations (automatic inside GitHub Actions). |
 | `--strict` | Also fail on warnings. |
 | `--niveau alerte` | Only show errors (`avertissement` and `info` also exist). |
@@ -81,7 +85,7 @@ Sites that block bots (401, 403, 429 — LinkedIn for example) are not reported:
 
 ### Configuration file
 
-A `.controle-site-fr.json` file at the root of the site:
+A `.controle-site-fr.json` file at the root of the site (`npx controle-site-fr --init` creates it):
 
 ```json
 {
@@ -146,6 +150,23 @@ steps:
       sarif_file: controle-site-fr.sarif
 ```
 
+## GitLab CI, Jenkins, Azure DevOps…
+
+```yaml
+controle-site:
+  image: node:22
+  script:
+    - npx controle-site-fr public/ --gitlab --sortie quality.json || true
+    - npx controle-site-fr public/ --junit --sortie controle.xml
+  artifacts:
+    when: always
+    reports:
+      codequality: quality.json
+      junit: controle.xml
+```
+
+Jenkins, Azure DevOps, CircleCI and Bitbucket read the same JUnit file.
+
 ## pre-commit
 
 With [pre-commit](https://pre-commit.com), in `.pre-commit-config.yaml`:
@@ -177,7 +198,7 @@ Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide
 
 ## Project quality
 
-36 automated tests cover about 98% of the code (`npm run couverture`). They run on every change on Windows and Linux with Node.js 18 to 24, alongside ESLint, CodeQL and OpenSSF Scorecard.
+40 automated tests cover about 98% of the code (`npm run couverture`). They run on every change on Windows and Linux with Node.js 18 to 24, alongside ESLint, CodeQL and OpenSSF Scorecard.
 
 ## Contributing
 

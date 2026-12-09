@@ -79,6 +79,10 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 | `--json` | Rapport au format JSON, pour un autre programme. |
 | `--markdown` | Rapport en Markdown, à coller dans un ticket ou un commentaire. Dans GitHub Actions, ce résumé s'affiche aussi tout seul sur la page de la tâche. |
 | `--sarif` | Rapport au format [SARIF](https://sarifweb.azurewebsites.net/), lu par GitHub (onglet « Code scanning »), GitLab et les éditeurs de code. |
+| `--junit` | Rapport JUnit XML, lu par Jenkins, GitLab (onglet « Tests »), Azure DevOps, CircleCI et Bitbucket. |
+| `--gitlab` | Rapport GitLab Code Quality : les problèmes s'affichent dans les demandes de fusion GitLab. |
+| `-o, --sortie rapport.xml` | Écrit le rapport dans un fichier au lieu de l'afficher. |
+| `--init` | Crée le fichier de réglages `.controle-site-fr.json` (voir ci-dessous). |
 | `--github` | Ajoute des annotations GitHub Actions (activé tout seul dans GitHub Actions). |
 | `--strict` | Échoue aussi quand il y a des avertissements. |
 | `--niveau alerte` | N'affiche que les alertes (`avertissement` et `info` existent aussi). |
@@ -116,7 +120,7 @@ Les sites qui refusent les robots (erreurs 401, 403, 429, comme LinkedIn) ne son
 
 ### Réglages permanents
 
-Un fichier `.controle-site-fr.json` à la racine du site évite de retaper les options :
+Un fichier `.controle-site-fr.json` à la racine du site évite de retaper les options. `npx controle-site-fr --init` le crée :
 
 ```json
 {
@@ -192,6 +196,25 @@ Sans l'action, la commande suffit :
 - run: npx controle-site-fr public/
 ```
 
+## Dans GitLab CI, Jenkins, Azure DevOps…
+
+GitLab affiche les problèmes dans la demande de fusion (Code Quality) et dans l'onglet « Tests » (JUnit) :
+
+```yaml
+controle-site:
+  image: node:22
+  script:
+    - npx controle-site-fr public/ --gitlab --sortie qualite.json || true
+    - npx controle-site-fr public/ --junit --sortie controle.xml
+  artifacts:
+    when: always
+    reports:
+      codequality: qualite.json
+      junit: controle.xml
+```
+
+Jenkins, Azure DevOps, CircleCI et Bitbucket lisent le même fichier JUnit (`--junit --sortie controle.xml`).
+
 ## Avant chaque commit (pre-commit)
 
 Avec [pre-commit](https://pre-commit.com), dans `.pre-commit-config.yaml` :
@@ -231,7 +254,7 @@ Les types TypeScript sont fournis : l'éditeur complète les noms et signale les
 
 ## Qualité du projet
 
-36 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Ils tournent à chaque modification sur Windows et Linux, avec Node.js 18 à 24. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard.
+40 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Ils tournent à chaque modification sur Windows et Linux, avec Node.js 18 à 24. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard.
 
 ## Contribuer
 

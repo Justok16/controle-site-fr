@@ -1,17 +1,21 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
-import { controlerDossier, controlerLiensExternes, corrigerHtml, lireConfiguration, rapportTexte, rapportGithub, rapportSarif, rapportMarkdown, CATALOGUE } from '../src/index.js';
+import { controlerDossier, controlerLiensExternes, corrigerHtml, lireConfiguration, rapportTexte, rapportGithub, rapportSarif, rapportMarkdown, rapportJunit, rapportGitlab, CATALOGUE, FICHIER_CONFIG } from '../src/index.js';
 
 const AIDE = `controle-site-fr — contrôle qualité d'un site statique en français
 
 Usage :
   npx controle-site-fr <dossier> [options]
+  npx controle-site-fr --init [dossier]   crée le fichier de réglages .controle-site-fr.json
 
 Options :
   --json               rapport au format JSON
   --markdown           rapport en Markdown (commentaire, ticket, résumé GitHub)
   --sarif              rapport au format SARIF (GitHub Code scanning, GitLab, éditeurs de code)
+  --junit              rapport JUnit XML (Jenkins, GitLab, Azure DevOps, CircleCI)
+  --gitlab             rapport GitLab Code Quality (problèmes dans les demandes de fusion)
+  -o, --sortie <fichier>  écrit le rapport dans un fichier au lieu de l'afficher
   --corriger           corrige la typographie dans les fichiers (espaces insécables, « », …)
   --externe            vérifie aussi les liens vers d'autres sites (se connecte à internet)
   --github             ajoute des annotations GitHub Actions (automatique dans GitHub Actions)
@@ -35,6 +39,10 @@ let dossier;
 let json = false;
 let sarif = false;
 let markdown = false;
+let junit = false;
+let gitlab = false;
+let sortie;
+let init = false;
 let externe = false;
 let corriger = false;
 let strict = false;
@@ -56,7 +64,11 @@ for (let i = 0; i < args.length; i++) {
     for (const [id, r] of Object.entries(CATALOGUE)) console.log(`${etiquettes[r.niveau]}  ${id.padEnd(38)} ${r.fr}`);
     console.log(`\n${Object.keys(CATALOGUE).length} règles. Détails : https://github.com/Justok16/controle-site-fr/blob/main/docs/regles.md`);
     process.exit(0);
-  } else if (a === '--json') json = true;
+  } else if (a === '--init') init = true;
+  else if (a === '--json') json = true;
+  else if (a === '--junit') junit = true;
+  else if (a === '--gitlab') gitlab = true;
+  else if (a === '-o' || a === '--sortie') sortie = args[++i];
   else if (a === '--sarif') sarif = true;
   else if (a === '--markdown') markdown = true;
   else if (a === '--externe') externe = true;
@@ -81,12 +93,27 @@ if (!['alerte', 'avertissement', 'info'].includes(niveauMin)) {
   console.error('--niveau attend : alerte, avertissement ou info.');
   process.exit(2);
 }
+if (init) {
+  const cible = path.join(dossier || '.', FICHIER_CONFIG);
+  if (fs.existsSync(cible)) {
+    console.error(`${cible} existe déjà : rien n'a été modifié.`);
+    process.exit(2);
+  }
+  const modele = { $schema: 'https://unpkg.com/controle-site-fr/schema.json', ignorer: [], exclure: [], professionnel: true, externe: false };
+  fs.writeFileSync(cible, `${JSON.stringify(modele, null, 2)}\n`);
+  console.log(`Fichier créé : ${cible}\nVotre éditeur proposera les réglages possibles. Documentation : https://github.com/Justok16/controle-site-fr#réglages-permanents`);
+  process.exit(0);
+}
+if (sortie === undefined && args.some((a) => a === '-o' || a === '--sortie')) {
+  console.error('--sortie attend un nom de fichier.');
+  process.exit(2);
+}
 if (!dossier) {
   console.error(AIDE);
   process.exit(2);
 }
-if ([json, sarif, markdown].filter(Boolean).length > 1) {
-  console.error('Choisir un seul format : --json, --sarif ou --markdown.');
+if ([json, sarif, markdown, junit, gitlab].filter(Boolean).length > 1) {
+  console.error('Choisir un seul format : --json, --sarif, --markdown, --junit ou --gitlab.');
   process.exit(2);
 }
 const version = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -114,15 +141,25 @@ try {
   }
   const config = lireConfiguration(resultat.dossier);
   if (externe || config.externe === true) {
-    if (!json && !sarif) process.stderr.write('Vérification des liens externes…\n');
+    if (!json && !sarif && !junit && !gitlab) process.stderr.write('Vérification des liens externes…\n');
     resultat = await controlerLiensExternes(resultat, {
       ignorer: [...(config.ignorer || []), ...options.ignorer],
       externesIgnores: config.externesIgnores,
     });
   }
-  if (sarif) console.log(JSON.stringify(rapportSarif(resultat, { dossier, version }), null, 2));
-  else if (markdown) console.log(rapportMarkdown(resultat, { niveauMin }));
-  else console.log(json ? JSON.stringify(resultat, null, 2) : rapportTexte(resultat, { couleur, niveauMin }));
+  let rapport;
+  if (sarif) rapport = JSON.stringify(rapportSarif(resultat, { dossier, version }), null, 2);
+  else if (junit) rapport = rapportJunit(resultat, { niveauMin });
+  else if (gitlab) rapport = JSON.stringify(rapportGitlab(resultat, { niveauMin, dossier }), null, 2);
+  else if (markdown) rapport = rapportMarkdown(resultat, { niveauMin });
+  else if (json) rapport = JSON.stringify(resultat, null, 2);
+  else rapport = rapportTexte(resultat, { couleur: couleur && !sortie, niveauMin });
+  if (sortie) {
+    fs.mkdirSync(path.dirname(path.resolve(sortie)), { recursive: true });
+    fs.writeFileSync(sortie, `${rapport}\n`);
+    const { alerte, avertissement, info } = resultat.total;
+    process.stderr.write(`Rapport écrit dans ${sortie} (${alerte} alerte(s), ${avertissement} avertissement(s), ${info} conseil(s)).\n`);
+  } else console.log(rapport);
   // Dans GitHub Actions : résumé lisible sur la page de la tâche.
   if (process.env.GITHUB_STEP_SUMMARY && !markdown) {
     try {
@@ -131,7 +168,7 @@ try {
       /* résumé facultatif */
     }
   }
-  if (github && !json && !sarif && !markdown) {
+  if (github && !json && !sarif && !markdown && !junit && !gitlab) {
     const annotations = rapportGithub(resultat, { niveauMin: niveauMin === 'info' ? 'avertissement' : niveauMin, dossier });
     if (annotations) console.log(annotations);
   }

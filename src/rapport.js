@@ -125,3 +125,75 @@ export function rapportMarkdown(resultat, { niveauMin = 'info', max = 200 } = {}
   if (visibles.length > max) lignes.push('', `… et ${visibles.length - max} autres.`);
   return lignes.join('\n');
 }
+
+/** Empreinte hexadécimale de 128 bits (FNV-1a sur quatre graines), sans dépendance à Node : marche aussi dans le navigateur. */
+function empreinte(texte) {
+  return [0x811c9dc5, 0x01000193, 0x9e3779b9, 0x85ebca6b]
+    .map((graine) => {
+      let h = graine >>> 0;
+      for (let i = 0; i < texte.length; i++) h = Math.imul(h ^ texte.charCodeAt(i), 0x01000193) >>> 0;
+      return h.toString(16).padStart(8, '0');
+    })
+    .join('');
+}
+
+const echapperXml = (texte) => String(texte).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+  // Caractères interdits en XML 1.0.
+  // eslint-disable-next-line no-control-regex
+  .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+
+/**
+ * Rapport JUnit XML : lu par Jenkins, GitLab (onglet « Tests »), Azure DevOps, CircleCI, Bitbucket…
+ * Une suite par page, un cas en échec par problème, un cas réussi pour une page sans problème.
+ */
+export function rapportJunit(resultat, { niveauMin = 'info' } = {}) {
+  const ordre = ['alerte', 'avertissement', 'info'];
+  const visibles = resultat.problemes.filter((p) => ordre.indexOf(p.niveau) <= ordre.indexOf(niveauMin));
+  const parFichier = new Map(resultat.pages.map((page) => [page, []]));
+  for (const p of visibles) {
+    if (!parFichier.has(p.fichier)) parFichier.set(p.fichier, []);
+    parFichier.get(p.fichier).push(p);
+  }
+  const suites = [];
+  let tests = 0;
+  for (const [fichier, groupe] of parFichier) {
+    const cas = groupe.length
+      ? groupe.map((p) => {
+          const detail = [p.message, p.aide, p.extrait && `Extrait : ${p.extrait}`, `${URL_DOC}#${ancre(p.regle)}`].filter(Boolean).join('\n');
+          return `    <testcase name="${echapperXml(`${p.regle}${p.ligne ? ` (ligne ${p.ligne})` : ''}`)}" classname="${echapperXml(fichier)}" file="${echapperXml(fichier)}"${p.ligne ? ` line="${p.ligne}"` : ''}>\n      <failure message="${echapperXml(p.message)}" type="${p.niveau}">${echapperXml(detail)}</failure>\n    </testcase>`;
+        })
+      : [`    <testcase name="aucun problème" classname="${echapperXml(fichier)}" file="${echapperXml(fichier)}"/>`];
+    const nombre = Math.max(groupe.length, 1);
+    tests += nombre;
+    suites.push(`  <testsuite name="${echapperXml(fichier)}" tests="${nombre}" failures="${groupe.length}" errors="0" skipped="0">\n${cas.join('\n')}\n  </testsuite>`);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites name="controle-site-fr" tests="${tests}" failures="${visibles.length}" errors="0">\n${suites.join('\n')}\n</testsuites>`;
+}
+
+/**
+ * Rapport GitLab Code Quality (format Code Climate) : les problèmes apparaissent
+ * directement dans les demandes de fusion GitLab.
+ */
+export function rapportGitlab(resultat, { niveauMin = 'info', dossier = '' } = {}) {
+  const ordre = ['alerte', 'avertissement', 'info'];
+  const gravites = { alerte: 'major', avertissement: 'minor', info: 'info' };
+  const prefixe = dossier && dossier !== '.' ? `${sansBarresFinales(dossier.replace(/\\/g, '/'))}/` : '';
+  const vus = new Map();
+  return resultat.problemes
+    .filter((p) => ordre.indexOf(p.niveau) <= ordre.indexOf(niveauMin))
+    .map((p) => {
+      // Empreinte stable sans le numéro de ligne : une ligne ajoutée plus haut ne fait pas un « nouveau » problème.
+      const cle = [prefixe + p.fichier, p.regle, p.message, p.extrait || ''].join('\u0000');
+      const rang = (vus.get(cle) || 0) + 1;
+      vus.set(cle, rang);
+      return {
+        type: 'issue',
+        check_name: p.regle,
+        description: p.aide ? `${p.message} ${p.aide}` : p.message,
+        categories: [p.regle.startsWith('typo') ? 'Style' : p.regle.startsWith('accessibilite') ? 'Compatibility' : 'Bug Risk'],
+        severity: gravites[p.niveau],
+        fingerprint: empreinte(`${cle}\u0000${rang}`),
+        location: { path: prefixe + p.fichier, lines: { begin: p.ligne ?? 1 } },
+      };
+    });
+}
