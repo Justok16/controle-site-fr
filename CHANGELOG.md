@@ -2,6 +2,8 @@
 
 ## Non publié
 
+## 0.5.1 — 9 décembre 2026
+
 - Tests par propriétés (fuzzing) avec fast-check : des milliers de pages générées au hasard à chaque test. Ils ont trouvé trois cas limites de `--corriger`, corrigés : « :: » n'est plus coupé par une espace ; « » » suivi de « ! » ou « ? » est corrigé en une seule fois ; un texte qui contient du HTML mal formé (`<!…>`, `<?`) n'est plus modifié.
 - Publication npm avec Node 24 (npm 11 inclus), sans installation non épinglée.
 
