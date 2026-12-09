@@ -28,7 +28,10 @@ jobs:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
       - name: Vérifier la version de npm (11.5.1 ou plus récent)
-        run: node -e "const [a,b,c]=process.argv[1].split('.').map(Number); if (a<11||(a===11&&(b<5||(b===5&&c<1)))) { console.error('npm trop ancien : '+process.argv[1]); process.exit(1); }" "$(npm --version)"
+        run: |
+          version="$(npm --version)"
+          echo "npm ${version}"
+          node -e "const [a, b, c] = process.argv[1].split('.').map(Number); process.exit(a > 11 || (a === 11 && (b > 5 || (b === 5 && c >= 1))) ? 0 : 1)" "$version" || { echo "npm trop ancien (11.5.1 minimum)"; exit 1; }
       - run: npm ci
       - run: npm test
       # Si cette version est déjà sur npm, on ne fait rien (au lieu d'échouer).
