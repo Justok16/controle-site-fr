@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- Intégration continue : tests aussi sous Node.js 26 (version « Current », LTS depuis octobre 2026).
+
 ## 0.9.2 — 10 décembre 2026
 
 - `formulaires/donnees-personnelles` : plus d’alerte pour un formulaire de recherche (`role="search"`, `type="search"`, ou envoi en GET sans adresse de destination) ni pour un calcul fait dans le navigateur (champ à saisie numérique). Un formulaire avec un champ e-mail, téléphone ou message reste toujours contrôlé. Repéré sur un vrai site d’outils en ligne.
