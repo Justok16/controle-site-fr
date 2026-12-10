@@ -135,6 +135,7 @@ The build fails if an error remains, and each problem is shown **on the affected
 |---|---|---|
 | `dossier` | Folder containing the HTML pages. | `.` |
 | `options` | Extra command options, e.g. `--strict --externe`. | none |
+| `orthographe` | `true` to also check spelling (installs the French dictionary). | `false` |
 | `version` | Tool version to use. | `latest` |
 
 To track problems in **Security → Code scanning**:

@@ -172,6 +172,7 @@ Le déploiement s'arrête s'il reste une alerte. Chaque alerte et chaque avertis
 |---|---|---|
 | `dossier` | Dossier qui contient les pages HTML. | `.` |
 | `options` | Options de la commande, par exemple `--strict --ignorer typo`. | aucune |
+| `orthographe` | `true` pour vérifier aussi l'orthographe (installe le dictionnaire français). | `false` |
 | `version` | Version de l'outil à utiliser. | `latest` |
 
 Pour voir les problèmes dans l'onglet **Security → Code scanning** de GitHub, avec leur historique :

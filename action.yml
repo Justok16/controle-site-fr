@@ -13,6 +13,10 @@ inputs:
     description: 'Options supplémentaires de la commande (par exemple : --strict --ignorer typo).'
     required: false
     default: ''
+  orthographe:
+    description: 'true pour vérifier aussi l’orthographe (installe les paquets dictionary-fr et nspell).'
+    required: false
+    default: 'false'
   version:
     description: 'Version de controle-site-fr à utiliser.'
     required: false
@@ -28,4 +32,11 @@ runs:
         CSF_DOSSIER: ${{ inputs.dossier }}
         CSF_OPTIONS: ${{ inputs.options }}
         CSF_VERSION: ${{ inputs.version }}
-      run: npx --yes "controle-site-fr@${CSF_VERSION}" "${CSF_DOSSIER}" ${CSF_OPTIONS}
+        CSF_ORTHOGRAPHE: ${{ inputs.orthographe }}
+      run: |
+        if [ "${CSF_ORTHOGRAPHE}" = "true" ] || [[ " ${CSF_OPTIONS} " == *" --orthographe "* ]]; then
+          [[ " ${CSF_OPTIONS} " == *" --orthographe "* ]] || CSF_OPTIONS="${CSF_OPTIONS} --orthographe"
+          npx --yes -p "controle-site-fr@${CSF_VERSION}" -p dictionary-fr@3 -p nspell@2 controle-site-fr "${CSF_DOSSIER}" ${CSF_OPTIONS}
+        else
+          npx --yes "controle-site-fr@${CSF_VERSION}" "${CSF_DOSSIER}" ${CSF_OPTIONS}
+        fi
