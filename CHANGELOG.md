@@ -2,7 +2,7 @@
 
 ## Non publié
 
-- Intégration continue : tests aussi sous Node.js 26 (version « Current », LTS depuis octobre 2026).
+- Intégration continue : tests aussi sous Node.js 26 (LTS « Lithium » depuis le 28 octobre 2026, calendrier officiel nodejs/Release).
 
 ## 0.9.2 — 10 décembre 2026
 
