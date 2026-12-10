@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- Référencement : 5 nouvelles règles (avertissements), sur le modèle des contrôles de Lighthouse et des erreurs de la Search Console. `referencement/canonique-multiple` (plusieurs adresses canoniques : Google les ignore toutes), `referencement/canonique-invalide` (adresse canonique vide ou sans https://), `referencement/donnees-structurees-illisibles` (JSON-LD mal écrit, ignoré par Google), `referencement/hreflang-invalide` (« en_GB », code de langue inconnu), `referencement/plan-page-noindex` (page citée dans sitemap.xml mais marquée noindex). Aucun faux signalement sur nos sites ni sur service-public.gouv.fr, lemonde.fr, marmiton.org, solocal.com et ouest-france.fr. 67 règles.
+
 ## 0.9.4 — 10 décembre 2026
 
 - Nouvelle option `--orthographe` (réglage `"orthographe": true`) et règle `orthographe/mot-inconnu` (conseil) : mots absents du dictionnaire français Hunspell, avec suggestions (« apeller » → « appeler »). Noms propres, sigles, nombres, adresses et extensions de fichiers (« .ics ») laissés de côté ; mots justes du bâtiment absents du dictionnaire reconnus d'office (démoussage, remaniage, abergement…) ; réglage `motsAcceptes` pour les termes du métier. Les paquets `dictionary-fr` et `nspell` sont à installer à part, pour garder l'outil léger. Action GitHub : entrée `orthographe: true`. Demande n° 1 du projet. 62 règles.

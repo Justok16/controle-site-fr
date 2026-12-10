@@ -352,7 +352,7 @@ test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles
   }
   for (const id of Object.keys(CATALOGUE)) assert.ok(trouvees.has(id), `règle du catalogue inconnue du code : ${id}`);
   assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8').replace(/\r\n/g, '\n'), documentRegles(), 'lancer : node scripts/doc-regles.js');
-  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /62 règles/);
+  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /67 règles/);
 });
 
 test('rapports JUnit et GitLab Code Quality, écriture dans un fichier avec --sortie', async () => {
@@ -528,4 +528,24 @@ test('orthographe : vrai dictionnaire français quand il est installé', async (
   }
   const r = controlerHtml(page('<p>Notre entreprise s’est installée en Charente : appelez-nous, nous développons des sites. Une fautte de frappe.</p>'), { orthographe: correcteur });
   assert.deepEqual(r.filter((p) => p.regle === 'orthographe/mot-inconnu').map((p) => p.message.match(/« (.*?) »/)[1]), ['fautte']);
+});
+
+test('référencement : canonique, JSON-LD, hreflang (contrôles Lighthouse)', () => {
+  const tete = (contenu) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Page</title>${contenu}</head><body><h1>Page</h1></body></html>`;
+  const r = (contenu) => controlerHtml(tete(contenu)).map((p) => p.regle).filter((x) => x.startsWith('referencement/'));
+  assert.deepEqual(r('<link rel="canonical" href="https://exemple.fr/"><link rel="alternate" hreflang="en-GB" href="https://exemple.fr/en/"><link rel="alternate" hreflang="x-default" href="https://exemple.fr/"><script type="application/ld+json">{"@type":"Organization"}</script>'), []);
+  assert.deepEqual(r('<link rel="canonical" href="https://exemple.fr/"><link rel="canonical" href="https://exemple.fr/a/">'), ['referencement/canonique-multiple']);
+  assert.deepEqual(r('<link rel="canonical" href="/contact/">'), ['referencement/canonique-invalide']);
+  assert.deepEqual(r('<script type="application/ld+json">{"@type":"Organization",}</script>'), ['referencement/donnees-structurees-illisibles']);
+  assert.deepEqual(r('<link rel="alternate" hreflang="en_GB" href="https://exemple.fr/en/">'), ['referencement/hreflang-invalide']);
+});
+
+test('référencement : page du plan du site marquée noindex', () => {
+  const dossier = site({
+    'index.html': page('<a href="merci.html">Merci</a>'),
+    'merci.html': page('<p>Merci</p>').replace('<head>', '<head><meta name="robots" content="noindex">'),
+    'sitemap.xml': '<?xml version="1.0"?>\n<urlset><url><loc>https://exemple.fr/</loc></url>\n<url><loc>https://exemple.fr/merci.html</loc></url></urlset>',
+  });
+  const r = controlerDossier(dossier).problemes.filter((p) => p.regle === 'referencement/plan-page-noindex');
+  assert.deepEqual(r.map((p) => `${p.fichier}:${p.ligne}`), ['sitemap.xml:3']);
 });

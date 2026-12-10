@@ -1,4 +1,5 @@
-// Référencement : robots.txt qui cache tout le site, plan du site (sitemap.xml) faux ou incomplet.
+// Référencement : robots.txt qui cache tout le site, plan du site (sitemap.xml) faux ou incomplet,
+// adresse canonique, données structurées et hreflang mal écrits (mêmes contrôles que Lighthouse et la Search Console).
 import fs from 'node:fs';
 import path from 'node:path';
 import he from 'he';
@@ -59,8 +60,55 @@ export function horsIndex(page) {
   return /noindex/i.test(page.robots ?? page.un('meta[name="robots"]')?.getAttribute('content') ?? '') || /^(?:404|403|500)\.html?$/i.test(path.posix.basename(page.fichier));
 }
 
+/** Code de langue accepté par Google dans hreflang : « fr », « fr-BE », « zh-Hant-TW » ou « x-default ». */
+export function hreflangValide(code) {
+  if (code === 'x-default') return true;
+  if (!/^[a-z]{2,3}(?:-[a-z]{4})?(?:-(?:[a-z]{2}|\d{3}))?$/i.test(code)) return false;
+  try {
+    Intl.getCanonicalLocales(code);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const rels = (element) => (element.getAttribute('rel') || '').toLowerCase().split(/\s+/);
+
 export default {
   nom: 'referencement',
+  page(page, signaler) {
+    // Adresse canonique : une seule, complète (https://…). Plusieurs : Google les ignore toutes.
+    const canoniques = page.tous('link[rel]').filter((l) => rels(l).includes('canonical'));
+    for (const lien of canoniques.slice(1)) {
+      signaler({ regle: 'referencement/canonique-multiple', niveau: 'avertissement', ligne: page.ligne(lien), message: 'Plusieurs adresses canoniques dans la page : Google les ignore toutes.', extrait: lien.getAttribute('href') || '', aide: 'Garder une seule balise <link rel="canonical">. https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls' });
+    }
+    if (canoniques.length === 1) {
+      const adresse = (canoniques[0].getAttribute('href') || '').trim();
+      if (!/^https?:\/\/[^/\s]+/i.test(adresse)) {
+        signaler({ regle: 'referencement/canonique-invalide', niveau: 'avertissement', ligne: page.ligne(canoniques[0]), message: adresse ? 'Adresse canonique incomplète : elle doit commencer par https://.' : 'Adresse canonique vide.', extrait: adresse, aide: 'Écrire l’adresse complète de la page, par exemple https://www.exemple.fr/contact/.' });
+      }
+    }
+    // Données structurées : un JSON illisible est ignoré en entier par Google (pas d’étoiles, pas de fiche).
+    for (const script of page.tous('script[type]')) {
+      if (!/^application\/ld\+json$/i.test((script.getAttribute('type') || '').trim())) continue;
+      const contenu = script.rawText.trim();
+      if (!contenu) continue;
+      try {
+        JSON.parse(contenu);
+      } catch (erreur) {
+        signaler({ regle: 'referencement/donnees-structurees-illisibles', niveau: 'avertissement', ligne: page.ligne(script), message: 'Données structurées (JSON-LD) illisibles : Google les ignore.', extrait: String(erreur.message).slice(0, 90), aide: 'Vérifier les virgules, guillemets et accolades. Outil officiel : https://search.google.com/test/rich-results' });
+      }
+    }
+    // Versions dans d’autres langues : code de langue valide (« en-GB » et non « en_GB » ou « uk »).
+    for (const lien of page.tous('link[hreflang]')) {
+      if (!rels(lien).includes('alternate')) continue;
+      const code = (lien.getAttribute('hreflang') || '').trim();
+      if (!hreflangValide(code)) {
+        signaler({ regle: 'referencement/hreflang-invalide', niveau: 'avertissement', ligne: page.ligne(lien), message: `Code de langue hreflang invalide : « ${code} ».`, extrait: code, aide: 'Langue en deux lettres, puis le pays si besoin : fr, fr-BE, en-GB, ou x-default. https://developers.google.com/search/docs/specialty/international/localized-versions' });
+      }
+    }
+  },
+
   site(pages, signaler, contexte) {
     if (!contexte.racine) return;
     const chemin = path.join(contexte.racine, 'robots.txt');
@@ -79,12 +127,19 @@ export default {
     const plan = lirePlan(fs.readFileSync(cheminPlan, 'utf8'));
     if (plan.index) return; // plan de plans : les pages sont dans d'autres fichiers
     const citees = new Set();
+    const pageDe = new Map(pages.map((p) => [p.fichier, p]));
     for (const { adresse, ligne: ligneAdresse } of plan.adresses) {
       const trouve = candidats(cheminDansLeSite(adresse)).find((c) => {
         const fichier = path.join(contexte.racine, c);
         return fs.existsSync(fichier) && fs.statSync(fichier).isFile();
       });
-      if (trouve) citees.add(trouve);
+      if (trouve) {
+        citees.add(trouve);
+        const page = pageDe.get(trouve);
+        if (page && /noindex/i.test(page.robots ?? '')) {
+          signaler({ regle: 'referencement/plan-page-noindex', niveau: 'avertissement', fichier: 'sitemap.xml', ligne: ligneAdresse, message: 'Le plan du site cite une page marquée « noindex » : Google reçoit deux consignes contraires.', extrait: adresse, aide: 'Retirer la page du plan du site, ou retirer le noindex si elle doit être référencée.' });
+        }
+      }
       else signaler({ regle: 'referencement/plan-page-introuvable', niveau: 'avertissement', fichier: 'sitemap.xml', ligne: ligneAdresse, message: 'Le plan du site cite une page qui n’existe pas dans le dossier.', extrait: adresse });
     }
     for (const page of pages) {

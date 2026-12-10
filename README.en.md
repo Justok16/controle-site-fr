@@ -67,7 +67,7 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 | `--orthographe` | Also checks spelling against the French Hunspell dictionary. Hints only: proper nouns, acronyms and capitalised words are skipped; building-trade words missing from the dictionary (démoussage, remaniage…) are accepted. Needs two extra packages: `npm install --save-dev dictionary-fr nspell` (or `npx -p controle-site-fr -p dictionary-fr -p nspell controle-site-fr site --orthographe`). About 600 MB of memory and a few seconds to load. |
 | `--particulier` | Personal (non-business) site: only the hosting provider is required in the legal notice. |
 | `--sans-couleur` | No colors. |
-| `--regles` | List all 62 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
+| `--regles` | List all 67 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
 
 ### Automatic fixes (`--corriger`)
 

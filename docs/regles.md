@@ -2,9 +2,9 @@
 
 <!-- Fichier généré par scripts/doc-regles.js : ne pas modifier à la main. -->
 
-62 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
+67 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
 
-*62 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
+*67 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
 
 ## Page (`page`)
 
@@ -492,6 +492,46 @@ sitemap.xml cite une page inexistante.
 Page absente de sitemap.xml.
 
 *Page missing from sitemap.xml.*
+
+### referencement/plan-page-noindex
+
+**Niveau · Level :** attention · *warning*
+
+Page citée dans sitemap.xml mais marquée noindex.
+
+*Page listed in sitemap.xml but marked noindex.*
+
+### referencement/canonique-multiple
+
+**Niveau · Level :** attention · *warning*
+
+Plusieurs balises rel="canonical" dans la page.
+
+*Several rel="canonical" tags in the page.*
+
+### referencement/canonique-invalide
+
+**Niveau · Level :** attention · *warning*
+
+Adresse canonique vide ou incomplète (pas en https://…).
+
+*Empty or relative canonical URL.*
+
+### referencement/donnees-structurees-illisibles
+
+**Niveau · Level :** attention · *warning*
+
+Données structurées JSON-LD illisibles (JSON mal écrit).
+
+*Unparseable JSON-LD structured data.*
+
+### referencement/hreflang-invalide
+
+**Niveau · Level :** attention · *warning*
+
+Code de langue hreflang invalide (en_GB, uk…).
+
+*Invalid hreflang language code.*
 
 ## Mentions légales (`legal`)
 
