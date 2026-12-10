@@ -549,3 +549,11 @@ test('référencement : page du plan du site marquée noindex', () => {
   const r = controlerDossier(dossier).problemes.filter((p) => p.regle === 'referencement/plan-page-noindex');
   assert.deepEqual(r.map((p) => `${p.fichier}:${p.ligne}`), ['sitemap.xml:3']);
 });
+
+test('description : pas exigée sur une page noindex ni sur la page 404', () => {
+  const sansDescription = (fichier, robots = '') =>
+    controlerHtml(`<!doctype html><html lang="fr"><head><meta charset="utf-8">${robots}<title>Page</title></head><body><h1>Page</h1></body></html>`, { fichier }).map((p) => p.regle).filter((r) => r === 'page/description');
+  assert.deepEqual(sansDescription('contact.html'), ['page/description']);
+  assert.deepEqual(sansDescription('merci.html', '<meta name="robots" content="noindex">'), []);
+  assert.deepEqual(sansDescription('404.html'), []);
+});

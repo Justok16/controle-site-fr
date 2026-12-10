@@ -1,4 +1,6 @@
 // Langue, titre, description, affichage sur téléphone, titres de page.
+import { horsIndex } from './referencement.js';
+
 export default {
   nom: 'page',
   page(page, signaler) {
@@ -23,7 +25,10 @@ export default {
 
     const description = page.un('meta[name="description"]');
     const texteDescription = (description?.getAttribute('content') || '').trim();
-    if (!texteDescription) {
+    // La description ne sert qu'à Google : inutile sur une page qu'il ne doit pas lire (noindex, page d'erreur).
+    if (horsIndex(page)) {
+      /* rien */
+    } else if (!texteDescription) {
       signaler({ regle: 'page/description', niveau: 'avertissement', ligne: description ? page.ligne(description) : 1, message: 'Pas de description pour les moteurs de recherche (meta description).' });
     } else if (texteDescription.length > 160) {
       signaler({ regle: 'page/description-longue', niveau: 'info', ligne: page.ligne(description), message: `Description de ${texteDescription.length} caractères : elle sera coupée vers 155.` });

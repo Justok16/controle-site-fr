@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- `page/description` : plus exigée sur une page marquée noindex ni sur une page d’erreur (404…), que Google ne doit pas lire. Repéré sur une page privée de dig16.fr.
 - Référencement : 5 nouvelles règles (avertissements), sur le modèle des contrôles de Lighthouse et des erreurs de la Search Console. `referencement/canonique-multiple` (plusieurs adresses canoniques : Google les ignore toutes), `referencement/canonique-invalide` (adresse canonique vide ou sans https://), `referencement/donnees-structurees-illisibles` (JSON-LD mal écrit, ignoré par Google), `referencement/hreflang-invalide` (« en_GB », code de langue inconnu), `referencement/plan-page-noindex` (page citée dans sitemap.xml mais marquée noindex). Aucun faux signalement sur nos sites ni sur service-public.gouv.fr, lemonde.fr, marmiton.org, solocal.com et ouest-france.fr. 67 règles.
 
 ## 0.9.4 — 10 décembre 2026
