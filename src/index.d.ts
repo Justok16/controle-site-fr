@@ -38,13 +38,28 @@ export interface Options {
   exclure?: string[];
   /** `false` pour un site de particulier : pas de contrôle des mentions légales. */
   professionnel?: boolean;
+  /** Correcteur renvoyé par `chargerOrthographe()` : active la règle `orthographe/mot-inconnu`. */
+  orthographe?: Correcteur;
+  /** Mots justes absents du dictionnaire (noms propres, termes du métier). */
+  motsAcceptes?: string[];
 }
+
+/** Correcteur d'orthographe (nspell avec le dictionnaire français). */
+export interface Correcteur {
+  correct(mot: string): boolean;
+  suggest(mot: string): string[];
+}
+
+/** Charge le dictionnaire français (paquets facultatifs dictionary-fr et nspell, à installer à part). */
+export function chargerOrthographe(): Promise<Correcteur>;
 
 export interface OptionsHtml {
   ignorer?: string[];
   /** Nom de fichier affiché dans les problèmes (défaut : `page.html`). */
   fichier?: string;
   professionnel?: boolean;
+  orthographe?: Correcteur;
+  motsAcceptes?: string[];
 }
 
 export interface ReponseHttp {

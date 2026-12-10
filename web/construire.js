@@ -14,6 +14,7 @@ await build({
   target: 'es2019',
   minify: true,
   alias: { 'node:fs': path.join(ici, 'fs-navigateur.js'), 'node:path': 'path-browserify', fs: path.join(ici, 'fs-navigateur.js'), path: 'path-browserify' },
+  external: ['dictionary-fr', 'nspell'], // orthographe : seulement en ligne de commande
   define: { 'process.env.NODE_ENV': '"production"' },
   logLevel: 'info',
 });

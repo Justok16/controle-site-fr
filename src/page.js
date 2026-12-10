@@ -32,7 +32,7 @@ export function lirePage(html, fichier = 'page.html') {
   const parcourir = (noeud, ignore) => {
     for (const enfant of noeud.childNodes) {
       if (enfant.nodeType === 3) {
-        if (ignore) continue;
+        if (ignore || /^\s*<!doctype\b[^>]*>\s*$/i.test(enfant.rawText)) continue; // la ligne <!doctype html> n'est pas du texte
         const texte = he.decode(enfant.rawText);
         if (texte.trim()) textes.push({ texte, noeud: enfant, parent: noeud });
       } else if (enfant.nodeType === 1) {

@@ -29,6 +29,17 @@
       "type": "boolean",
       "default": false
     },
+    "orthographe": {
+      "description": "Vérifie aussi l'orthographe, comme l'option --orthographe (demande les paquets dictionary-fr et nspell).",
+      "type": "boolean",
+      "default": false
+    },
+    "motsAcceptes": {
+      "description": "Mots justes absents du dictionnaire : noms propres, marques, termes du métier (en minuscules).",
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
     "externesIgnores": {
       "description": "Domaines à ne jamais interroger avec --externe, par exemple « linkedin.com ».",
       "type": "array",

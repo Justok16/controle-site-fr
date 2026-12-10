@@ -24,6 +24,7 @@ export const CATALOGUE = {
 
   'brouillon/texte-oublie': { niveau: 'alerte', fr: 'Texte de brouillon oublié (lorem ipsum, TODO, « Votre texte ici », {{ variable }}…).', en: 'Leftover placeholder text (lorem ipsum, TODO, template variables…).' },
   'brouillon/lien-exemple': { niveau: 'alerte', fr: 'Lien vers une adresse d’exemple (exemple.fr, example.com…).', en: 'Link to a sample address (example.com…).' },
+  'orthographe/mot-inconnu': { niveau: 'info', fr: 'Mot absent du dictionnaire français — avec --orthographe.', en: 'Word not in the French dictionary — with --orthographe.' },
 
   'images/alt-absent': { niveau: 'alerte', fr: 'Image sans texte alternatif.', en: 'Image without alt text.', ref: W('1.1.1') },
   'images/alt-inutile': { niveau: 'avertissement', fr: 'Texte alternatif qui ne décrit pas l’image (nom de fichier, « image »…).', en: 'Alt text that does not describe the image (file name, "image"…).', ref: W('1.1.1') },

@@ -352,7 +352,7 @@ test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles
   }
   for (const id of Object.keys(CATALOGUE)) assert.ok(trouvees.has(id), `règle du catalogue inconnue du code : ${id}`);
   assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8').replace(/\r\n/g, '\n'), documentRegles(), 'lancer : node scripts/doc-regles.js');
-  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /61 règles/);
+  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /62 règles/);
 });
 
 test('rapports JUnit et GitLab Code Quality, écriture dans un fichier avec --sortie', async () => {
@@ -504,4 +504,28 @@ test('dossier : ancres vers une autre page vérifiées après lecture de tout le
   });
   const ancres = controlerDossier(dossier).problemes.filter((p) => p.regle === 'liens/ancre-absente');
   assert.deepEqual(ancres.map((p) => `${p.fichier} ${p.extrait}`), ['a.html z.html#absente']);
+});
+
+test('orthographe : mots inconnus signalés en conseil, noms propres et mots acceptés ignorés', () => {
+  const connus = new Set(['bonjour', 'notre', 'atelier', 'est', 'ouvert', 'chez', "aujourd'hui", 'micro', 'entreprise', 'appeler', 'nous', 'les', 'artisans']);
+  const correcteur = { correct: (m) => connus.has(m), suggest: (m) => (m === 'apeller' ? ['appeler'] : []) };
+  const html = page('<p>Bonjour, notre atelier est ouvert aujourd’hui chez Dupont. Nous apeller ? micro-entreprise, zinguerie, les artisans, 06 12 34 56 78, contact@dig16.fr</p>');
+  const sans = controlerHtml(html).filter((p) => p.regle.startsWith('orthographe'));
+  assert.equal(sans.length, 0, 'règle inactive sans correcteur');
+  const avec = controlerHtml(html, { orthographe: correcteur, motsAcceptes: ['Zinguerie'] }).filter((p) => p.regle.startsWith('orthographe'));
+  assert.deepEqual(avec.map((p) => p.message), ['Mot inconnu du dictionnaire : « apeller » (peut-être : appeler).']);
+  assert.equal(avec[0].niveau, 'info');
+});
+
+test('orthographe : vrai dictionnaire français quand il est installé', async (t) => {
+  const { chargerOrthographe } = await import('../src/index.js');
+  let correcteur;
+  try {
+    correcteur = await chargerOrthographe();
+  } catch (erreur) {
+    assert.match(erreur.message, /npm install --save-dev dictionary-fr nspell/);
+    return t.skip('dictionary-fr et nspell non installés');
+  }
+  const r = controlerHtml(page('<p>Notre entreprise s’est installée en Charente : appelez-nous, nous développons des sites. Une fautte de frappe.</p>'), { orthographe: correcteur });
+  assert.deepEqual(r.filter((p) => p.regle === 'orthographe/mot-inconnu').map((p) => p.message.match(/« (.*?) »/)[1]), ['fautte']);
 });

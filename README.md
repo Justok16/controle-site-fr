@@ -89,9 +89,10 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 | `--niveau alerte` | N'affiche que les alertes (`avertissement` et `info` existent aussi). |
 | `--ignorer typo,liens/http` | Ignore une famille entière ou une règle précise. |
 | `--exclure brouillons,vieux.html` | Ne contrôle pas ces dossiers ou fichiers. |
+| `--orthographe` | Vérifie aussi l'orthographe avec le dictionnaire français (Hunspell). Simples conseils : les noms propres, sigles et mots en majuscule sont laissés de côté. Demande deux paquets en plus : `npm install --save-dev dictionary-fr nspell` (sans installation : `npx -p controle-site-fr -p dictionary-fr -p nspell controle-site-fr site --orthographe`). Environ 600 Mo de mémoire et quelques secondes de chargement. |
 | `--particulier` | Site non professionnel : seul l'hébergeur est exigé dans les mentions légales (un particulier peut rester anonyme). |
 | `--sans-couleur` | Rapport sans couleurs. |
-| `--regles` | Liste les 61 règles (détails dans [docs/regles.md](docs/regles.md)). |
+| `--regles` | Liste les 62 règles (détails dans [docs/regles.md](docs/regles.md)). |
 
 La commande renvoie le code `0` s'il n'y a aucune alerte, `1` s'il y en a, `2` en cas d'erreur d'utilisation.
 
@@ -130,11 +131,13 @@ Un fichier `.controle-site-fr.json` à la racine du site évite de retaper les o
   "exclure": ["brouillons"],
   "professionnel": true,
   "externe": true,
-  "externesIgnores": ["linkedin.com"]
+  "externesIgnores": ["linkedin.com"],
+  "orthographe": true,
+  "motsAcceptes": ["zinguerie", "visio"]
 }
 ```
 
-`externe` active `--externe` à chaque fois ; `externesIgnores` liste les domaines à ne jamais interroger. La ligne `$schema` permet à l'éditeur de code (VS Code…) de compléter et vérifier les réglages. Un réglage mal écrit est refusé avec un message clair (« réglage inconnu « ignore » (vouliez-vous dire « ignorer » ?) »).
+`externe` active `--externe` à chaque fois ; `externesIgnores` liste les domaines à ne jamais interroger. `orthographe` active `--orthographe` ; `motsAcceptes` liste les mots justes que le dictionnaire ne connaît pas (termes du métier). La ligne `$schema` permet à l'éditeur de code (VS Code…) de compléter et vérifier les réglages. Un réglage mal écrit est refusé avec un message clair (« réglage inconnu « ignore » (vouliez-vous dire « ignorer » ?) »).
 
 Pour qu'un passage précis ne soit pas contrôlé, ajoutez-lui `data-controle="ignorer"` :
 

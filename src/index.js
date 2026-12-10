@@ -5,6 +5,7 @@ import { lirePage, resumerPage } from './page.js';
 import typographie from './regles/typographie.js';
 import structure from './regles/structure.js';
 import brouillon from './regles/brouillon.js';
+import orthographe from './regles/orthographe.js';
 import images from './regles/images.js';
 import liens from './regles/liens.js';
 import telephone from './regles/telephone.js';
@@ -14,7 +15,7 @@ import referencement from './regles/referencement.js';
 import accessibilite from './regles/accessibilite.js';
 import viePrivee from './regles/vie-privee.js';
 
-export const REGLES = [structure, typographie, brouillon, images, liens, telephone, formulaires, viePrivee, accessibilite, legal, referencement];
+export const REGLES = [structure, typographie, brouillon, orthographe, images, liens, telephone, formulaires, viePrivee, accessibilite, legal, referencement];
 export const NIVEAUX = ['alerte', 'avertissement', 'info'];
 const DOSSIERS_IGNORES = new Set(['node_modules', '.git', '.github', '.vscode']);
 export const FICHIER_CONFIG = '.controle-site-fr.json';
@@ -50,7 +51,7 @@ function listerPages(dossier, exclure, relatif = '') {
   return pages;
 }
 
-const CLES_CONFIG = { $schema: 'string', ignorer: 'liste', exclure: 'liste', professionnel: 'boolean', externe: 'boolean', externesIgnores: 'liste' };
+const CLES_CONFIG = { $schema: 'string', ignorer: 'liste', exclure: 'liste', professionnel: 'boolean', externe: 'boolean', externesIgnores: 'liste', orthographe: 'boolean', motsAcceptes: 'liste' };
 
 /** Vérifie un objet de réglages : renvoie la liste des problèmes (clé inconnue, mauvais type). */
 export function verifierConfiguration(config) {
@@ -145,4 +146,5 @@ function trier(problemes) {
 export { rapportTexte, rapportGithub, rapportSarif, rapportMarkdown, rapportJunit, rapportGitlab } from './rapport.js';
 export { corrigerHtml, corrigerTexte } from './corriger.js';
 export { CATALOGUE } from './catalogue.js';
+export { chargerOrthographe } from './orthographe.js';
 export { controlerLiensExternes, listerLiensExternes, verifierAdresse } from './externes.js';

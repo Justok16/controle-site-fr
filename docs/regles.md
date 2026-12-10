@@ -2,9 +2,9 @@
 
 <!-- Fichier généré par scripts/doc-regles.js : ne pas modifier à la main. -->
 
-61 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
+62 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
 
-*61 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
+*62 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
 
 ## Page (`page`)
 
@@ -151,6 +151,16 @@ Texte de brouillon oublié (lorem ipsum, TODO, « Votre texte ici », {{ variabl
 Lien vers une adresse d’exemple (exemple.fr, example.com…).
 
 *Link to a sample address (example.com…).*
+
+## orthographe (`orthographe`)
+
+### orthographe/mot-inconnu
+
+**Niveau · Level :** conseil · *note*
+
+Mot absent du dictionnaire français — avec --orthographe.
+
+*Word not in the French dictionary — with --orthographe.*
 
 ## Images (`images`)
 

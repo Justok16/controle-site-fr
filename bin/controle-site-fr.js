@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
-import { controlerDossier, controlerLiensExternes, corrigerHtml, lireConfiguration, rapportTexte, rapportGithub, rapportSarif, rapportMarkdown, rapportJunit, rapportGitlab, CATALOGUE, FICHIER_CONFIG } from '../src/index.js';
+import { controlerDossier, controlerLiensExternes, corrigerHtml, lireConfiguration, rapportTexte, rapportGithub, rapportSarif, rapportMarkdown, rapportJunit, rapportGitlab, CATALOGUE, FICHIER_CONFIG, chargerOrthographe } from '../src/index.js';
 
 const AIDE = `controle-site-fr — contrôle qualité d'un site statique en français
 
@@ -23,6 +23,7 @@ Options :
   --niveau <niveau>    n'afficher qu'à partir de : alerte, avertissement ou info (défaut : info)
   --ignorer <règles>   règles à ignorer, séparées par des virgules (ex. typo,liens/http)
   --exclure <chemins>  dossiers ou fichiers à ne pas contrôler, séparés par des virgules
+  --orthographe        vérifie aussi l'orthographe (dictionnaire français, paquets dictionary-fr et nspell)
   --particulier        site non professionnel : seul l'hébergeur est exigé dans les mentions légales
   --sans-couleur       rapport sans couleurs
   --regles             liste toutes les règles
@@ -45,6 +46,7 @@ let sortie;
 let init = false;
 let externe = false;
 let corriger = false;
+let orthographe = false;
 let strict = false;
 let github = process.env.GITHUB_ACTIONS === 'true';
 let niveauMin = 'info';
@@ -77,6 +79,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--github') github = true;
   else if (a === '--sans-couleur') couleur = false;
   else if (a === '--particulier') options.professionnel = false;
+  else if (a === '--orthographe') orthographe = true;
   else if (a === '--niveau') niveauMin = args[++i];
   else if (a === '--ignorer') options.ignorer.push(...liste(args[++i]));
   else if (a === '--exclure') options.exclure.push(...liste(args[++i]));
@@ -119,6 +122,14 @@ if ([json, sarif, markdown, junit, gitlab].filter(Boolean).length > 1) {
 const version = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
 try {
+  if (orthographe || (fs.existsSync(dossier) && lireConfiguration(path.resolve(dossier)).orthographe === true)) {
+    try {
+      options.orthographe = await chargerOrthographe();
+    } catch (erreur) {
+      console.error(erreur.message);
+      process.exit(2);
+    }
+  }
   let resultat = controlerDossier(dossier, options);
   if (resultat.pages.length === 0) {
     console.error(`Aucune page HTML trouvée dans ${dossier}.`);
