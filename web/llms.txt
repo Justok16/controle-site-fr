@@ -21,5 +21,5 @@
 
 - [English overview](https://controle-site-fr.vercel.app/en/)
 - [README](https://github.com/Justok16/controle-site-fr#readme)
-- [All 67 rules, French and English, with WCAG and legal references](https://github.com/Justok16/controle-site-fr/blob/main/docs/regles.md)
+- [All 69 rules, French and English, with WCAG and legal references](https://github.com/Justok16/controle-site-fr/blob/main/docs/regles.md)
 - [npm package](https://www.npmjs.com/package/controle-site-fr)

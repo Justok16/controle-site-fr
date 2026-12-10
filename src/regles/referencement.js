@@ -72,6 +72,14 @@ export function hreflangValide(code) {
   }
 }
 
+/** Date <lastmod> au format W3C accepté par Google : 2026-12-10, 2026-12-10T08:30:00+01:00… */
+export function dateDePlanValide(texte) {
+  const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))?)?)?$/.exec(texte);
+  if (!m) return false;
+  const [, , mois = '01', jour = '01', heure = '00', minute = '00', seconde = '00'] = m;
+  return +mois >= 1 && +mois <= 12 && +jour >= 1 && +jour <= 31 && +heure <= 23 && +minute <= 59 && +seconde <= 59 && !Number.isNaN(Date.parse(texte.length === 4 ? `${texte}-01-01` : texte.length === 7 ? `${texte}-01` : texte));
+}
+
 const rels = (element) => (element.getAttribute('rel') || '').toLowerCase().split(/\s+/);
 
 export default {
@@ -124,7 +132,18 @@ export default {
       }
       return;
     }
-    const plan = lirePlan(fs.readFileSync(cheminPlan, 'utf8'));
+    const xml = fs.readFileSync(cheminPlan, 'utf8');
+    const plan = lirePlan(xml);
+    // Dates <lastmod> : Google ignore une date mal écrite ou dans le futur (rapport « Sitemaps » de la Search Console).
+    const demain = Date.now() + 24 * 3600 * 1000;
+    for (const m of xml.matchAll(/<lastmod>\s*([^<]*?)\s*<\/lastmod>/gi)) {
+      const ligne = xml.slice(0, m.index).split('\n').length;
+      if (!dateDePlanValide(m[1])) {
+        signaler({ regle: 'referencement/plan-date-invalide', niveau: 'avertissement', fichier: 'sitemap.xml', ligne, message: 'Date <lastmod> mal écrite : Google l’ignore.', extrait: m[1], aide: 'Format attendu : 2026-12-10 ou 2026-12-10T08:30:00+01:00. https://www.sitemaps.org/protocol.html#lastmoddef' });
+      } else if (Date.parse(m[1]) > demain) {
+        signaler({ regle: 'referencement/plan-date-future', niveau: 'avertissement', fichier: 'sitemap.xml', ligne, message: 'Date <lastmod> dans le futur : Google l’ignore.', extrait: m[1], aide: 'Indiquer la date de la dernière vraie modification de la page.' });
+      }
+    }
     if (plan.index) return; // plan de plans : les pages sont dans d'autres fichiers
     const citees = new Set();
     const pageDe = new Map(pages.map((p) => [p.fichier, p]));

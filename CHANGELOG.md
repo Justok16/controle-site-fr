@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- Plan du site : `referencement/plan-date-invalide` (date `<lastmod>` mal écrite, « 10/12/2026 ») et `referencement/plan-date-future` (date dans le futur), deux dates que Google ignore. Testé sans refus à tort sur plus de 500 dates de vrais plans de site (lemonde.fr, cnil.fr, wordpress.org). 69 règles.
 - Site de l’outil : publié par DIG16 (création de sites pour artisans en Charente), lien vers dig16.fr en pied de page, auteur DIG16 dans les données structurées, mentions légales qui renvoient à celles de l’éditeur. Page anglaise : « 67 rules » au lieu de « 57 ».
 
 ## 0.10.0 — 10 décembre 2026

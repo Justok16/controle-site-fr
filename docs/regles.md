@@ -2,9 +2,9 @@
 
 <!-- Fichier généré par scripts/doc-regles.js : ne pas modifier à la main. -->
 
-67 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
+69 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
 
-*67 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
+*69 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
 
 ## Page (`page`)
 
@@ -500,6 +500,22 @@ Page absente de sitemap.xml.
 Page citée dans sitemap.xml mais marquée noindex.
 
 *Page listed in sitemap.xml but marked noindex.*
+
+### referencement/plan-date-invalide
+
+**Niveau · Level :** attention · *warning*
+
+Date &lt;lastmod&gt; mal écrite dans sitemap.xml.
+
+*Malformed &lt;lastmod&gt; date in sitemap.xml.*
+
+### referencement/plan-date-future
+
+**Niveau · Level :** attention · *warning*
+
+Date &lt;lastmod&gt; dans le futur dans sitemap.xml.
+
+*Future &lt;lastmod&gt; date in sitemap.xml.*
 
 ### referencement/canonique-multiple
 

@@ -71,6 +71,8 @@ export const CATALOGUE = {
   'referencement/plan-page-introuvable': { niveau: 'avertissement', fr: 'sitemap.xml cite une page inexistante.', en: 'sitemap.xml lists a missing page.' },
   'referencement/plan-page-oubliee': { niveau: 'info', fr: 'Page absente de sitemap.xml.', en: 'Page missing from sitemap.xml.' },
   'referencement/plan-page-noindex': { niveau: 'avertissement', fr: 'Page citée dans sitemap.xml mais marquée noindex.', en: 'Page listed in sitemap.xml but marked noindex.' },
+  'referencement/plan-date-invalide': { niveau: 'avertissement', fr: 'Date <lastmod> mal écrite dans sitemap.xml.', en: 'Malformed <lastmod> date in sitemap.xml.' },
+  'referencement/plan-date-future': { niveau: 'avertissement', fr: 'Date <lastmod> dans le futur dans sitemap.xml.', en: 'Future <lastmod> date in sitemap.xml.' },
   'referencement/canonique-multiple': { niveau: 'avertissement', fr: 'Plusieurs balises rel="canonical" dans la page.', en: 'Several rel="canonical" tags in the page.' },
   'referencement/canonique-invalide': { niveau: 'avertissement', fr: 'Adresse canonique vide ou incomplète (pas en https://…).', en: 'Empty or relative canonical URL.' },
   'referencement/donnees-structurees-illisibles': { niveau: 'avertissement', fr: 'Données structurées JSON-LD illisibles (JSON mal écrit).', en: 'Unparseable JSON-LD structured data.' },

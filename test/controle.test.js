@@ -352,7 +352,7 @@ test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles
   }
   for (const id of Object.keys(CATALOGUE)) assert.ok(trouvees.has(id), `règle du catalogue inconnue du code : ${id}`);
   assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8').replace(/\r\n/g, '\n'), documentRegles(), 'lancer : node scripts/doc-regles.js');
-  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /67 règles/);
+  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /69 règles/);
 });
 
 test('rapports JUnit et GitLab Code Quality, écriture dans un fichier avec --sortie', async () => {
@@ -556,4 +556,16 @@ test('description : pas exigée sur une page noindex ni sur la page 404', () => 
   assert.deepEqual(sansDescription('contact.html'), ['page/description']);
   assert.deepEqual(sansDescription('merci.html', '<meta name="robots" content="noindex">'), []);
   assert.deepEqual(sansDescription('404.html'), []);
+});
+
+test('référencement : dates <lastmod> du plan du site', async () => {
+  const { dateDePlanValide } = await import('../src/regles/referencement.js');
+  for (const d of ['2026', '2026-12', '2026-12-10', '2026-12-10T08:30+01:00', '2026-12-10T08:30:00Z', '2026-12-10T08:30:00.5-05:00']) assert.ok(dateDePlanValide(d), d);
+  for (const d of ['10/12/2026', '2026-13-01', '2026-12-32', '2026-12-10 08:30', '2026-12-10T08:30', 'hier']) assert.ok(!dateDePlanValide(d), d);
+  const dossier = site({
+    'index.html': page('<p>Accueil</p>'),
+    'sitemap.xml': '<?xml version="1.0"?>\n<urlset><url><loc>https://exemple.fr/</loc><lastmod>10/12/2026</lastmod></url>\n<url><loc>https://exemple.fr/</loc><lastmod>2999-01-01</lastmod></url></urlset>',
+  });
+  const r = controlerDossier(dossier).problemes.filter((p) => /plan-date/.test(p.regle)).map((p) => `${p.ligne} ${p.regle}`);
+  assert.deepEqual(r, ['2 referencement/plan-date-invalide', '3 referencement/plan-date-future']);
 });
