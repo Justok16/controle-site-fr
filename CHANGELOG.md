@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- Site de l’outil : publié par DIG16 (création de sites pour artisans en Charente), lien vers dig16.fr en pied de page, auteur DIG16 dans les données structurées, mentions légales qui renvoient à celles de l’éditeur. Page anglaise : « 67 rules » au lieu de « 57 ».
+
 ## 0.10.0 — 10 décembre 2026
 
 - `page/description` : plus exigée sur une page marquée noindex ni sur une page d’erreur (404…), que Google ne doit pas lire. Repéré sur une page privée de dig16.fr.
