@@ -2,6 +2,10 @@
 
 ## Non publié
 
+- Correction : un rapport de plus de 64 Ko envoyé dans un tube (`--json | …`, `> fichier`, intégration continue) était coupé net, donc illisible. L’outil ne termine plus brutalement le programme ; le code de sortie reste le même. Test ajouté.
+- Correction : `href="/de"` est trouvé quand le site a un fichier `de.html` et aussi un dossier `de/` sans `index.html` (sites multilingues sur Cloudflare Pages, Netlify, Vercel). Avant : faux « lien cassé ».
+- Correction : « nom de l’entreprise », « à compléter », « titre de la page » ne sont plus pris pour un reste de gabarit dans une phrase normale (« le devis doit porter le nom de l’entreprise »). Ils le restent quand ils sont seuls ou entre crochets.
+
 ## 0.9.0 — 10 décembre 2026
 
 - Nouvelle règle `liens/page-orpheline` (conseil) : page qu’aucune autre page du site ne relie. Ni les visiteurs ni Google ne la trouvent en naviguant. La page d’accueil, les pages `noindex` et les pages d’erreur (404…) sont ignorées. 61 règles.

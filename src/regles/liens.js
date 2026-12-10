@@ -19,7 +19,10 @@ function fichierCible(chemin) {
   }
   if (fs.statSync(chemin).isDirectory()) {
     const index = path.join(chemin, 'index.html');
-    return fs.existsSync(index) ? index : null;
+    if (fs.existsSync(index)) return index;
+    // « /de » avec un dossier de/ sans index.html et un fichier de.html : les hébergeurs (Cloudflare Pages, Netlify, Vercel) servent de.html.
+    const voisin = `${chemin.replace(/[\\/]+$/, '')}.html`;
+    return fs.existsSync(voisin) ? voisin : null;
   }
   return chemin;
 }

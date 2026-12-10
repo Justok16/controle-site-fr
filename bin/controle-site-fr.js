@@ -172,7 +172,8 @@ try {
     const annotations = rapportGithub(resultat, { niveauMin: niveauMin === 'info' ? 'avertissement' : niveauMin, dossier });
     if (annotations) console.log(annotations);
   }
-  process.exit(resultat.total.alerte > 0 || (strict && resultat.total.avertissement > 0) ? 1 : 0);
+  // exitCode plutôt que process.exit() : process.exit() coupe la sortie vers un tube (| ou >) au-delà de 64 Ko.
+  process.exitCode = resultat.total.alerte > 0 || (strict && resultat.total.avertissement > 0) ? 1 : 0;
 } catch (erreur) {
   console.error(`Erreur : ${erreur.message}`);
   process.exit(2);

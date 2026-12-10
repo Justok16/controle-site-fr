@@ -64,6 +64,11 @@ test('brouillon : textes oubliés', () => {
   assert.deepEqual(regles(page('<p>Lorem ipsum dolor sit amet</p>')), ['brouillon/texte-oublie']);
   assert.deepEqual(regles(page('<p>Votre texte ici</p>')), ['brouillon/texte-oublie']);
   assert.deepEqual(regles(page('<p>Bonjour {{ prenom }}</p>')), ['brouillon/texte-oublie']);
+  assert.deepEqual(regles(page('<p>Nom de l’entreprise</p>')), ['brouillon/texte-oublie']);
+  assert.deepEqual(regles(page('<p>Contact&nbsp;: [nom de la société]</p>')), ['brouillon/texte-oublie']);
+  assert.deepEqual(regles(page('<p>À compléter…</p>')), ['brouillon/texte-oublie']);
+  assert.deepEqual(regles(page('<p>Le devis doit porter le nom de l’entreprise et son numéro SIRET.</p>')), []);
+  assert.deepEqual(regles(page('<p>Le formulaire à compléter est en ligne.</p>')), []);
   assert.ok(regles(page('<p><a href="tel:+33123456789">01 23 45 67 89</a></p>')).includes('brouillon/texte-oublie'));
   assert.deepEqual(regles(page('<p>Un todo-list en bois, un taxi</p>')), []);
 });
@@ -466,4 +471,18 @@ test('liens : page orpheline (aucune autre page n’y mène)', () => {
   };
   assert.deepEqual(orph(controlerDossier(site(fichiers))), ['guide/index.html']);
   assert.deepEqual(orph(controlerDossier(site({ 'index.html': avec('<p>Seule.</p>'), 'a.html': avec('<p>A.</p>') }))), []);
+});
+
+test('CLI : un gros rapport JSON envoyé dans un tube n’est pas coupé à 64 Ko', () => {
+  const fichiers = {};
+  for (let i = 0; i < 300; i++) fichiers[`p${i}.html`] = page(`<p><a href="absente-${i}.html">Page ${i}</a> Lorem ipsum.</p>`);
+  const r = spawnSync(process.execPath, [cli, site(fichiers), '--json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert.ok(r.stdout.length > 65536, `sortie de ${r.stdout.length} caractères seulement`);
+  assert.equal(JSON.parse(r.stdout).pages.length, 300);
+  assert.equal(r.status, 1);
+});
+
+test('liens : « /de » trouve de.html même quand un dossier de/ existe', () => {
+  const r = controlerDossier(site({ 'index.html': page('<p><a href="/de">Deutsch</a> <a href="/es/">Español</a></p>'), 'de.html': page('<p>DE</p>'), 'de/a.html': page('<p>A</p>'), 'es/b.html': page('<p>B</p>') }));
+  assert.deepEqual(r.problemes.filter((p) => p.regle === 'liens/page-introuvable').map((p) => p.extrait), ['/es/']);
 });

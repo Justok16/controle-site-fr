@@ -4,7 +4,10 @@ import { extrait } from '../page.js';
 const MOTIFS = [
   [/lorem ipsum(?: dolor sit amet)?|dolor sit amet/giu, 'Faux texte « lorem ipsum » oublié.'],
   [/\b(?:TODO|FIXME|XXX+)\b/gu, 'Note de travail oubliée dans le texte.'],
-  [/\b(?:votre (?:texte|titre|slogan|adresse|entreprise|nom) ici|nom de (?:l[’']entreprise|la société)|texte à venir|à compléter|titre de la page)\b/giu, 'Texte de gabarit non remplacé.'],
+  [/\b(?:votre (?:texte|titre|slogan|adresse|entreprise|nom) ici|texte à venir)\b/giu, 'Texte de gabarit non remplacé.'],
+  // Expressions banales dans une phrase (« le devis porte le nom de l’entreprise ») : gabarit seulement si elles sont seules
+  // dans le texte, ou entre crochets, chevrons ou parenthèses.
+  [/(?:^|[[(<«]\s*)(?:nom de (?:l[’']entreprise|la société)|titre de la page|à compléter|texte à venir)\s*(?:[\])>»]|[.…:]*\s*$)/giu, 'Texte de gabarit non remplacé.'],
   [/\b0[1-9](?:[ .]?(?:00|12|23)){1}[ .]?(?:34|45)[ .]?(?:56|67)[ .]?(?:78|89)\b/gu, 'Numéro de téléphone d’exemple.'],
   [/\b[\w.+-]+@(?:exemple|example|domaine|votredomaine|monsite)\.(?:fr|com|org)\b/giu, 'Adresse e-mail d’exemple.'],
   [/\{\{[^}]{1,60}\}\}|\[\[[^\]]{1,60}\]\]/gu, 'Variable de gabarit non remplacée.'],
