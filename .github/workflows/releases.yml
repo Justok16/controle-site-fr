@@ -31,6 +31,11 @@ jobs:
             awk -v v="$v" '$0 ~ "^## "v" " {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notes.md
             # L'étiquette est créée par l'API des releases (--target) : un « git push » d'étiquette est refusé
             # au jeton de l'action quand le commit visé contient d'anciens fichiers de .github/workflows.
-            gh release create "v$v" --target "$c" --title "Version $v" --notes-file notes.md $( [ "$v" = "$(node -p "require('./package.json').version")" ] && echo --latest || echo --latest=false )
-            echo "v$v : release créée"
+            # GitHub refuse au jeton de l'action une étiquette sur un commit dont les fichiers
+            # .github/workflows diffèrent de la branche principale (403) : on passe à la suivante.
+            if gh release create "v$v" --target "$c" --title "Version $v" --notes-file notes.md $( [ "$v" = "$(node -p "require('./package.json').version")" ] && echo --latest || echo --latest=false ); then
+              echo "v$v : release créée"
+            else
+              echo "v$v : refusée par GitHub (ancien commit), ignorée"
+            fi
           done
