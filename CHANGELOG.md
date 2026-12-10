@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- Nouvelle règle `referencement/llms-lien-introuvable` (avertissement) : le fichier `llms.txt`, lu par les assistants IA, cite une page du site qui n’existe pas dans le dossier. Seuls les liens vers le site lui-même sont vérifiés (domaine du plan du site, avec ou sans www, et liens relatifs). 70 règles.
+
 ## 0.11.0 — 10 décembre 2026
 
 - Plan du site : `referencement/plan-date-invalide` (date `<lastmod>` mal écrite, « 10/12/2026 ») et `referencement/plan-date-future` (date dans le futur), deux dates que Google ignore. Testé sans refus à tort sur plus de 500 dates de vrais plans de site (lemonde.fr, cnil.fr, wordpress.org). 69 règles.
