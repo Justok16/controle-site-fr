@@ -175,7 +175,7 @@ With [pre-commit](https://pre-commit.com), in `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/Justok16/controle-site-fr
-    rev: 9a80e0bcf0dc1ad3a5355630bd5c1731fccbe198  # v0.9.0
+    rev: 97509b33f3c0a84a813a1af734e8a503bf11c5b3  # v0.9.1
     hooks:
       - id: controle-site-fr
         args: ['public']
