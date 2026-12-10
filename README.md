@@ -89,7 +89,7 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 | `--niveau alerte` | N'affiche que les alertes (`avertissement` et `info` existent aussi). |
 | `--ignorer typo,liens/http` | Ignore une famille entière ou une règle précise. |
 | `--exclure brouillons,vieux.html` | Ne contrôle pas ces dossiers ou fichiers. |
-| `--orthographe` | Vérifie aussi l'orthographe avec le dictionnaire français (Hunspell). Simples conseils : les noms propres, sigles et mots en majuscule sont laissés de côté. Demande deux paquets en plus : `npm install --save-dev dictionary-fr nspell` (sans installation : `npx -p controle-site-fr -p dictionary-fr -p nspell controle-site-fr site --orthographe`). Environ 600 Mo de mémoire et quelques secondes de chargement. |
+| `--orthographe` | Vérifie aussi l'orthographe avec le dictionnaire français (Hunspell). Simples conseils : les noms propres, sigles et mots en majuscule sont laissés de côté, les mots du bâtiment que le dictionnaire ignore (démoussage, remaniage…) sont reconnus. Demande deux paquets en plus : `npm install --save-dev dictionary-fr nspell` (sans installation : `npx -p controle-site-fr -p dictionary-fr -p nspell controle-site-fr site --orthographe`). Environ 600 Mo de mémoire et quelques secondes de chargement. |
 | `--particulier` | Site non professionnel : seul l'hébergeur est exigé dans les mentions légales (un particulier peut rester anonyme). |
 | `--sans-couleur` | Rapport sans couleurs. |
 | `--regles` | Liste les 62 règles (détails dans [docs/regles.md](docs/regles.md)). |

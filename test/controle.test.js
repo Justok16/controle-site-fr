@@ -507,9 +507,9 @@ test('dossier : ancres vers une autre page vérifiées après lecture de tout le
 });
 
 test('orthographe : mots inconnus signalés en conseil, noms propres et mots acceptés ignorés', () => {
-  const connus = new Set(['bonjour', 'notre', 'atelier', 'est', 'ouvert', 'chez', "aujourd'hui", 'micro', 'entreprise', 'appeler', 'nous', 'les', 'artisans']);
+  const connus = new Set(['bonjour', 'notre', 'atelier', 'est', 'ouvert', 'chez', "aujourd'hui", 'micro', 'entreprise', 'fichier', 'appeler', 'nous', 'les', 'artisans']);
   const correcteur = { correct: (m) => connus.has(m), suggest: (m) => (m === 'apeller' ? ['appeler'] : []) };
-  const html = page('<p>Bonjour, notre atelier est ouvert aujourd’hui chez Dupont. Nous apeller ? micro-entreprise, zinguerie, les artisans, 06 12 34 56 78, contact@dig16.fr</p>');
+  const html = page('<p>Bonjour, notre atelier est ouvert aujourd’hui chez Dupont. Nous apeller ? micro-entreprise, zinguerie, les artisans, démoussage, remaniages, fichier .ics, 06 12 34 56 78, contact@dig16.fr</p>');
   const sans = controlerHtml(html).filter((p) => p.regle.startsWith('orthographe'));
   assert.equal(sans.length, 0, 'règle inactive sans correcteur');
   const avec = controlerHtml(html, { orthographe: correcteur, motsAcceptes: ['Zinguerie'] }).filter((p) => p.regle.startsWith('orthographe'));

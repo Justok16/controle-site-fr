@@ -2,7 +2,7 @@
 
 ## Non publié
 
-- Nouvelle option `--orthographe` (réglage `"orthographe": true`) et règle `orthographe/mot-inconnu` (conseil) : mots absents du dictionnaire français Hunspell, avec suggestions (« apeller » → « appeler »). Noms propres, sigles, nombres et adresses laissés de côté ; réglage `motsAcceptes` pour les termes du métier. Les paquets `dictionary-fr` et `nspell` sont à installer à part, pour garder l'outil léger. Demande n° 1 du projet. 62 règles.
+- Nouvelle option `--orthographe` (réglage `"orthographe": true`) et règle `orthographe/mot-inconnu` (conseil) : mots absents du dictionnaire français Hunspell, avec suggestions (« apeller » → « appeler »). Noms propres, sigles, nombres, adresses et extensions de fichiers (« .ics ») laissés de côté ; mots justes du bâtiment absents du dictionnaire reconnus d'office (démoussage, remaniage, abergement…) ; réglage `motsAcceptes` pour les termes du métier. Les paquets `dictionary-fr` et `nspell` sont à installer à part, pour garder l'outil léger. Demande n° 1 du projet. 62 règles.
 - Correction : la ligne `<!doctype html>` n'est plus lue comme du texte visible.
 
 ## 0.9.3 — 10 décembre 2026
