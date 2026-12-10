@@ -28,8 +28,8 @@ jobs:
             if [ -z "$c" ]; then echo "v$v : commit « Version $v » introuvable, ignorée"; continue; fi
             if ! git show "$c:package.json" | grep -q "\"version\": \"$v\""; then echo "v$v : version différente dans package.json, ignorée"; continue; fi
             awk -v v="$v" '$0 ~ "^## "v" " {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notes.md
-            git tag -f "v$v" "$c"
-            git push -f origin "refs/tags/v$v" || true
-            gh release create "v$v" --verify-tag --title "Version $v" --notes-file notes.md $( [ "$v" = "$(node -p "require('./package.json').version")" ] && echo --latest || echo --latest=false )
+            # L'étiquette est créée par l'API des releases (--target) : un « git push » d'étiquette est refusé
+            # au jeton de l'action quand le commit visé contient d'anciens fichiers de .github/workflows.
+            gh release create "v$v" --target "$c" --title "Version $v" --notes-file notes.md $( [ "$v" = "$(node -p "require('./package.json').version")" ] && echo --latest || echo --latest=false )
             echo "v$v : release créée"
           done
