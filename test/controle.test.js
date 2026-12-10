@@ -235,6 +235,21 @@ test('annotations GitHub Actions', () => {
   assert.doesNotMatch(sans.stdout.toString(), /^::/m);
 });
 
+test('référencement : liens de llms.txt vers des pages absentes', () => {
+  const page = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Accueil du site</title><meta name="description" content="Une description."></head><body><h1>Titre</h1></body></html>';
+  const plan = '<?xml version="1.0"?>\n<urlset><url><loc>https://exemple.fr/</loc></url><url><loc>https://exemple.fr/contact</loc></url></urlset>';
+  const llms = '# Exemple\n\n> Résumé.\n\n- [Accueil](https://exemple.fr/)\n- [Contact](https://www.exemple.fr/contact)\n- [Tarifs](https://exemple.fr/tarifs/)\n- [Guide](guide.md "titre") et [ancre](#pages)\n- [Ailleurs](https://autre.example/page)\n';
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'csf-llms-'));
+  for (const [nom, contenu] of Object.entries({ 'index.html': page, 'contact.html': page, 'sitemap.xml': plan, 'llms.txt': llms })) fs.writeFileSync(path.join(dossier, nom), contenu);
+  const trouves = () => controlerDossier(dossier).problemes.filter((p) => p.regle === 'referencement/llms-lien-introuvable').map((p) => `${p.fichier}:${p.ligne} ${p.extrait}`);
+  assert.deepEqual(trouves(), ['llms.txt:7 https://exemple.fr/tarifs/', 'llms.txt:8 guide.md']);
+  fs.writeFileSync(path.join(dossier, 'guide.md'), '# Guide');
+  fs.mkdirSync(path.join(dossier, 'tarifs'));
+  fs.writeFileSync(path.join(dossier, 'tarifs', 'index.html'), page);
+  assert.deepEqual(trouves(), []);
+  fs.rmSync(dossier, { recursive: true });
+});
+
 test('référencement : plan du site (sitemap.xml)', () => {
   const plan = (...adresses) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${adresses.map((a) => `  <url><loc>${a}</loc></url>`).join('\n')}\n</urlset>\n`;
   assert.deepEqual(lirePlan(plan('https://exemple.fr/', 'https://exemple.fr/a?x=1&amp;y=2')), { index: false, adresses: [{ adresse: 'https://exemple.fr/', ligne: 3 }, { adresse: 'https://exemple.fr/a?x=1&y=2', ligne: 4 }] });
@@ -352,7 +367,7 @@ test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles
   }
   for (const id of Object.keys(CATALOGUE)) assert.ok(trouvees.has(id), `règle du catalogue inconnue du code : ${id}`);
   assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8').replace(/\r\n/g, '\n'), documentRegles(), 'lancer : node scripts/doc-regles.js');
-  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /69 règles/);
+  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /70 règles/);
 });
 
 test('rapports JUnit et GitLab Code Quality, écriture dans un fichier avec --sortie', async () => {
