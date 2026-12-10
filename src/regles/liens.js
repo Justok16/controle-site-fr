@@ -87,10 +87,8 @@ export default {
       }
       const ancre = adresse.includes('#') ? decodeURIComponent(adresse.split('#')[1]) : '';
       if (ancre && /\.html?$/i.test(cible)) {
-        const autre = contexte.pageParChemin?.get(cible);
-        if (autre && !autre.tous('[id]').some((e) => e.getAttribute('id') === ancre)) {
-          signaler({ regle: 'liens/ancre-absente', niveau: 'avertissement', ligne, message: `L’ancre « #${ancre} » n’existe pas dans la page visée.`, extrait: adresse });
-        }
+        // Vérifiée à la fin, quand toutes les pages ont été lues (une seule page en mémoire à la fois).
+        contexte.ancresAVerifier?.push({ fichier: page.fichier, cible, ancre, probleme: { regle: 'liens/ancre-absente', niveau: 'avertissement', ligne, message: `L’ancre « #${ancre} » n’existe pas dans la page visée.`, extrait: adresse } });
       }
     }
 
@@ -113,8 +111,8 @@ export default {
     const recues = new Set();
     for (const page of pages) {
       const source = path.join(contexte.racine, page.fichier);
-      for (const lien of page.tous('a[href]')) {
-        const chemin = cheminLocal(lien.getAttribute('href').trim(), page.fichier, contexte.racine);
+      for (const href of page.liens) {
+        const chemin = cheminLocal(href, page.fichier, contexte.racine);
         const cible = chemin && fichierCible(chemin);
         if (cible && cible !== source) recues.add(cible);
       }

@@ -50,8 +50,8 @@ export default {
     const professionnel = contexte.options?.professionnel !== false;
     // Contenu de la page « Mentions légales » (LCEN, art. 1-1, I).
     // La vraie page d'abord (nom ou titre exacts), puis une page dont le nom ou le titre en parle.
-    const nomExact = (p) => /(?:^|\/)mentions[-_ ]?l[eé]gales\.html?$/i.test(p.fichier) || /^\s*mentions l[ée]gales\s*$/i.test(p.un('h1')?.text || '');
-    const pageMentions = pages.find(nomExact) || pages.find((p) => /mentions[-_ ]?l[eé]gales/i.test(p.fichier) || /mentions l[ée]gales/i.test(p.un('h1')?.text || ''));
+    const nomExact = (p) => /(?:^|\/)mentions[-_ ]?l[eé]gales\.html?$/i.test(p.fichier) || /^\s*mentions l[ée]gales\s*$/i.test(p.h1);
+    const pageMentions = pages.find(nomExact) || pages.find((p) => /mentions[-_ ]?l[eé]gales/i.test(p.fichier) || /mentions l[ée]gales/i.test(p.h1));
     if (pageMentions) {
       const texte = pageMentions.texteComplet;
       const AIDE = 'Article 1-1 de la LCEN : https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614';
@@ -63,7 +63,7 @@ export default {
         if (!/(?:directeur|directrice|responsable|codirecteur|codirectrice)\s+de\s+(?:la\s+)?publication/i.test(texte)) {
           signaler({ regle: 'legal/directeur-publication-absent', niveau: 'avertissement', fichier: pageMentions.fichier, ligne: 1, message: 'Les mentions légales ne nomment pas le directeur de la publication.', aide: `En général le gérant ou le président de l’entreprise. ${AIDE}` });
         }
-        const telephone = pageMentions.tous('a[href^="tel:"]').length > 0 || /(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}\b|\+\d{1,3}[\s.-]?\d(?:[\s.-]?\d){6,12}/.test(texte);
+        const telephone = pageMentions.telephone || /(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}\b|\+\d{1,3}[\s.-]?\d(?:[\s.-]?\d){6,12}/.test(texte);
         if (!telephone) {
           signaler({ regle: 'legal/telephone-absent', niveau: 'avertissement', fichier: pageMentions.fichier, ligne: 1, message: 'Aucun numéro de téléphone dans les mentions légales.', aide: `Le numéro de téléphone de l’éditeur est obligatoire depuis 2024. ${AIDE}` });
         }
@@ -72,12 +72,12 @@ export default {
     if (!professionnel) return;
     const accueil = pages.find((p) => /^index\.html?$/i.test(p.fichier)) || pages[0];
     const aMentions = pages.some(
-      (p) => /mentions[-_ ]?l[eé]gales/i.test(p.fichier) || p.tous('a[href]').some((a) => /mentions[-_ ]?l[eé]gales/i.test(`${a.getAttribute('href')} ${a.text}`)) || /mentions l[ée]gales/i.test(p.un('h1, h2')?.text || ''),
+      (p) => /mentions[-_ ]?l[eé]gales/i.test(p.fichier) || p.lienMentions || /mentions l[ée]gales/i.test(p.h1h2),
     );
     if (!aMentions) {
       signaler({ regle: 'legal/mentions-legales', niveau: 'avertissement', fichier: accueil.fichier, ligne: 1, message: 'Aucune page ni lien « Mentions légales » trouvé sur le site.', aide: 'Voir la fiche officielle « Mentions obligatoires sur le site internet d’une entreprise » : https://entreprendre.service-public.gouv.fr/vosdroits/F37351' });
     }
-    const aNumero = pages.some((p) => /\b(?:SIRET|SIREN|RCS|RNE)\b/i.test(p.texteComplet));
+    const aNumero = pages.some((p) => p.numero);
     if (aMentions && !aNumero) {
       signaler({ regle: 'legal/numero-absent', niveau: 'avertissement', fichier: accueil.fichier, ligne: 1, message: 'Aucun numéro d’immatriculation (RCS, RNE, SIREN ou SIRET) trouvé sur le site.', aide: 'Il fait partie des mentions obligatoires d’une entreprise : https://entreprendre.service-public.gouv.fr/vosdroits/F37351' });
     }

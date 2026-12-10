@@ -1,7 +1,7 @@
 // controle-site-fr : contrôle qualité d'un site statique en français.
 import fs from 'node:fs';
 import path from 'node:path';
-import { lirePage } from './page.js';
+import { lirePage, resumerPage } from './page.js';
 import typographie from './regles/typographie.js';
 import structure from './regles/structure.js';
 import brouillon from './regles/brouillon.js';
@@ -102,16 +102,26 @@ export function controlerDossier(dossier, options = {}) {
   const ignorer = [...(lireConfiguration(racine).ignorer || []), ...(options.ignorer || [])];
   const exclure = [...(lireConfiguration(racine).exclure || []), ...(options.exclure || [])];
 
-  const pages = listerPages(racine, exclure).map((fichier) => lirePage(fs.readFileSync(path.join(racine, fichier), 'utf8'), fichier));
-  const contexte = { racine, options: config, pageParChemin: new Map(pages.map((p) => [path.join(racine, p.fichier), p])) };
+  // Une seule page entière en mémoire à la fois : on la contrôle, on garde son résumé, puis on la lâche.
+  const fichiers = listerPages(racine, exclure);
+  const contexte = { racine, options: config, ancresAVerifier: [] };
   const problemes = [];
-  for (const page of pages) {
+  const pages = [];
+  for (const fichier of fichiers) {
+    const page = lirePage(fs.readFileSync(path.join(racine, fichier), 'utf8'), fichier);
     const signaler = (p) => {
       if (!estIgnoree(p.regle, ignorer) && !desactive(page, p)) problemes.push({ fichier: page.fichier, ...p });
     };
     for (const regle of REGLES) regle.page?.(page, signaler, contexte);
+    pages.push(resumerPage(page));
   }
   const pageDe = new Map(pages.map((p) => [p.fichier, p]));
+  // Ancres vers une autre page : vérifiées maintenant que toutes les pages sont lues.
+  const idsDe = new Map(pages.map((p) => [path.join(racine, p.fichier), p.ids]));
+  for (const { fichier, cible, ancre, probleme } of contexte.ancresAVerifier) {
+    const ids = idsDe.get(cible);
+    if (ids && !ids.has(ancre) && !estIgnoree(probleme.regle, ignorer) && !desactive(pageDe.get(fichier), probleme)) problemes.push({ fichier, ...probleme });
+  }
   const signalerSite = (p) => {
     const page = pageDe.get(p.fichier);
     if (!estIgnoree(p.regle, ignorer) && !(page && desactive(page, p))) problemes.push(p);
@@ -119,7 +129,7 @@ export function controlerDossier(dossier, options = {}) {
   for (const regle of REGLES) regle.site?.(pages, signalerSite, contexte);
 
   const tries = trier(problemes);
-  return { dossier: racine, pages: pages.map((p) => p.fichier), problemes: tries, total: compter(tries) };
+  return { dossier: racine, pages: fichiers, problemes: tries, total: compter(tries) };
 }
 
 export function compter(problemes) {

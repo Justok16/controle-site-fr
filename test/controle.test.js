@@ -496,3 +496,12 @@ test('formulaires : pas de mention RGPD exigée pour une recherche ou un calcul'
   assert.deepEqual(rgpd('<form id="des" novalidate><label>Nombre de dés <input type="text" inputmode="numeric"></label></form>'), []);
   assert.deepEqual(rgpd('<form id="mot"><label>Mot <input type="text" id="mot"></label></form>'), []);
 });
+
+test('dossier : ancres vers une autre page vérifiées après lecture de tout le site', () => {
+  const dossier = site({
+    'a.html': page('<a href="z.html#tarifs">Tarifs</a> <a href="z.html#absente">Absente</a>\n<!-- controle-site-fr ignorer-ligne-suivante liens/ancre-absente -->\n<a href="z.html#ignoree">Ignorée</a>'),
+    'z.html': page('<h2 id="tarifs">Tarifs</h2> <a href="a.html">Retour</a>'),
+  });
+  const ancres = controlerDossier(dossier).problemes.filter((p) => p.regle === 'liens/ancre-absente');
+  assert.deepEqual(ancres.map((p) => `${p.fichier} ${p.extrait}`), ['a.html z.html#absente']);
+});

@@ -99,3 +99,29 @@ export function aPourAncetre(noeud, test) {
   }
   return false;
 }
+
+/**
+ * Résumé léger d'une page, gardé pour les règles qui regardent tout le site
+ * (titres en double, pages orphelines, mentions légales, plan du site).
+ * L'arbre de la page n'est pas gardé : sur un gros site, il prendrait des gigaoctets.
+ */
+export function resumerPage(page) {
+  const h1 = page.un('h1')?.text || '';
+  const liens = page.tous('a[href]');
+  const pageMentions = /mentions[-_ ]?l[eé]gales/i.test(page.fichier) || /mentions l[ée]gales/i.test(h1);
+  return {
+    fichier: page.fichier,
+    directives: page.directives,
+    titre: (page.un('title')?.text || '').replace(/\s+/g, ' ').trim(),
+    h1,
+    h1h2: page.un('h1, h2')?.text || '',
+    robots: page.un('meta[name="robots"]')?.getAttribute('content') || '',
+    liens: [...new Set(liens.map((a) => a.getAttribute('href').trim()))],
+    lienMentions: liens.some((a) => /mentions[-_ ]?l[eé]gales/i.test(`${a.getAttribute('href')} ${a.text}`)),
+    telephone: liens.some((a) => /^tel:/i.test(a.getAttribute('href').trim())),
+    numero: /\b(?:SIRET|SIREN|RCS|RNE)\b/i.test(page.texteComplet),
+    ids: new Set(page.tous('[id]').map((e) => e.getAttribute('id'))),
+    // Texte complet seulement pour une page « Mentions légales » possible : lui seul est relu.
+    texteComplet: pageMentions ? page.texteComplet : '',
+  };
+}

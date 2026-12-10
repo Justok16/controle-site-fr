@@ -40,7 +40,7 @@ export default {
   site(pages, signaler) {
     const parTitre = new Map();
     for (const page of pages) {
-      const titre = (page.un('title')?.text || '').replace(/\s+/g, ' ').trim();
+      const titre = page.titre;
       if (!titre) continue;
       if (!parTitre.has(titre)) parTitre.set(titre, []);
       parTitre.get(titre).push(page.fichier);

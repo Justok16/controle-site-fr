@@ -56,7 +56,7 @@ function candidats(chemin) {
 }
 
 export function horsIndex(page) {
-  return /noindex/i.test(page.un('meta[name="robots"]')?.getAttribute('content') || '') || /^(?:404|403|500)\.html?$/i.test(path.posix.basename(page.fichier));
+  return /noindex/i.test(page.robots ?? page.un('meta[name="robots"]')?.getAttribute('content') ?? '') || /^(?:404|403|500)\.html?$/i.test(path.posix.basename(page.fichier));
 }
 
 export default {
