@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- Dépôt : action manuelle « Créer les releases manquantes » (onglet Actions), qui crée les étiquettes et les releases GitHub des versions déjà publiées sur npm, avec le texte de ce journal. Ne publie rien sur npm.
+
 ## 0.11.0 — 10 décembre 2026
 
 - Plan du site : `referencement/plan-date-invalide` (date `<lastmod>` mal écrite, « 10/12/2026 ») et `referencement/plan-date-future` (date dans le futur), deux dates que Google ignore. Testé sans refus à tort sur plus de 500 dates de vrais plans de site (lemonde.fr, cnil.fr, wordpress.org). 69 règles.
