@@ -67,7 +67,7 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 | `--orthographe` | Also checks spelling against the French Hunspell dictionary. Hints only: proper nouns, acronyms and capitalised words are skipped; building-trade words missing from the dictionary (démoussage, remaniage…) are accepted. Needs two extra packages: `npm install --save-dev dictionary-fr nspell` (or `npx -p controle-site-fr -p dictionary-fr -p nspell controle-site-fr site --orthographe`). About 600 MB of memory and a few seconds to load. |
 | `--particulier` | Personal (non-business) site: only the hosting provider is required in the legal notice. |
 | `--sans-couleur` | No colors. |
-| `--regles` | List all 69 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
+| `--regles` | List all 70 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
 
 ### Automatic fixes (`--corriger`)
 
@@ -179,7 +179,7 @@ With [pre-commit](https://pre-commit.com), in `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/Justok16/controle-site-fr
-    rev: 55058b3efe18c0be8c764386b58f251feeed138f  # v0.11.0
+    rev: 8c50ceb557948d18af7bf2fc5c8de81c514a407d  # v0.12.0
     hooks:
       - id: controle-site-fr
         args: ['public']

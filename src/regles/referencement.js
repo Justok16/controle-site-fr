@@ -1,5 +1,6 @@
 // Référencement : robots.txt qui cache tout le site, plan du site (sitemap.xml) faux ou incomplet,
-// adresse canonique, données structurées et hreflang mal écrits (mêmes contrôles que Lighthouse et la Search Console).
+// adresse canonique, données structurées et hreflang mal écrits (mêmes contrôles que Lighthouse et la Search Console),
+// liens de llms.txt (fichier lu par les assistants IA) vers des pages qui n'existent pas.
 import fs from 'node:fs';
 import path from 'node:path';
 import he from 'he';
@@ -80,6 +81,36 @@ export function dateDePlanValide(texte) {
   return +mois >= 1 && +mois <= 12 && +jour >= 1 && +jour <= 31 && +heure <= 23 && +minute <= 59 && +seconde <= 59 && !Number.isNaN(Date.parse(texte.length === 4 ? `${texte}-01-01` : texte.length === 7 ? `${texte}-01` : texte));
 }
 
+/** Liens Markdown d'un fichier llms.txt : [{ adresse, ligne }] (https://llmstxt.org). */
+export function liensLlms(texte) {
+  const liens = [];
+  const lignes = texte.split(/\r?\n/);
+  for (let i = 0; i < lignes.length; i++) {
+    for (const m of lignes[i].matchAll(/\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) liens.push({ adresse: m[1], ligne: i + 1 });
+  }
+  return liens;
+}
+
+const hoteDe = (adresse) => (/^https?:\/\/([^/?#]+)/i.exec(adresse)?.[1] ?? '').toLowerCase().replace(/^www\./, '');
+
+/** llms.txt : un lien vers une page du site qui n'existe pas dans le dossier envoie les assistants IA sur une erreur 404. */
+function controlerLlms(racine, xmlPlan, signaler) {
+  const chemin = path.join(racine, 'llms.txt');
+  if (!fs.existsSync(chemin)) return;
+  // Domaine du site : celui du plan du site (sitemap.xml). Les autres liens sont externes, non vérifiés ici.
+  const hotes = new Set(lirePlan(xmlPlan).adresses.map((a) => hoteDe(a.adresse)));
+  hotes.delete('');
+  for (const { adresse, ligne } of liensLlms(fs.readFileSync(chemin, 'utf8'))) {
+    const absolue = /^[a-z][a-z0-9+.-]*:/i.test(adresse) || adresse.startsWith('//');
+    if (absolue ? !hotes.has(hoteDe(adresse)) : adresse.startsWith('#')) continue;
+    const trouve = candidats(cheminDansLeSite(absolue ? adresse : `/${adresse.replace(/^\.?\//, '')}`)).some((c) => {
+      const fichier = path.join(racine, c);
+      return fs.existsSync(fichier) && fs.statSync(fichier).isFile();
+    });
+    if (!trouve) signaler({ regle: 'referencement/llms-lien-introuvable', niveau: 'avertissement', fichier: 'llms.txt', ligne, message: 'llms.txt cite une page qui n’existe pas dans le dossier : les assistants IA tomberont sur une erreur.', extrait: adresse, aide: 'Corriger l’adresse ou retirer la ligne. Format du fichier : https://llmstxt.org' });
+  }
+}
+
 const rels = (element) => (element.getAttribute('rel') || '').toLowerCase().split(/\s+/);
 
 export default {
@@ -126,6 +157,7 @@ export default {
     }
 
     const cheminPlan = path.join(contexte.racine, 'sitemap.xml');
+    controlerLlms(contexte.racine, fs.existsSync(cheminPlan) ? fs.readFileSync(cheminPlan, 'utf8') : '', signaler);
     if (!fs.existsSync(cheminPlan)) {
       if (pages.length > 1) {
         signaler({ regle: 'referencement/plan-absent', niveau: 'info', fichier: 'sitemap.xml', ligne: 1, message: 'Pas de plan du site (sitemap.xml) à la racine.', aide: 'Il aide les moteurs de recherche à trouver toutes les pages. À déclarer ensuite dans robots.txt : « Sitemap: https://…/sitemap.xml ».' });

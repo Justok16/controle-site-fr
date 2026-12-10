@@ -92,7 +92,7 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 | `--orthographe` | Vérifie aussi l'orthographe avec le dictionnaire français (Hunspell). Simples conseils : les noms propres, sigles et mots en majuscule sont laissés de côté, les mots du bâtiment que le dictionnaire ignore (démoussage, remaniage…) sont reconnus. Demande deux paquets en plus : `npm install --save-dev dictionary-fr nspell` (sans installation : `npx -p controle-site-fr -p dictionary-fr -p nspell controle-site-fr site --orthographe`). Environ 600 Mo de mémoire et quelques secondes de chargement. |
 | `--particulier` | Site non professionnel : seul l'hébergeur est exigé dans les mentions légales (un particulier peut rester anonyme). |
 | `--sans-couleur` | Rapport sans couleurs. |
-| `--regles` | Liste les 69 règles (détails dans [docs/regles.md](docs/regles.md)). |
+| `--regles` | Liste les 70 règles (détails dans [docs/regles.md](docs/regles.md)). |
 
 La commande renvoie le code `0` s'il n'y a aucune alerte, `1` s'il y en a, `2` en cas d'erreur d'utilisation.
 
@@ -227,7 +227,7 @@ Avec [pre-commit](https://pre-commit.com), dans `.pre-commit-config.yaml` :
 ```yaml
 repos:
   - repo: https://github.com/Justok16/controle-site-fr
-    rev: 55058b3efe18c0be8c764386b58f251feeed138f  # v0.11.0
+    rev: 8c50ceb557948d18af7bf2fc5c8de81c514a407d  # v0.12.0
     hooks:
       - id: controle-site-fr
         args: ['public']

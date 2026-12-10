@@ -2,9 +2,9 @@
 
 <!-- Fichier généré par scripts/doc-regles.js : ne pas modifier à la main. -->
 
-69 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
+70 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
 
-*69 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
+*70 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
 
 ## Page (`page`)
 
@@ -516,6 +516,14 @@ Date &lt;lastmod&gt; mal écrite dans sitemap.xml.
 Date &lt;lastmod&gt; dans le futur dans sitemap.xml.
 
 *Future &lt;lastmod&gt; date in sitemap.xml.*
+
+### referencement/llms-lien-introuvable
+
+**Niveau · Level :** attention · *warning*
+
+llms.txt cite une page inexistante.
+
+*llms.txt links to a missing page.*
 
 ### referencement/canonique-multiple
 
