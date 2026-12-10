@@ -259,7 +259,7 @@ Les types TypeScript sont fournis : l'éditeur complète les noms et signale les
 
 ## Qualité du projet
 
-54 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 18 à 24. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard.
+64 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 18 à 26. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard.
 
 ## Contribuer
 
@@ -267,4 +267,4 @@ Les signalements de faux positifs et les idées de règles sont les bienvenus : 
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). Publié par [DIG16](https://dig16.fr/), création de sites internet pour artisans et commerçants en Charente.

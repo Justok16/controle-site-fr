@@ -203,7 +203,7 @@ Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide
 
 ## Project quality
 
-54 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 18 to 24, alongside ESLint, CodeQL and OpenSSF Scorecard.
+64 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 18 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
 
 ## Contributing
 
@@ -211,4 +211,4 @@ False-positive reports and rule ideas are welcome — issues and pull requests c
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Published by [DIG16](https://dig16.fr/), a French web studio for tradespeople.
