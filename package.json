@@ -89,5 +89,8 @@
   "publishConfig": {
     "provenance": true,
     "access": "public"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }

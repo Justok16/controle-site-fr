@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- Sécurité du dépôt : `css-what` forcé en 8.1.0 (`overrides` de package.json) pour corriger les 3 alertes modérées signalées par `npm audit` et Dependabot (chaîne node-html-parser → css-select → css-what 6.2.2, pas encore corrigée en amont). L’outil n’analyse que des sélecteurs écrits dans son propre code, pas des sélecteurs venant des pages contrôlées.
 - Dépôt : action manuelle « Créer les releases manquantes » (onglet Actions), qui crée les étiquettes et les releases GitHub des versions déjà publiées sur npm, avec le texte de ce journal. Ne publie rien sur npm.
 
 ## 0.12.0 — 10 décembre 2026
