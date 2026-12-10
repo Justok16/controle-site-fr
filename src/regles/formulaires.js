@@ -20,11 +20,14 @@ export default {
     }
 
     for (const formulaire of page.tous('form')) {
-      const collecte = formulaire.querySelectorAll('input, textarea').some((c) => {
-        const type = (c.getAttribute('type') || 'text').toLowerCase();
-        return ['email', 'tel', 'text'].includes(type) || c.rawTagName?.toLowerCase() === 'textarea';
-      });
-      if (!collecte) continue;
+      // Ne recueillent pas de données personnelles : la recherche dans le site et les calculs faits dans le navigateur
+      // (champ texte à saisie numérique : nombre de dés, montant, âge…).
+      const methode = (formulaire.getAttribute('method') || 'get').toLowerCase();
+      const recherche = formulaire.getAttribute('role') === 'search' || formulaire.querySelector('input[type="search"]');
+      const champs = formulaire.querySelectorAll('input, textarea');
+      const contact = champs.some((c) => ['email', 'tel'].includes((c.getAttribute('type') || '').toLowerCase()) || c.rawTagName?.toLowerCase() === 'textarea');
+      const texteLibre = champs.some((c) => (c.getAttribute('type') || 'text').toLowerCase() === 'text' && !/^(?:numeric|decimal)$/i.test(c.getAttribute('inputmode') || ''));
+      if (!contact && (recherche || !texteLibre || (methode === 'get' && !formulaire.getAttribute('action')))) continue;
       const informe = page.tous('a[href]').some((a) => /confidentialit|donn[ée]es[- ]personnelles|rgpd|vie[- ]priv[ée]e|mentions[- ]l[ée]gales/i.test(`${a.getAttribute('href')} ${a.text}`));
       if (!informe) {
         signaler({ regle: 'formulaires/donnees-personnelles', niveau: 'avertissement', ligne: page.ligne(formulaire), message: 'Formulaire qui recueille des données personnelles, sans lien vers la politique de confidentialité.', aide: 'Le RGPD demande d’informer la personne au moment de la collecte (voir cnil.fr).' });

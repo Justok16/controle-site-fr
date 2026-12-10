@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- `formulaires/donnees-personnelles` : plus d’alerte pour un formulaire de recherche (`role="search"`, `type="search"`, ou envoi en GET sans adresse de destination) ni pour un calcul fait dans le navigateur (champ à saisie numérique). Un formulaire avec un champ e-mail, téléphone ou message reste toujours contrôlé. Repéré sur un vrai site d’outils en ligne.
+
 ## 0.9.1 — 10 décembre 2026
 
 - Correction : un rapport de plus de 64 Ko envoyé dans un tube (`--json | …`, `> fichier`, intégration continue) était coupé net, donc illisible. L’outil ne termine plus brutalement le programme ; le code de sortie reste le même. Test ajouté.

@@ -486,3 +486,13 @@ test('liens : « /de » trouve de.html même quand un dossier de/ existe', () =>
   const r = controlerDossier(site({ 'index.html': page('<p><a href="/de">Deutsch</a> <a href="/es/">Español</a></p>'), 'de.html': page('<p>DE</p>'), 'de/a.html': page('<p>A</p>'), 'es/b.html': page('<p>B</p>') }));
   assert.deepEqual(r.problemes.filter((p) => p.regle === 'liens/page-introuvable').map((p) => p.extrait), ['/es/']);
 });
+
+test('formulaires : pas de mention RGPD exigée pour une recherche ou un calcul', () => {
+  const rgpd = (corps) => regles(page(corps)).filter((r) => r === 'formulaires/donnees-personnelles');
+  assert.deepEqual(rgpd('<form method="post" action="/envoi"><label>Nom <input type="text" name="nom"></label></form>'), ['formulaires/donnees-personnelles']);
+  assert.deepEqual(rgpd('<form id="calcul"><label>Message <textarea></textarea></label></form>'), ['formulaires/donnees-personnelles']);
+  assert.deepEqual(rgpd('<form role="search" action="/recherche"><label>Recherche <input type="text" name="q"></label></form>'), []);
+  assert.deepEqual(rgpd('<form action="/recherche"><label>Mot <input type="search" name="q"></label></form>'), []);
+  assert.deepEqual(rgpd('<form id="des" novalidate><label>Nombre de dés <input type="text" inputmode="numeric"></label></form>'), []);
+  assert.deepEqual(rgpd('<form id="mot"><label>Mot <input type="text" id="mot"></label></form>'), []);
+});
