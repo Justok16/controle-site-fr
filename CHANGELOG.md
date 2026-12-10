@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- Dépôt : action manuelle « Créer les releases manquantes » (onglet Actions), qui crée les étiquettes et les releases GitHub des versions déjà publiées sur npm, avec le texte de ce journal. Ne publie rien sur npm.
+
 ## 0.12.0 — 10 décembre 2026
 
 - Nouvelle règle `referencement/llms-lien-introuvable` (avertissement) : le fichier `llms.txt`, lu par les assistants IA, cite une page du site qui n’existe pas dans le dossier. Seuls les liens vers le site lui-même sont vérifiés (domaine du plan du site, avec ou sans www, et liens relatifs). 70 règles.

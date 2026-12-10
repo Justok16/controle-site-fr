@@ -1,0 +1,35 @@
+name: Créer les releases manquantes
+
+# À lancer à la main (onglet Actions > « Créer les releases manquantes » > Run workflow).
+# Pour chaque version déjà publiée sur npm mais sans release GitHub, crée l'étiquette vX.Y.Z
+# sur le commit « Version X.Y.Z » et une release dont le texte vient de CHANGELOG.md.
+# Ne publie rien sur npm.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  releases:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Créer les étiquettes et les releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for v in $(grep -oE '^## [0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | cut -c4- | sort -V); do
+            if gh release view "v$v" >/dev/null 2>&1; then echo "v$v : release déjà là"; continue; fi
+            c=$(git log --format=%H --grep="^Version $v\$" -1 || true)
+            if [ -z "$c" ]; then echo "v$v : commit « Version $v » introuvable, ignorée"; continue; fi
+            if ! git show "$c:package.json" | grep -q "\"version\": \"$v\""; then echo "v$v : version différente dans package.json, ignorée"; continue; fi
+            awk -v v="$v" '$0 ~ "^## "v" " {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notes.md
+            git tag -f "v$v" "$c"
+            git push -f origin "refs/tags/v$v" || true
+            gh release create "v$v" --verify-tag --title "Version $v" --notes-file notes.md $( [ "$v" = "$(node -p "require('./package.json').version")" ] && echo --latest || echo --latest=false )
+            echo "v$v : release créée"
+          done
