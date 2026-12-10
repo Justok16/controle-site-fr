@@ -2,6 +2,8 @@
 
 ## Non publié
 
+## 0.9.3 — 10 décembre 2026
+
 - Gros sites : l’outil ne garde plus toutes les pages en mémoire, une seule à la fois plus un petit résumé de chacune. Mesuré sur un site réel de 8 289 pages : 327 Mo au lieu de 2,3 Go, 13 s au lieu de 18,5 s, résultats identiques. Avant, il plantait sur une machine ou une intégration continue avec peu de mémoire.
 - Intégration continue : tests aussi sous Node.js 26 (LTS « Lithium » depuis le 28 octobre 2026, calendrier officiel nodejs/Release).
 
