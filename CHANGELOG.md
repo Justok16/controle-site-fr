@@ -1,10 +1,11 @@
 # Journal des versions
 
-## Non publié
+## 0.13.0 — 29 décembre 2026
 
 Version testée sur la page d’accueil de 1 167 vrais sites d’artisans français (tirés au hasard dans la liste publique RGE de l’ADEME, robots.txt respecté). Chaque fausse alerte trouvée est devenue un test (`test/sites-reels.test.js`).
 
 - **Plantage corrigé** : une ancre mal encodée (`<a href="#100%">`) arrêtait tout le contrôle.
+- **Dépendances** : `node-html-parser` 9.0.25, qui apporte `domutils` 4.1.2. Cela ferme 6 failles signalées (gravité jusqu’à « haute »), où une page volontairement piégée pouvait ralentir ou bloquer l’analyse. Comparé à l’ancienne version sur 1 967 vraies pages : 1 962 résultats identiques, et 5 corrigés parce que la nouvelle ne perd plus d’éléments de la page. Le forçage de `css-what` n’est plus nécessaire.
 - `vie-privee/traceur-sans-consentement` : 141 accusations à tort en moins sur 289. Les bandeaux Cookie Notice, CookieYes, Complianz, Moove GDPR, Betheme, WP GDPR Compliance, Drupal, Contao, Joomla, PrestaShop, Jimdo, Tilda et les bandeaux faits maison sont reconnus. Le conseil précise qu’un bandeau chargé par Google Tag Manager est invisible pour l’outil.
 - `liens/telephone` : `tel:05%2045…` et `tel://…`, que les téléphones savent lire, sont acceptés. Messages précis pour un lien d’appel vide et pour « +05… » (indicatif de pays manquant).
 - `liens/sans-nom`, `images/alt-vide-dans-lien`, `accessibilite/bouton-sans-nom` : même calcul du nom accessible partout (`aria-labelledby`, nom porté par un élément intérieur), éléments cachés ignorés, un seul signalement par problème.
