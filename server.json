@@ -3,7 +3,7 @@
   "name": "io.github.Justok16/controle-site-fr",
   "title": "controle-site-fr",
   "description": "Checks French websites: broken links, legal notice, SIRET, accessibility, typography. Free, no key.",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "websiteUrl": "https://controle-site.dig16.fr/assistants-ia",
   "repository": {
     "url": "https://github.com/Justok16/controle-site-fr",

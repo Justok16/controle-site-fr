@@ -1,8 +1,9 @@
 # Journal des versions
 
-## Non publié
+## 0.15.0 — 30 décembre 2026
 
 - **Nouvelle adresse : [controle-site.dig16.fr](https://controle-site.dig16.fr/)**, sans « .html » à la fin des pages. L’ancienne y renvoie. Le serveur pour assistants IA garde la sienne : rien à changer dans votre assistant.
+- npm : description en anglais et mots-clés plus justes, pour être trouvé aussi hors de France.
 - Rapport en ligne : un nombre n’est plus séparé de son mot en fin de ligne (« 1 / point »), et une page qui n’a que des conseils porte le carré bleu des conseils, plus la coche verte.
 - Site : une petite feuille corrigée au crayon rouge pour chaque guide, la même dans la liste et en haut de la page. Guides rangés par besoin (« Être en règle », « Avant de publier », « Écrire juste », « Aller plus loin »), et trois guides à lire ensuite au bas de chacun.
 - Page d’accueil : la commande montre le vrai rapport du site d’essai, relu à chaque fabrication du site, et un exemple de réponse d’un assistant IA tiré du même rapport.
