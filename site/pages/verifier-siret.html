@@ -1,10 +1,10 @@
 <!--meta
 {
  "classe": "outil",
- "titre": "Vérifier un numéro SIRET ou SIREN (clé de contrôle)",
- "description": "Collez un numéro SIRET ou SIREN : la clé de contrôle est vérifiée tout de suite, dans votre navigateur. Gratuit, sans inscription.",
+ "titre": "Vérifier un SIRET : le numéro et l’entreprise",
+ "description": "Collez un SIRET ou un SIREN : la clé de contrôle est vérifiée tout de suite, puis l’annuaire officiel dit si l’entreprise est en activité. Gratuit.",
  "h1": "Vérifier un numéro SIRET ou SIREN",
- "chapo": "Une faute de frappe dans un SIRET se détecte en une seconde, grâce à sa clé de contrôle. Collez le numéro tel qu’il est écrit sur le site, le devis ou la facture.",
+ "chapo": "Une faute de frappe se détecte en une seconde, et l’annuaire de l’État dit à quelle entreprise appartient le numéro. Collez-le tel qu’il est écrit sur le site, le devis ou la facture.",
  "publie": "2026-12-09",
  "modifie": "2026-12-29",
  "scripts": [
@@ -17,11 +17,13 @@
 <label for="numero">Numéro SIRET (14 chiffres) ou SIREN (9 chiffres)</label>
 <input type="text" class="grand-champ" id="numero" inputmode="numeric" autocomplete="off" placeholder="14 ou 9 chiffres" aria-describedby="verdict">
 <p class="verdict" id="verdict" aria-live="polite">Le résultat s’affichera ici.</p>
-<p class="discret">Le numéro reste dans votre navigateur : rien n’est envoyé sur internet.</p>
+<div id="entreprise" aria-live="polite"></div>
+<p class="discret">La clé est calculée dans votre navigateur. Le numéro ne part que si vous demandez à voir l’entreprise : notre serveur interroge alors l’annuaire de l’État, et ne garde rien.</p>
 
 <h2>Ce que ce contrôle dit, et ce qu’il ne dit pas</h2>
 <p>Il dit si le numéro est <strong>bien formé</strong> : le bon nombre de chiffres, et une clé de contrôle juste. Un chiffre faux ou deux chiffres voisins inversés sont presque toujours repérés.</p>
-<p>Il ne dit pas si l’entreprise <strong>existe</strong>. Pour cela, cherchez le numéro dans l’<a href="https://annuaire-entreprises.data.gouv.fr/">Annuaire des Entreprises</a>, le service public officiel.</p>
+<p>Le bouton « Voir l’entreprise » interroge ensuite l’<a href="https://annuaire-entreprises.data.gouv.fr/">Annuaire des Entreprises</a>, le service public officiel : nom, adresse, entreprise en activité ou fermée. Il repère aussi le SIRET d’un <strong>ancien local</strong>, l’erreur classique après un déménagement.</p>
+<p>Un numéro absent de l’annuaire n’est pas toujours faux : les entreprises dites <a href="https://annuaire-entreprises.data.gouv.fr/faq/entreprise-non-diffusible">non diffusibles</a> n’y apparaissent pas, et une entreprise toute neuve peut mettre quelques jours à y entrer.</p>
 
 <h2>Comment marche la clé de contrôle</h2>
 <ol>
@@ -30,6 +32,9 @@
     <li>On additionne tout. Le numéro est bien formé si la somme est un multiple de 10.</li>
 </ol>
 <p>C’est la formule de Luhn, la même que pour les cartes bancaires. Le SIREN (9 chiffres) désigne l’entreprise. Le SIRET (14 chiffres) est le SIREN suivi de 5 chiffres qui désignent l’établissement. Une exception : pour les établissements de La Poste (SIREN 356 000 000), hors siège, c’est la somme simple des chiffres qui doit être un multiple de 5.</p>
+
+<h2>SIRET après un déménagement</h2>
+<p>« Le Siret change à chaque fois que l’adresse d’une entreprise ou de l’un de ses établissements change », écrit <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F32135">Service Public</a>. Seuls ses cinq derniers chiffres changent : le SIREN reste le même. Il faut alors corriger les mentions légales du site, les devis, les factures et la signature des mails.</p>
 
 <h2>Où écrire son SIRET sur un site ?</h2>
 <p>Dans les mentions légales, avec le numéro d’inscription au RCS ou au RNE. {{partSansNumero}} % des pages de mentions légales de <a href="etude-sites-artisans.html">notre étude</a> n’affichent aucun numéro. Le <a href="generateur-mentions-legales.html">générateur de mentions légales</a> le place au bon endroit.</p>

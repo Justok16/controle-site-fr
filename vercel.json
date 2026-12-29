@@ -2,9 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run web",
   "outputDirectory": "web",
+  "regions": ["cdg1"],
   "functions": {
     "api/liens.js": { "maxDuration": 30 },
-    "api/mcp.js": { "maxDuration": 30, "includeFiles": "{package.json,site/hebergeurs.json}" }
+    "api/site.js": { "maxDuration": 120, "supportsCancellation": true },
+    "api/mcp.js": { "maxDuration": 60, "includeFiles": "{package.json,site/hebergeurs.json}" }
   },
   "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }],
   "headers": [

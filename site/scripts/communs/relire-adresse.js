@@ -28,7 +28,7 @@ export async function relirePageEnLigne(adresse, lirePage, moteur, verifierLiens
     problemes.push({ fichier: 'robots.txt', regle: 'referencement/robots-bloque-tout', niveau: 'alerte', ligne, message: 'Le fichier robots.txt interdit tout le site aux moteurs de recherche.', extrait: 'Disallow: /' });
   }
 
-  let note = 'Pour relire toutes les pages, donnez le dossier du site.';
+  let note = 'Une seule page relue.';
   const mentions = moteur.lienMentions(page.html, page.url);
   const memePage = mentions && mentions.split('#')[0] === page.url.split('#')[0];
   if (!mentions) {

@@ -48,7 +48,7 @@ async function serveurVivant() {
   try {
     const r = await fetch(`${SITE}mcp`, { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }) });
     const outils = new Set((await r.text()).match(/"name":"[a-z_]+"/g));
-    return outils.size >= 6 ? '' : `répond ${r.status} avec ${outils.size} outil(s)`;
+    return outils.size >= 7 ? '' : `répond ${r.status} avec ${outils.size} outil(s)`;
   } catch (e) { return `ne répond pas (${e.cause?.code || e.name})`; }
 }
 

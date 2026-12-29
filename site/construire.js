@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CATALOGUE } from '../src/catalogue.js';
+import { EXPLICATIONS } from './explications.js';
+import { EN_LIGNE, EXPLICATIONS_EN_LIGNE } from './regles-en-ligne.js';
 import { corrigerHtml } from '../src/corriger.js';
 import { gabarit, avecSommaire, sommaire, enClair, nombre, SITE } from './gabarit.js';
 import { csv } from './dynamiques/etude.js';
@@ -18,13 +20,14 @@ const lister = (dossier, base = '') => fs.readdirSync(path.join(dossier, base), 
 export function infosDuProjet() {
   const etude = JSON.parse(fs.readFileSync(chemin('etude.json'), 'utf8'));
   const { version } = JSON.parse(fs.readFileSync(chemin('../package.json'), 'utf8'));
-  const compteFamille = (f) => Object.keys(CATALOGUE).filter((id) => id.startsWith(`${f}/`)).length;
+  const regles = { ...CATALOGUE, ...EN_LIGNE };
+  const compteFamille = (f) => Object.keys(regles).filter((id) => id.startsWith(`${f}/`)).length;
   const part = (n, total) => Math.round((100 * n) / total);
   const { mentions, telephone, images, analyses, ecartes, alertes, sitesParRegle } = etude;
   const chiffres = {
     analyses: nombre(analyses), partAlerte: part(analyses - alertes.sansAlerte, analyses), partSansMentions: part(mentions.sansTrace, analyses), partIncompletes: part(mentions.incompletes, mentions.pagesLues), partArticle6: part(mentions.citentArticle6, mentions.citentLaLoi), partSansDirecteur: part(mentions.sansDirecteur, mentions.pagesLues), partSansNumero: part(mentions.sansNumero, mentions.pagesLues), partTelephone: part(telephone.nonCliquable, telephone.avecNumero), partSansAlt: part(images.sitesConcernes, analyses), partAltVide: part(sitesParRegle['images/alt-vide-dans-lien'], analyses), partTraceurs: part(sitesParRegle['vie-privee/traceur-sans-consentement'], analyses), partEspace: part(sitesParRegle['typo/espace-insecable'], analyses), partPonctuation: part(sitesParRegle['typo/espace-avant-ponctuation'], analyses), nbCasino: ecartes.casino, brouillons: sitesParRegle['brouillon/texte-oublie'],
   };
-  return { ...chiffres, etude, version, regles: CATALOGUE, nbRegles: Object.keys(CATALOGUE).length, compteFamille };
+  return { ...chiffres, etude, version, regles, explications: { ...EXPLICATIONS, ...EXPLICATIONS_EN_LIGNE }, nbRegles: Object.keys(CATALOGUE).length, nbEnLigne: Object.keys(EN_LIGNE).length, nbControles: Object.keys(regles).length, compteFamille };
 }
 
 /** Page écrite en HTML : un bloc <!--meta {…} --> puis le contenu. Les {{valeurs}} viennent du projet. */
@@ -51,7 +54,7 @@ ${m.sansIndex || langue !== 'fr' ? '' : appel(fichier)}
 
 const remplacer = (texte, infos) => texte.replace(/\{\{(\w+)\}\}/g, (tout, cle) => (cle in infos ? infos[cle] : tout));
 
-const appel = (fichier) => `<aside class="appel" aria-label="Relire votre site"><h2>Et sur votre site ?</h2><p>Donnez son adresse : l’outil relit la page et les mentions légales en quelques secondes.</p><form action="${'../'.repeat(fichier.split('/').length - 1) || './'}" method="get"><label for="appel-url">Adresse de la page à relire</label><div class="rang"><input type="text" id="appel-url" name="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="www.mon-site.fr"><button type="submit">Relire la page</button></div></form></aside>`;
+const appel = (fichier) => `<aside class="appel" aria-label="Relire votre site"><h2>Et sur votre site ?</h2><p>Donnez son adresse : l’outil relit toutes ses pages en une minute, liens et mentions légales compris.</p><form action="${'../'.repeat(fichier.split('/').length - 1) || './'}" method="get"><label for="appel-url">Adresse du site à relire</label><div class="rang"><input type="text" id="appel-url" name="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="www.mon-site.fr"><button type="submit">Relire le site</button></div></form></aside>`;
 
 /** Styles « style="…" » interdits par la politique de sécurité : les largeurs et délais deviennent des classes. */
 function sansStyleEnLigne(html, classes) {

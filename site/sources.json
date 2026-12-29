@@ -7,6 +7,10 @@
     { "nom": "Claude Code, serveur MCP", "page": "assistants-ia.html", "source": "https://code.claude.com/docs/en/mcp", "temoins": ["claude mcp add --transport http"] },
     { "nom": "VS Code, serveur MCP", "page": "assistants-ia.html", "source": "https://code.visualstudio.com/docs/agent-customization/mcp-servers", "temoins": ["Open Customizations"] },
     { "nom": "Service Public, mentions obligatoires", "page": "mentions-legales-obligatoires.html", "source": "https://entreprendre.service-public.gouv.fr/vosdroits/F37351", "temoins": ["entrepreneur individuel", "adresse mail", "numéro de téléphone", "375 000 €"] },
+    { "nom": "Service Public, SIRET et déménagement", "page": "verifier-siret.html", "source": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135", "temoins": ["Le Siret change à chaque fois que l’adresse"] },
+    { "nom": "Annuaire des entreprises, règles d’accès", "page": "serveur/annuaire.js", "source": "https://recherche-entreprises.api.gouv.fr/openapi.json", "temoins": ["non-diffusibles", "7 requêtes par seconde"] },
+    { "nom": "Google, erreurs 404", "page": "site/dynamiques/liens-casses.js", "source": "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors?hl=fr", "temoins": ["est attendu", "à l'indexation ou au classement général de votre site"] },
+    { "nom": "PHP, versions encore corrigées", "page": "serveur/hebergement.js", "source": "https://www.php.net/supported-versions.php", "temoins": ["8.3", "8.4", "8.5"] },
     { "nom": "Vercel, durée du journal technique", "page": "mentions-legales.html", "source": "https://vercel.com/docs/logs/runtime", "temoins": ["1 hour of logs"] }
   ]
 }

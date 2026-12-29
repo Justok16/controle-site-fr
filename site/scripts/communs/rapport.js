@@ -1,0 +1,190 @@
+// Le rapport : la planche de toutes les pages, le bilan point par point, puis chaque correction avec son passage recopié.
+/* global ControleSiteFr */
+import { FAMILLES } from '../../familles.js';
+import { enToutesLettres } from './dates.js';
+import { accord, bouton, copier, el, prose, telecharger } from './dom.js';
+import { insecables, passage, proposition, raccourcir } from './passage.js';
+import { compteDe, planche } from './planche.js';
+import { rapportEnTexte } from './rapport-texte.js';
+import { regrouper, verdict as enPhrase } from './relire-adresse.js';
+import { nomDePage } from './relire-site.js';
+
+const NOMS = { alerte: 'Alerte', avertissement: 'Attention', info: 'Conseil' };
+const PLURIELS = { alerte: ['alerte', 'alertes'], avertissement: ['à vérifier', 'à vérifier'], info: ['conseil', 'conseils'] };
+const NIVEAUX = ['alerte', 'avertissement', 'info'];
+const typo = (t) => ControleSiteFr.corrigerTexte(t);
+const endroitsDe = (p) => p.endroits || [{ fichier: p.fichier, ligne: p.ligne }];
+const pagesDe = (p) => [...new Set(endroitsDe(p).map((e) => e.fichier))];
+
+/** Un morceau d'épreuve : la faute soulignée au crayon rouge, ou la correction, avec ses espaces insécables visibles. */
+function epreuveDe({ avant, faute, apres }, sorte, nom) {
+  const marque = el('mark', '', ...insecables(raccourcir(faute)).map((m) => (m.insecable ? el('span', 'insecable', m.texte) : m.texte)));
+  return el('p', `epreuve-ligne ${sorte}`, nom && el('span', 'epreuve-nom', nom), el('code', '', avant, marque, apres));
+}
+
+/** Le nom d'une page, avec un lien si elle est en ligne. */
+function lienDePage(fichier) {
+  if (!/^https?:/i.test(fichier)) return fichier;
+  const a = el('a', '', nomDePage(fichier));
+  a.href = fichier;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  return a;
+}
+
+/** Où est la faute : « ligne 12 », « /tarifs, ligne 12 », ou « 24 pages » avec leur liste. */
+function ou(p, plusieurs) {
+  const pages = pagesDe(p);
+  if (p.site) return el('div', 'ou', 'le serveur');
+  if (pages.length > 1) {
+    const liste = el('ul', 'ou-pages', ...pages.slice(0, 60).map((f) => el('li', '', lienDePage(f))));
+    return el('div', 'ou', el('details', '', el('summary', '', `${pages.length} pages`), liste));
+  }
+  // Un oubli (« pas de description ») n'a pas d'endroit : « ligne 1 » n'aiderait personne.
+  const lignes = endroitsDe(p).map((e) => e.ligne);
+  const oubli = !p.ligne || (!p.extrait && p.ligne === 1);
+  const ligne = oubli ? (plusieurs ? '' : 'toute la page') : lignes.length > 1 ? `lignes ${lignes.slice(0, 4).join(', ')}${lignes.length > 4 ? '…' : ''}` : `ligne ${p.ligne}`;
+  return el('div', 'ou', plusieurs && lienDePage(p.fichier), plusieurs && ligne && ', ', ligne);
+}
+
+function occurrence(p, source, plusieurs, sansMessage) {
+  const quoi = el('div', 'quoi');
+  if (!sansMessage) quoi.append(el('p', '', typo(p.message)));
+  const vu = passage(source(p.fichier), p.ligne, p.extrait);
+  const mieux = p.extrait && proposition(p.regle, vu ? vu.faute : p.extrait, ControleSiteFr.corrigerTexte);
+  if (mieux) quoi.append(epreuveDe(mieux.ecrit, 'faute', 'Écrit'), epreuveDe(mieux.propose, 'mieux', 'À écrire'));
+  else if (vu) quoi.append(epreuveDe(vu, 'faute'));
+  else if (p.extrait) quoi.append(epreuveDe({ avant: '', faute: p.extrait, apres: '' }, 'faute'));
+  return el('li', '', ou(p, plusieurs), quoi);
+}
+
+function constat({ regle, niveau, liste }, source, plusieurs) {
+  const fiche = ControleSiteFr.CATALOGUE[regle];
+  const [pourquoi, corriger] = ControleSiteFr.EXPLICATIONS[regle] || [];
+  const titre = prose('h3', '', (fiche?.fr || liste[0].message).replace(/ — avec --externe/, '').replace(/\.$/, ''), typo);
+  if (liste.length > 1) titre.append(' ', el('span', 'fois', `${liste.length} fois`));
+  const corps = el('div', '', titre, pourquoi && prose('p', '', pourquoi, typo), corriger && prose('p', 'corriger', corriger, typo));
+  // Le même message répété à chaque ligne n'apprend rien : on montre alors seulement l'endroit et le passage.
+  // Une faute de typographie montre déjà sa correction : son message n'ajoute rien non plus.
+  const classe = `occurrences${plusieurs ? ' fichiers' : ''}`;
+  const repete = liste.every((p) => p.extrait && (p.message === liste[0].message || regle.startsWith('typo/'))) && !regle.startsWith('en-ligne/');
+  corps.append(el('ul', classe, ...liste.slice(0, 3).map((p) => occurrence(p, source, plusieurs, repete))));
+  if (liste.length > 3) {
+    const reste = el('details', 'suite', el('summary', '', liste.length === 4 ? 'Voir le dernier' : `Voir les ${liste.length - 3} autres`));
+    // Les suivants ne sont fabriqués qu'à l'ouverture : un gros rapport s'affiche tout de suite.
+    reste.addEventListener('toggle', () => {
+      reste.append(el('ul', classe, ...liste.slice(3, 200).map((p) => occurrence(p, source, plusieurs, repete))));
+      if (liste.length > 200) reste.append(el('p', 'discret', `Seuls les 200 premiers sont affichés, sur ${liste.length}.`));
+    }, { once: true });
+    corps.append(reste);
+  }
+  const lien = el('a', '', 'La règle en détail');
+  lien.href = `regles.html#${ControleSiteFr.ancre(regle)}`;
+  lien.target = '_blank'; // le rapport reste ouvert
+  lien.rel = 'noopener';
+  corps.append(el('p', 'discret', lien, fiche?.ref && `. ${fiche.ref.replace(' — ', ', critère ')}.`));
+  return el('li', `constat ${niveau}`, el('span', 'niveau', NOMS[niveau]), corps);
+}
+
+/** Une ligne par famille : ce qui ne va pas, et ce qui va. */
+function bilan(problemes, vus, choisir) {
+  const lignes = FAMILLES.filter((f) => f.id !== 'orthographe' && (f.id !== 'en-ligne' || vus)).map((f) => {
+    const siens = problemes.filter((p) => p.regle.startsWith(`${f.id}/`));
+    const n = compteDe(siens);
+    const pire = NIVEAUX.find((x) => n[x]);
+    const resultat = el('span', `etat ${pire || 'bon'}`, pire ? NIVEAUX.filter((x) => n[x]).slice(0, 2).map((x) => accord(n[x], ...PLURIELS[x])).join(', ') : 'Rien à signaler');
+    if (!pire) return el('li', '', el('span', 'bilan-nom', f.nom), resultat);
+    const b = bouton(f.nom, () => choisir(f), 'bilan-nom');
+    return el('li', '', b, resultat);
+  });
+  return el('ul', 'bilan', ...lignes);
+}
+
+/**
+ * zone : où l'afficher. problemes : déjà fusionnés. pages : [{ url, nom, blocs }] (la planche s'affiche à partir de deux).
+ * vus : ce qui est en ordre côté serveur, ou rien si le serveur n'a pas été contrôlé.
+ */
+export function fabriquerRapport({ total, problemes, pages = [], vus, note, titre, partage, source = () => '', enLigne = false, apres = [] }) {
+  const filtre = { page: null, famille: null, caches: new Set() };
+  const plusieurs = pages.length > 1 || new Set(problemes.flatMap(pagesDe)).size > 1;
+  const verdict = typo(enPhrase(total, enLigne));
+  const date = enToutesLettres(new Date());
+
+  const mot = el('p', 'main', total.alerte > 4 ? 'À revoir' : total.alerte ? 'Presque prêt' : total.avertissement ? 'Bien, à soigner' : 'Très bien !');
+  mot.setAttribute('aria-hidden', 'true');
+  const h2 = el('h2', '', verdict);
+  h2.id = 'verdict-du-rapport';
+  h2.tabIndex = -1;
+  const adresse = enLigne && titre ? el('a', '', titre) : titre;
+  if (enLigne && titre) { adresse.href = `https://${titre}`; adresse.target = '_blank'; adresse.rel = 'noopener'; }
+  // Une faute du menu ou du pied de page revient partout : la corriger une fois suffit, et cela change tout.
+  const partout = pages.length > 4 ? problemes.filter((p) => p.niveau === 'alerte' && pagesDe(p).length >= pages.length * 0.8).length : 0;
+  const conseil = partout > 0 && (partout === total.alerte
+    ? `${partout > 1 ? 'Ces alertes reviennent' : 'Cette alerte revient'} sur presque toutes les pages, dans le menu ou le pied de page : une seule correction suffit.`
+    : `${accord(partout, 'alerte revient', 'alertes reviennent')} sur presque toutes les pages, dans le menu ou le pied de page : ${partout > 1 ? 'corrigez-les' : 'corrigez-la'} une fois, tout le site en profite.`);
+  const tete = el('div', 'rapport-tete', el('div', '', h2, el('p', 'discret', adresse, titre && ', ', `le ${date}. `, note && typo(note)), conseil && el('p', 'conseil', typo(conseil))), mot);
+
+  const texte = () => rapportEnTexte({ verdict, titre, groupes: regrouper(problemes), noms: NOMS, catalogue: ControleSiteFr.CATALOGUE, explications: ControleSiteFr.EXPLICATIONS, nommer: nomDePage });
+  const actions = el('div', 'actions',
+    bouton('Copier', (b) => copier(b, texte())),
+    bouton('Télécharger', () => telecharger('rapport-controle-site-fr.md', texte(), 'text/markdown;charset=utf-8')),
+    bouton('Imprimer ou PDF', () => window.print()),
+    partage && bouton('Copier le lien', (b) => copier(b, partage, 'Lien copié')),
+    ...apres);
+
+  const liste = el('ul', 'constats');
+  const filtres = el('div', 'filtres');
+  filtres.setAttribute('role', 'group');
+  filtres.setAttribute('aria-label', 'Afficher ou masquer');
+  const choix = el('p', 'choix-en-cours');
+  choix.setAttribute('role', 'status');
+  const boutonsDePage = new Map();
+
+  const afficher = () => {
+    const gardes = problemes.filter((p) => (!filtre.page || pagesDe(p).includes(filtre.page.url)) && (!filtre.famille || p.regle.startsWith(`${filtre.famille.id}/`)));
+    const n = compteDe(gardes);
+    // Sur une seule page, l'endroit montré est celui de cette page.
+    const vusIci = filtre.page ? gardes.map((p) => { const ici = endroitsDe(p).filter((e) => e.fichier === filtre.page.url); return { ...p, fichier: ici[0].fichier, ligne: ici[0].ligne, endroits: ici }; }) : gardes;
+    liste.replaceChildren(...regrouper(vusIci.filter((p) => !filtre.caches.has(p.niveau))).map((g) => constat(g, source, plusieurs && !filtre.page)));
+    filtres.replaceChildren(...NIVEAUX.map((niveau) => {
+      const b = bouton(accord(n[niveau], ...PLURIELS[niveau]), () => { if (!filtre.caches.delete(niveau)) filtre.caches.add(niveau); afficher(); filtres.children[NIVEAUX.indexOf(niveau)].focus(); }, `f-${niveau}`);
+      b.disabled = !n[niveau];
+      b.setAttribute('aria-pressed', String(Boolean(n[niveau]) && !filtre.caches.has(niveau)));
+      return b;
+    }));
+    for (const [url, b] of boutonsDePage) b.setAttribute('aria-pressed', String(filtre.page?.url === url));
+    const quoi = filtre.page ? `Page ${filtre.page.nom}` : filtre.famille?.nom;
+    choix.hidden = !quoi;
+    choix.replaceChildren(...(quoi ? [`${quoi} : ${accord(gardes.length, 'correction')}. `, bouton('Tout revoir', () => { filtre.page = null; filtre.famille = null; afficher(); h2.focus({ preventScroll: true }); }, 'lien')] : []));
+  };
+  const choisir = (quoi, valeur) => {
+    const autre = quoi === 'page' ? 'famille' : 'page';
+    filtre[autre] = null;
+    filtre[quoi] = (filtre[quoi]?.url || filtre[quoi]?.id) === (valeur.url || valeur.id) ? null : valeur;
+    afficher();
+    if (filtre[quoi]) outils.scrollIntoView({ block: 'start' });
+  };
+
+  const outils = el('div', 'outils-rapport', filtres, actions);
+  let table = null;
+  if (pages.length > 1) {
+    const problemesDe = (url) => problemes.flatMap((p) => endroitsDe(p).filter((e) => e.fichier === url).slice(0, 1).map((e) => ({ ...p, ligne: e.ligne })));
+    const marquesDe = (url) => problemes.flatMap((p) => endroitsDe(p).filter((e) => e.fichier === url).map((e) => ({ ...p, ligne: e.ligne })));
+    const [feuillets, suite] = planche(pages, problemesDe, (page) => choisir('page', page), marquesDe);
+    pages.forEach((p, i) => boutonsDePage.set(p.url, feuillets.children[i].firstChild));
+    table = el('div', 'table', tete, feuillets, suite, el('p', 'legende', 'Chaque trait de crayon est à la hauteur de la faute dans la page. Choisissez un feuillet pour ne voir que ses corrections.'));
+  }
+  const feuille = el('div', 'feuille', !table && tete);
+  if (pages.length > 1 || vus) {
+    const point = el('section', 'point', el('h3', '', 'Point par point'), bilan(problemes, vus, (f) => choisir('famille', f)));
+    if (vus?.length) point.append(el('div', 'en-ordre', el('h4', '', 'En ordre'), el('ul', '', ...vus.map((v) => el('li', '', typo(v))))));
+    feuille.append(point);
+  }
+  if (problemes.length) feuille.append(outils, choix, liste);
+  else feuille.append(el('div', 'outils-rapport', actions));
+  const signaler = el('a', '', 'Signalez-la sur GitHub');
+  signaler.href = 'https://github.com/Justok16/controle-site-fr/issues';
+  feuille.append(el('p', 'fin discret', 'Une erreur de l’outil ? ', signaler, '. Les règles légales sont une aide à la relecture, pas un avis juridique.'));
+  afficher();
+  return { noeud: el('div', 'cadre', table, feuille), titre: h2 };
+}

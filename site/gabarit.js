@@ -5,13 +5,13 @@ export const DEPOT = 'https://github.com/Justok16/controle-site-fr';
 export const EDITEUR = { '@type': 'Organization', '@id': 'https://dig16.fr/#organisation', name: 'DIG16', url: 'https://dig16.fr/' };
 
 const MENU = {
-  fr: [['./', 'Contrôler un site'], ['regles.html', 'Les règles'], ['etude-sites-artisans.html', 'L’étude'], ['guides.html', 'Guides'], ['verifier-siret.html', 'SIRET'], ['corriger-typographie.html', 'Typographie']],
+  fr: [['./', 'Contrôler un site'], ['verifier-liens-casses.html', 'Liens cassés'], ['generateur-mentions-legales.html', 'Mentions légales'], ['verifier-siret.html', 'SIRET'], ['guides.html', 'Guides'], ['regles.html', 'Les contrôles'], ['etude-sites-artisans.html', 'L’étude']],
   en: [['en/', 'Overview'], ['en/rules.html', 'Rules'], ['en/study.html', 'Study']],
 };
 
 export const echapper = (t) => String(t).replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const JOUR = { fr: new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), en: new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) };
-export const enClair = (date, langue = 'fr') => JOUR[langue].format(new Date(`${date}T00:00:00Z`)).replace(/ /g, '\u00a0');
+export const enClair = (date, langue = 'fr') => JOUR[langue].format(new Date(`${date}T00:00:00Z`)).replace(langue === 'fr' ? /^1 / : /$^/, '1er ').replace(/ /g, '\u00a0');
 export const pourCent = (n, total) => Math.round((100 * n) / total);
 export const nombre = (n, langue = 'fr') => (langue === 'en' ? n.toLocaleString('en-GB') : n.toLocaleString('fr-FR').replace(/\s/g, '\u202f'));
 
@@ -82,6 +82,7 @@ ${bandeau || `  <div class="cadre titre-page">
     ${sansIndex ? '' : `<nav class="fil" aria-label="${fr ? 'Fil d’Ariane' : 'Breadcrumb'}"><a href="${fr ? lien('./') : lien('en/')}">${fil[0].nom}</a> <span aria-hidden="true">/</span> <span aria-current="page">${page.nomCourt || h1}</span></nav>`}
     <h1>${h1.replace(/\u202f/g, '\u00a0')}</h1>
     ${chapo ? `<p class="chapo">${chapo}</p>` : ''}
+    ${page.entete || ''}
   </div>`}
 </header>
 <main id="contenu">
@@ -95,11 +96,11 @@ ${corps.replace(/<pre>/g, '<pre tabindex="0">').replace(/<div class="defile">/g,
       <p>${fr ? 'Publié par <a href="https://dig16.fr/">DIG16, création de sites internet pour artisans en Charente</a>.' : 'Published by <a href="https://dig16.fr/" hreflang="fr">DIG16</a>, a web studio for tradespeople in Charente, France.'}</p>
     </div>
     ${(fr ? [
-      ['Outils', [['./', 'Contrôler un site'], ['generateur-mentions-legales.html', 'Générer ses mentions légales'], ['verifier-siret.html', 'Vérifier un SIRET'], ['corriger-typographie.html', 'Corriger la typographie'], ['assistants-ia.html', 'Depuis Claude ou ChatGPT']]],
+      ['Outils', [['./', 'Contrôler un site'], ['verifier-liens-casses.html', 'Trouver les liens cassés'], ['generateur-mentions-legales.html', 'Générer ses mentions légales'], ['verifier-siret.html', 'Vérifier un SIRET'], ['corriger-typographie.html', 'Corriger la typographie'], ['assistants-ia.html', 'Depuis Claude ou ChatGPT']]],
       ['Guides', [['checklist-mise-en-ligne.html', 'Liste avant mise en ligne'], ['mentions-legales-obligatoires.html', 'Mentions légales obligatoires'], ['exemples-mentions-legales.html', 'Exemples de mentions légales'], ['adresse-hebergeur-mentions-legales.html', 'Adresse de l’hébergeur'], ['bandeau-cookies-obligatoire.html', 'Bandeau cookies'], ['texte-alternatif-image.html', 'Texte alternatif'], ['espace-insecable.html', 'Espace insécable']]],
-      ['Projet', [['regles.html', `Les ${infos.nbRegles} règles`], ['etude-sites-artisans.html', 'L’étude 2026'], [DEPOT, 'Code source'], ['https://www.npmjs.com/package/controle-site-fr', 'Paquet npm'], [`${DEPOT}/issues`, 'Signaler une erreur'], ['mentions-legales.html', 'Mentions légales']]],
+      ['Projet', [['regles.html', `Les ${infos.nbControles} contrôles`], ['etude-sites-artisans.html', 'L’étude 2026'], [DEPOT, 'Code source'], ['https://www.npmjs.com/package/controle-site-fr', 'Paquet npm'], [`${DEPOT}/issues`, 'Signaler une erreur'], ['mentions-legales.html', 'Mentions légales']]],
     ] : [
-      ['Tool', [['en/', 'Overview'], ['en/rules.html', `All ${infos.nbRegles} rules`], ['en/study.html', '2026 study'], ['assistants-ia.html', 'AI assistants (MCP), in French']]],
+      ['Tool', [['en/', 'Overview'], ['en/rules.html', `All ${infos.nbControles} checks`], ['en/study.html', '2026 study'], ['assistants-ia.html', 'AI assistants (MCP), in French']]],
       ['Project', [[DEPOT, 'Source code'], ['https://www.npmjs.com/package/controle-site-fr', 'npm package'], [`${DEPOT}/issues`, 'Report a false positive']]],
     ]).map(([nom, liens]) => `<nav aria-label="${nom}"><h2>${nom}</h2><ul>${liens.map(([c, n]) => `<li><a href="${/^https:/.test(c) ? c : lien(c)}">${n}</a></li>`).join('')}</ul></nav>`).join('\n    ')}
   </div>

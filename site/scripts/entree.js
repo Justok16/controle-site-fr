@@ -2,7 +2,9 @@
 import { controlerDossier, controlerHtml, compter } from '../../src/index.js';
 import { seulementLegal } from './communs/lien-mentions.js';
 import { vider, deposer } from './fs-navigateur.js';
-import { EXPLICATIONS } from '../explications.js';
+import { CATALOGUE as REGLES } from '../../src/catalogue.js';
+import { EXPLICATIONS as DU_CODE } from '../explications.js';
+import { EN_LIGNE, EXPLICATIONS_EN_LIGNE } from '../regles-en-ligne.js';
 
 const encodeur = new TextEncoder();
 
@@ -33,5 +35,7 @@ export { lienMentions } from './communs/lien-mentions.js';
 export { siretValide, sirenValide } from '../../src/regles/legal.js';
 export { robotsBloqueTout } from '../../src/regles/referencement.js';
 export { corrigerHtml, corrigerTexte } from '../../src/corriger.js';
-export { CATALOGUE, ancre } from '../../src/catalogue.js';
-export { EXPLICATIONS };
+export { ancre } from '../../src/catalogue.js';
+export { resumer } from './communs/resumer.js';
+export const CATALOGUE = { ...REGLES, ...EN_LIGNE };
+export const EXPLICATIONS = { ...DU_CODE, ...EXPLICATIONS_EN_LIGNE };

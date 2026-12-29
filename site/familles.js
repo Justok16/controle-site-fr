@@ -9,6 +9,7 @@ export const FAMILLES = [
   { id: 'telephone', nom: 'Téléphone', en: 'Phone numbers', accueil: 'Numéro affiché, mais impossible à appeler d’un geste.' },
   { id: 'referencement', nom: 'Référencement', en: 'Search engines', accueil: 'Site caché à Google par oubli, plan du site faux, <code>llms.txt</code> avec un lien mort.' },
   { id: 'page', nom: 'Page', en: 'Page', accueil: 'Titre, description, langue, encodage, affichage sur téléphone.' },
+  { id: 'en-ligne', nom: 'Serveur et entreprise', en: 'Server and company', accueil: 'Certificat, https, www, page 404, version de PHP, SIRET d’un local fermé.' },
   { id: 'typo', nom: 'Typographie française', en: 'French typography', accueil: 'Espaces insécables, guillemets « », points de suspension.' },
   { id: 'brouillon', nom: 'Brouillon', en: 'Leftovers', accueil: 'Faux texte, notes de travail, adresses d’exemple.' },
   { id: 'orthographe', nom: 'Orthographe', en: 'Spelling', accueil: 'Mots absents du dictionnaire, en ligne de commande.' },

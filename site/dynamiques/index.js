@@ -4,14 +4,15 @@ import { FAMILLES } from '../familles.js';
 
 const FAQ = [
   ['Est-ce vraiment gratuit ?', 'Oui. L’outil est un logiciel libre sous licence MIT : aucun compte, aucun essai limité, aucune publicité. Le code est public, vous pouvez le lire, le copier et le modifier.'],
-  ['Mes fichiers sont-ils envoyés quelque part ?', 'Non. Quand vous choisissez un dossier ou collez du code, tout se passe dans votre navigateur. Quand vous donnez une adresse, notre serveur va lire cette page publique, vérifie ses liens et vous la renvoie. L’adresse reste une heure dans le journal technique de l’hébergeur, puis elle est effacée. La page n’est pas gardée.'],
-  ['Pour quels sites ?', 'Tous les sites en français, quel que soit l’outil de création : WordPress, Wix, Jimdo, Webflow ou un site écrit à la main. L’adresse d’une page suffit. Le contrôle le plus complet se fait avec le dossier d’un site en HTML.'],
+  ['Mes fichiers sont-ils envoyés quelque part ?', 'Non. Quand vous choisissez un dossier ou collez du code, tout se passe dans votre navigateur. Quand vous donnez une adresse, notre serveur va lire les pages publiques de ce site et ouvre leurs liens. Il ne garde aucune page. L’adresse reste une heure dans le journal technique de l’hébergeur, puis elle est effacée.'],
+  ['Pour quels sites ?', 'Tous les sites en français, quel que soit l’outil de création : WordPress, Wix, Jimdo, Webflow ou un site écrit à la main. L’adresse du site suffit : l’outil trouve les pages tout seul, en suivant les liens et le plan du site. Un site pas encore en ligne se relit avec son dossier.'],
+  ['Combien de temps faut-il ?', 'Une dizaine de secondes pour un petit site, une minute au plus. Les pages s’affichent au fur et à mesure, et vous pouvez arrêter quand vous voulez.'],
   ['Que veut dire « alerte » ?', 'Une alerte se corrige avant la mise en ligne : lien cassé, image sans description, faux texte oublié. Un point « à vérifier » mérite un regard. Un conseil améliore le site, sans urgence.'],
   ['L’outil peut-il se tromper ?', 'Oui. Nous l’avons passé sur plus de mille vrais sites pour corriger ses fausses alertes, mais il en reste. Chaque règle peut être désactivée, et un signalement sur GitHub aide tout le monde.'],
   ['Ce contrôle remplace-t-il un avis juridique ?', 'Non. Il repère une mention légale absente ou un cookie sans accord. Il ne dit pas si votre site est conforme à toutes les lois qui s’appliquent à votre métier.'],
 ];
 
-export default ({ etude, version, nbRegles, regles, compteFamille }) => {
+export default ({ etude, version, nbControles, regles, compteFamille }) => {
   const { mentions: m, telephone: t, images: i, analyses: n, sitesParRegle: s } = etude;
   const mesures = [
     [pourCent(m.citentArticle6, m.citentLaLoi), 'des pages qui citent la loi sur les mentions légales renvoient à un article remplacé en 2024', `${m.citentArticle6} pages sur ${m.citentLaLoi}. Aucune ne cite le nouveau.`, true],
@@ -28,23 +29,24 @@ export default ({ etude, version, nbRegles, regles, compteFamille }) => {
     description: 'Audit gratuit et sans compte : collez l’adresse, corrigez liens cassés, textes oubliés, mentions légales, accessibilité et référencement.',
     h1: 'Vérifiez votre site avant vos clients.',
     schemas: [
-      { '@type': ['SoftwareApplication', 'WebApplication'], '@id': `${SITE}#outil`, name: 'controle-site-fr', alternateName: 'Contrôle site FR', url: SITE, description: `Outil libre et gratuit qui contrôle ${nbRegles} points d’un site en français : liens cassés, textes de brouillon, mentions légales, SIRET, typographie, accessibilité, référencement.`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Navigateur, Windows, macOS, Linux', softwareVersion: version, inLanguage: 'fr', isAccessibleForFree: true, license: 'https://opensource.org/licenses/MIT', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: EDITEUR, sameAs: [DEPOT, 'https://www.npmjs.com/package/controle-site-fr'], featureList: FAMILLES.map((f) => f.nom) },
+      { '@type': ['SoftwareApplication', 'WebApplication'], '@id': `${SITE}#outil`, name: 'controle-site-fr', alternateName: 'Contrôle site FR', url: SITE, description: `Outil libre et gratuit qui contrôle ${nbControles} points d’un site en français : liens cassés, textes de brouillon, mentions légales, SIRET, typographie, accessibilité, référencement.`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Navigateur, Windows, macOS, Linux', softwareVersion: version, inLanguage: 'fr', isAccessibleForFree: true, license: 'https://opensource.org/licenses/MIT', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: EDITEUR, sameAs: [DEPOT, 'https://www.npmjs.com/package/controle-site-fr'], featureList: FAMILLES.map((f) => f.nom) },
       { '@type': 'FAQPage', '@id': `${SITE}#questions`, mainEntity: FAQ.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r } })) },
     ],
     bandeau: `  <div class="cadre une" id="zone">
     <div>
       <h1>Vérifiez votre site avant vos clients.</h1>
-      <p class="chapo">Un audit gratuit, en quelques secondes : liens cassés, faux textes oubliés, mentions légales, numéro SIRET, accessibilité, référencement, avec la ligne en faute et la correction à faire.</p>
+      <p class="chapo">Donnez son adresse : toutes ses pages sont relues en une minute. Liens cassés, faux textes oubliés, mentions légales, SIRET, accessibilité, référencement, avec la ligne en faute et la correction à faire.</p>
       <form class="adresse" id="formulaire">
-        <label for="url">Adresse de la page à relire</label>
+        <label for="url">Adresse du site à relire</label>
         <div class="rang">
           <input type="text" id="url" name="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.mon-site.fr">
-          <button type="submit" id="lancer">Relire la page</button>
+          <button type="submit" id="lancer">Relire le site</button>
         </div>
+        <label class="une-page" for="une-page"><input type="checkbox" id="une-page"> Relire seulement cette page</label>
       </form>
       <div class="autres">
         <button type="button" id="exemple">Voir un exemple de rapport</button>
-        <button type="button" id="choisir">Relire un dossier entier</button>
+        <button type="button" id="choisir">Relire un dossier</button>
         <button type="button" id="montrer-code">Coller du code HTML</button>
       </div>
       <p class="garantie">Gratuit, sans compte et sans cookie.</p>
@@ -64,7 +66,8 @@ export default ({ etude, version, nbRegles, regles, compteFamille }) => {
     <p class="discret" id="corrige" aria-live="polite" hidden></p>
   </div></div>
 </section>
-<section class="rapport" id="resultat" aria-live="polite" tabindex="-1" hidden></section>
+<p class="hors-vue" id="annonce" role="status"></p>
+<section class="rapport" id="resultat" aria-label="Rapport" hidden></section>
 
 <section class="partie blanche">
   <div class="cadre deux">
@@ -81,10 +84,10 @@ export default ({ etude, version, nbRegles, regles, compteFamille }) => {
 
 <section class="partie">
   <div class="cadre">
-    <h2>${nbRegles} points relus, de la virgule à la loi</h2>
+    <h2>${nbControles} points relus, de la virgule à la loi</h2>
     <p class="intro">Chaque signalement dit pourquoi il compte et comment corriger. Les règles d’accessibilité citent le critère WCAG, les règles légales citent l’article.</p>
     <ul class="familles">
-      ${FAMILLES.filter((f) => f.accueil).map((f) => `<li><a href="regles.html#${f.id}">${f.nom}</a><p>${f.accueil}</p><span class="n">${compteFamille(f.id)} ${compteFamille(f.id) > 1 ? 'règles' : 'règle'}</span></li>`).join('\n      ')}
+      ${FAMILLES.filter((f) => f.accueil).map((f) => `<li><a href="regles.html#${f.id}">${f.nom}</a><p>${f.accueil}</p><span class="n">${compteFamille(f.id)} ${compteFamille(f.id) > 1 ? 'points' : 'point'}</span></li>`).join('\n      ')}
     </ul>
   </div>
 </section>
@@ -114,7 +117,7 @@ export default ({ etude, version, nbRegles, regles, compteFamille }) => {
   <div class="cadre deux egales">
     <div>
       <h2>Ou demandez à votre assistant IA</h2>
-      <p class="intro">Claude, ChatGPT et Mistral peuvent appeler l’outil eux-mêmes. Vous écrivez « vérifie mon site », ils répondent avec les vraies erreurs, sans deviner.</p>
+      <p class="intro">Claude, ChatGPT et Mistral peuvent appeler l’outil eux-mêmes, et relire le site entier. Vous écrivez « vérifie mon site », ils répondent avec les vraies erreurs, sans deviner.</p>
       <p><a href="assistants-ia.html">Le brancher, pas à pas</a></p>
     </div>
     <div>
@@ -135,7 +138,7 @@ export default ({ etude, version, nbRegles, regles, compteFamille }) => {
       <p><strong>Le sens.</strong> Un tarif faux, une mauvaise adresse, une promesse intenable : relisez-les vous-même, ou faites-les relire par le client.</p>
       <p><strong>Ce que la page fabrique après coup.</strong> Un menu ou un bandeau de cookies ajouté par un script n’est pas toujours visible dans le code de la page.</p>
       <p><strong>La beauté et la vitesse réelle.</strong> Pour la vitesse, <a href="https://pagespeed.web.dev/">PageSpeed Insights</a>, de Google, est gratuit.</p>
-      <p><strong>Les autres pages.</strong> Avec une adresse, l’outil relit la page donnée, ses liens et la page de mentions légales. Avec le dossier du site, il relit tout.</p>
+      <p><strong>Le fond d’un très grand site.</strong> Avec une adresse, l’outil relit jusqu’à 25 pages et 220 liens, en commençant par les plus proches de l’accueil. Avec le dossier du site, il relit tout.</p>
     </div>
   </div>
 </section>

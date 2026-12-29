@@ -1,16 +1,15 @@
 // llms.txt : présentation du site pour les assistants IA. llms-full.txt : tout le contenu utile en un seul fichier.
 import { SITE, DEPOT } from './gabarit.js';
-import { EXPLICATIONS } from './explications.js';
 import { FAMILLES } from './familles.js';
 
 const url = (p) => SITE + p.chemin.replace(/index\.html$/, '');
 const ligne = (p) => `- [${p.titre}](${url(p)}): ${p.description}`;
 const NIVEAU = { alerte: 'alerte / error', avertissement: 'attention / warning', info: 'conseil / note' };
 
-function entete({ nbRegles, version }) {
+function entete({ nbRegles, nbEnLigne, nbControles, version }) {
   return `# controle-site-fr
 
-> Free, open-source (MIT) quality checker for websites written in French. ${nbRegles} rules: broken links, leftover placeholder text, French legal notice ("mentions légales", LCEN article 1-1), SIREN/SIRET checksums, cookies without consent, accessibility (WCAG 2.2), SEO and French typography, each with the exact line and the fix. Runs in the browser, as a CLI (\`npx controle-site-fr <folder>\`) and in CI (GitHub Actions, GitLab, Jenkins, Azure DevOps). Version ${version}.
+> Free, open-source (MIT) quality checker for websites written in French. ${nbControles} checks (${nbRegles} rules on the page code, ${nbEnLigne} checks on the live site and its server). It reads a whole site from one address: broken links (internal and external), leftover placeholder text, French legal notice ("mentions légales", LCEN article 1-1), SIREN/SIRET checksums, cookies without consent, accessibility (WCAG 2.2), SEO and French typography, each with the exact line and the fix. Runs in the browser, as a CLI (\`npx controle-site-fr <folder>\`) and in CI (GitHub Actions, GitLab, Jenkins, Azure DevOps). Version ${version}.
 `;
 }
 
@@ -31,7 +30,7 @@ function chiffres({ etude: e }) {
 
 export function llms(pages, infos) {
   const groupe = (test) => pages.filter(test).map(ligne).join('\n');
-  const outils = ['index.html', 'generateur-mentions-legales.html', 'adresse-hebergeur-mentions-legales.html', 'verifier-siret.html', 'corriger-typographie.html', 'assistants-ia.html'];
+  const outils = ['index.html', 'generateur-mentions-legales.html', 'adresse-hebergeur-mentions-legales.html', 'verifier-liens-casses.html', 'verifier-siret.html', 'corriger-typographie.html', 'assistants-ia.html'];
   return `${entete(infos)}
 ## Outils en ligne (français)
 
@@ -67,12 +66,12 @@ ${chiffres(infos)}
 
 export function llmsComplet(pages, infos) {
   const regles = FAMILLES.flatMap((f) => [`### ${f.nom} (${f.en})`, '', ...Object.entries(infos.regles).filter(([id]) => id.startsWith(`${f.id}/`)).flatMap(([id, r]) => {
-    const [pourquoi, corriger, exemple] = EXPLICATIONS[id];
+    const [pourquoi, corriger, exemple] = infos.explications[id];
     return [`#### ${id}`, '', `${r.fr} Niveau : ${NIVEAU[r.niveau]}.${r.ref ? ` Référence : ${r.ref}.` : ''}`, '', `Pourquoi : ${pourquoi}`, `Corriger : ${corriger}`, ...(exemple ? ['', '```html', ...(exemple[0] ? [`Avant : ${exemple[0]}`] : []), `Après : ${exemple[1]}`, '```'] : []), `English: ${r.en}`, ''];
   })]);
   return `${entete(infos)}
 ${chiffres(infos)}
-## Les ${infos.nbRegles} règles / All ${infos.nbRegles} rules
+## Les ${infos.nbControles} contrôles / All ${infos.nbControles} checks
 
 ${regles.join('\n')}
 ## Pages

@@ -1,6 +1,5 @@
 import { echapper, nombre, pourCent } from '../gabarit.js';
 import { ancre } from '../../src/catalogue.js';
-import { EXPLICATIONS } from '../explications.js';
 import { FAMILLES } from '../familles.js';
 import { morceaux } from '../scripts/communs/texte.js';
 
@@ -16,9 +15,9 @@ export function frequence(id, etude) {
   return sitesParRegle[id] ? { n: sitesParRegle[id], total: analyses, quoi: 'sites' } : null;
 }
 
-export default ({ regles, nbRegles, etude }) => {
+export default ({ regles, nbControles, nbRegles, nbEnLigne, explications, etude }) => {
   const fiche = ([id, r]) => {
-    const [pourquoi, corriger, exemple] = EXPLICATIONS[id];
+    const [pourquoi, corriger, exemple] = explications[id];
     const f = frequence(id, etude);
     return `<article class="regle ${r.niveau}" id="${ancre(id)}" data-niveau="${r.niveau}">
 <div>
@@ -38,10 +37,10 @@ ${r.ref ? `<p>${/^WCAG/.test(r.ref) ? `<a href="https://www.w3.org/Translations/
   return {
     chemin: 'regles.html', langue: 'fr', type: 'Article', publie: '2026-12-29', modifie: '2026-12-29', nomCourt: 'Les règles',
     traductions: { fr: 'regles.html', en: 'en/rules.html' }, scripts: ['regles.js'],
-    titre: `Les ${nbRegles} erreurs à chercher sur un site, et leur correction`,
-    description: `Accessibilité, mentions légales, liens, images, référencement, typographie : ${nbRegles} erreurs de site expliquées, avec le code corrigé et leur fréquence réelle.`,
-    h1: `Les ${nbRegles} règles, expliquées`,
-    chapo: `Pour chaque erreur : pourquoi elle compte, comment la corriger et combien de vrais sites la font. <a href="./">Relire une page</a>.`,
+    titre: `Les ${nbControles} erreurs à chercher sur un site, et leur correction`,
+    description: `Accessibilité, mentions légales, liens, images, référencement, typographie : ${nbControles} erreurs de site expliquées, avec le code corrigé et leur fréquence réelle.`,
+    h1: `Les ${nbControles} contrôles, expliqués`,
+    chapo: `Pour chaque erreur : pourquoi elle compte, comment la corriger et combien de vrais sites la font. ${nbRegles} règles relisent le code des pages, ${nbEnLigne} contrôles regardent le site en ligne et son serveur. <a href="./">Relire un site</a>.`,
     corps: `<div class="cadre feuille">
 <div class="recherche" id="recherche" hidden>
   <div><label for="filtre">Chercher une règle</label><input type="text" id="filtre" autocomplete="off" placeholder="téléphone, alt, SIRET…"></div>

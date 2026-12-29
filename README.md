@@ -6,11 +6,15 @@
 
 Une commande, zéro réglage : l'outil lit toutes les pages HTML d'un dossier et signale ce qu'un relecteur pressé laisse passer — le « lorem ipsum » oublié, le lien cassé, la photo floue, le numéro de téléphone qu'on ne peut pas toucher du doigt, l'espace qui manque avant le point d'interrogation, le SIRET avec une faute de frappe.
 
-**Sans rien installer :** la [version en ligne](https://controle-site-fr.vercel.app/) relit une page à partir de son adresse, avec ses liens, ou un dossier entier qui ne quitte pas l'ordinateur.
+**Sans rien installer :** la [version en ligne](https://controle-site-fr.vercel.app/) relit un site entier à partir de son adresse (pages, liens, serveur, SIRET), ou un dossier qui ne quitte pas l'ordinateur. Elle sait aussi [trouver les liens cassés](https://controle-site-fr.vercel.app/verifier-liens-casses.html) de tout un site.
 
 [![Page d'accueil de la version en ligne : une copie corrigée au crayon rouge](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site-fr.vercel.app/)
 
-À lire aussi : [les 71 règles expliquées](https://controle-site-fr.vercel.app/regles.html), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site-fr.vercel.app/etude-sites-artisans.html), le [générateur de mentions légales](https://controle-site-fr.vercel.app/generateur-mentions-legales.html) des [exemples de mentions légales](https://controle-site-fr.vercel.app/exemples-mentions-legales.html) et les [adresses d'hébergeurs](https://controle-site-fr.vercel.app/adresse-hebergeur-mentions-legales.html).
+Le rapport montre chaque page en miniature, avec un trait de crayon à la hauteur de chaque faute :
+
+![Rapport d'un site d'essai : sept pages en miniature, puis le bilan point par point](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
+
+À lire aussi : [les 71 règles expliquées](https://controle-site-fr.vercel.app/regles.html), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site-fr.vercel.app/etude-sites-artisans.html), le [générateur de mentions légales](https://controle-site-fr.vercel.app/generateur-mentions-legales.html), des [exemples de mentions légales](https://controle-site-fr.vercel.app/exemples-mentions-legales.html) et les [adresses d'hébergeurs](https://controle-site-fr.vercel.app/adresse-hebergeur-mentions-legales.html).
 
 Il est pensé pour les sites vitrines d'artisans, de commerçants et d'associations : des sites simples, en français, où chaque détail se voit.
 
@@ -36,7 +40,7 @@ L'outil se branche aussi à un assistant IA (protocole MCP). Il est inscrit dans
 https://controle-site-fr.vercel.app/mcp
 ```
 
-Dans Claude Code : `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Pour les autres assistants : [le guide pas à pas](https://controle-site-fr.vercel.app/assistants-ia.html). Six outils, en lecture seule : contrôler une page en ligne ou du code HTML, écrire des mentions légales, trouver l'adresse d'un hébergeur, vérifier un SIRET, corriger la typographie.
+Dans Claude Code : `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Pour les autres assistants : [le guide pas à pas](https://controle-site-fr.vercel.app/assistants-ia.html). Sept outils, en lecture seule : contrôler un site entier, une page en ligne ou du code HTML, écrire des mentions légales, trouver l'adresse d'un hébergeur, vérifier un SIRET, corriger la typographie.
 
 ## Exemple
 

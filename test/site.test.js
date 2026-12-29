@@ -11,8 +11,9 @@ import { ancre, URL_DOC } from '../src/catalogue.js';
 import { siretValide, sirenValide } from '../src/regles/legal.js';
 import { construire } from '../site/construire.js';
 import { EXPLICATIONS } from '../site/explications.js';
+import { EN_LIGNE, EXPLICATIONS_EN_LIGNE } from '../site/regles-en-ligne.js';
 import { FAMILLES } from '../site/familles.js';
-import { SITE } from '../site/gabarit.js';
+import { enClair, SITE } from '../site/gabarit.js';
 import { EXEMPLES } from '../site/dynamiques/exemples-mentions.js';
 import { enHtml, mentions } from '../site/scripts/communs/mentions.js';
 import { morceaux } from '../site/scripts/communs/texte.js';
@@ -86,6 +87,10 @@ test('site : plan du site, adresses canoniques et langues réciproques', () => {
   for (const [url, autres] of langues) for (const a of autres) assert.ok(langues.get(a)?.includes(url), `${url} et ${a}`);
 });
 
+test('site : « 1er janvier », pas « 1 janvier »', () => {
+  assert.deepEqual([enClair('2027-01-01'), enClair('2027-01-11'), enClair('2027-01-01', 'en')], ['1er\u00a0janvier\u00a02027', '11\u00a0janvier\u00a02027', '1\u00a0January\u00a02027']);
+});
+
 test('site : une image de partage à jour par page (sinon : node scripts/apercus.mjs)', () => {
   const empreintes = JSON.parse(lire('site', 'apercus.json'));
   for (const page of site.pages) {
@@ -99,18 +104,23 @@ test('site : une image de partage à jour par page (sinon : node scripts/apercus
 test('règles : chacune est expliquée, rangée dans une famille, et a son ancre sur le site', () => {
   assert.equal(URL_DOC, `${SITE}regles.html`);
   assert.deepEqual(Object.keys(EXPLICATIONS).sort(), Object.keys(CATALOGUE).sort());
+  assert.deepEqual(Object.keys(EXPLICATIONS_EN_LIGNE).sort(), Object.keys(EN_LIGNE).sort());
+  const toutes = [...Object.keys(CATALOGUE), ...Object.keys(EN_LIGNE)];
   for (const fichier of ['regles.html', 'en/rules.html']) {
     const ids = new Set(parse(html.get(fichier)).querySelectorAll('[id]').map((e) => e.getAttribute('id')));
-    for (const id of Object.keys(CATALOGUE)) assert.ok(ids.has(ancre(id)), `${fichier}#${ancre(id)}`);
+    for (const id of toutes) assert.ok(ids.has(ancre(id)), `${fichier}#${ancre(id)}`);
   }
   const familles = new Set(FAMILLES.map((f) => f.id));
-  for (const id of Object.keys(CATALOGUE)) assert.ok(familles.has(id.split('/')[0]), id);
+  for (const id of toutes) assert.ok(familles.has(id.split('/')[0]), id);
 });
 
 test('nombre de règles : le même partout', () => {
   const n = Object.keys(CATALOGUE).length;
   for (const f of ['README.md', 'README.en.md']) for (const [tout, x] of lire(f).matchAll(/(\d+) (?:règles|rules)\b/g)) assert.equal(Number(x), n, `${f} : ${tout}`);
-  for (const f of ['llms.txt', 'llms-full.txt', 'index.html', 'en/index.html']) assert.match(fs.readFileSync(path.join(sortie, f), 'utf8'), new RegExp(`${n} (règles|rules)`), f);
+  for (const f of ['llms.txt', 'llms-full.txt', 'regles.html']) assert.match(fs.readFileSync(path.join(sortie, f), 'utf8'), new RegExp(`${n}[ \u00a0](règles|rules)`), f);
+  // En ligne, s'ajoutent les contrôles du serveur.
+  const tous = n + Object.keys(EN_LIGNE).length;
+  for (const f of ['llms.txt', 'llms-full.txt', 'index.html', 'en/index.html', 'regles.html', 'en/rules.html']) assert.match(fs.readFileSync(path.join(sortie, f), 'utf8'), new RegExp(`${tous}[ \u00a0](points|contrôles|checks)`), f);
 });
 
 test('étude : aucun nom de site, et des totaux qui se tiennent', () => {

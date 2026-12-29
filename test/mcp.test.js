@@ -19,20 +19,29 @@ async function lirePage(adresse) {
 
 const liens = async () => ({ problemes: [{ regle: 'liens/page-introuvable', niveau: 'alerte', ligne: 14, message: 'Lien cassé (erreur 404).', extrait: 'tarifs.html' }], verifiees: 3, trouvees: 9 });
 
+const lireSite = async (adresse) => {
+  if (!/durand/.test(adresse)) throw new Error('Site introuvable : vérifiez l’adresse.');
+  const url = 'https://www.menuiserie-durand.fr/';
+  const p = { regle: 'liens/page-introuvable', niveau: 'alerte', message: 'Lien cassé (erreur 404).', extrait: 'tarifs.html', fichier: url, ligne: 1, endroits: [{ fichier: url, ligne: 1 }, { fichier: `${url}contact`, ligne: 1 }] };
+  const s = { regle: 'en-ligne/php-perime', niveau: 'avertissement', message: 'Le site tourne avec PHP 7.4.', fichier: url, ligne: null };
+  return { url, total: { alerte: 1, avertissement: 1, info: 0 }, problemes: [p, s], note: '2 pages relues.', vus: ['Certificat valable'], sources: { [url]: '<a href="tarifs.html">Tarifs</a>' } };
+};
+const chercher = async (numero) => ({ numero, trouvee: true, nom: 'DURAND', active: true, adresse: '1 RUE X', siege: null, etablissementFerme: null });
+
 async function connecter(mode) {
   const { creerGestionnaire } = await import('../serveur/mcp.js');
   const { Client, StreamableHTTPClientTransport } = await import('@modelcontextprotocol/client');
-  const repondre = creerGestionnaire({ lirePage, liens });
+  const repondre = creerGestionnaire({ lirePage, liens, lireSite, chercher });
   const client = new Client({ name: 'test', version: '1.0.0' }, { versionNegotiation: { mode } });
   await client.connect(new StreamableHTTPClientTransport(new URL(ADRESSE), { fetch: (url, init) => repondre(new Request(url, init)) }));
   return { client, repondre };
 }
 
 for (const mode of ['legacy', 'auto']) {
-  test(`mcp (${mode}) : six outils en lecture seule, décrits et bornés`, { skip }, async () => {
+  test(`mcp (${mode}) : sept outils en lecture seule, décrits et bornés`, { skip }, async () => {
     const { client } = await connecter(mode);
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map((t) => t.name).sort(), ['adresse_hebergeur', 'controler_html', 'controler_page', 'corriger_typographie', 'modele_mentions_legales', 'verifier_siret']);
+    assert.deepEqual(tools.map((t) => t.name).sort(), ['adresse_hebergeur', 'controler_html', 'controler_page', 'controler_site', 'corriger_typographie', 'modele_mentions_legales', 'verifier_siret']);
     for (const t of tools) {
       assert.equal(t.annotations.readOnlyHint, true, t.name);
       assert.match(t.description, /^Use this/, t.name);
@@ -62,6 +71,19 @@ for (const mode of ['legacy', 'auto']) {
   });
 }
 
+test('mcp : un site entier, une faute répétée comptée une fois, ce qui est en ordre', { skip }, async () => {
+  const { client } = await connecter('auto');
+  const { structuredContent: r, content } = await client.callTool({ name: 'controler_site', arguments: { adresse: 'www.menuiserie-durand.fr' } });
+  assert.deepEqual(r.total, { alertes: 1, a_verifier: 1, conseils: 0 });
+  assert.equal(r.problemes[0].exemples[0].pages, 2);
+  assert.match(r.problemes[1].detail, /regles\.html#en-lignephp-perime$/);
+  assert.deepEqual(r.en_ordre, ['Certificat valable']);
+  assert.match(content[0].text, /sur 2 pages.*\n[\s\S]*## En ordre\n- Certificat valable/);
+  assert.ok(!/page=1/.test(r.rapport));
+  assert.equal((await client.callTool({ name: 'controler_site', arguments: { adresse: 'www.absent.fr' } })).isError, true);
+  await client.close();
+});
+
 test('mcp : code HTML, SIRET, typographie, hébergeurs, modèle de mentions', { skip }, async () => {
   const { client } = await connecter('auto');
   const appeler = async (name, args) => (await client.callTool({ name, arguments: args })).structuredContent;
@@ -69,7 +91,10 @@ test('mcp : code HTML, SIRET, typographie, hébergeurs, modèle de mentions', { 
   assert.equal(code.problemes.find((p) => p.regle === 'images/alt-absent').exemples[0].code, '<img src="a.jpg">');
   assert.equal(code.rapport, undefined);
 
-  assert.equal((await appeler('verifier_siret', { numero: '732 829 320 00074' })).valide, true);
+  const siret = await appeler('verifier_siret', { numero: '732 829 320 00074' });
+  assert.equal(siret.valide, true);
+  assert.deepEqual(siret.entreprise, { trouvee: true, nom: 'DURAND', active: true, adresse: '1 RUE X' });
+  assert.match(siret.explication, /DURAND : entreprise en activité/);
   assert.equal((await appeler('verifier_siret', { numero: '732 829 320 00075' })).valide, false);
   assert.equal((await appeler('verifier_siret', { numero: '123' })).type, 'inconnu');
 

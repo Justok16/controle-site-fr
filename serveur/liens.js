@@ -3,21 +3,20 @@
 import { lirePage } from '../src/page.js';
 import { estCache } from '../src/nom.js';
 import { POIDS_MAX } from '../src/regles/images.js';
-import { adresseSure, AGENT } from '../api/page.js';
+import { hote, interroger } from './reseau.js';
 
 const MAX_LIENS = 30;
 const MAX = 50;
 const BUDGET = 6000; // au-delà, le rapport part avec ce qui a été vérifié
 const PARALLELE = 8;
-const SORTES = [
+export const SORTES = [
   ['a[href]', 'href', { regle: 'liens/page-introuvable', message: 'Lien cassé : la page ou le fichier n’existe pas' }],
   ['img[src]', 'src', { regle: 'images/fichier-absent', message: 'Le fichier de l’image est introuvable' }],
   ['link[rel~="stylesheet"], link[rel~="icon"]', 'href', { regle: 'liens/fichier-introuvable', message: 'Fichier appelé par la page mais introuvable' }],
   ['script[src]', 'src', { regle: 'liens/fichier-introuvable', message: 'Fichier appelé par la page mais introuvable' }],
 ];
 // Ouvrir ces adresses ferait quelque chose (vider un panier, fermer une session). « /cdn-cgi/ » : adresses e-mail cachées par Cloudflare, jamais ouvertes telles quelles.
-const A_NE_PAS_OUVRIR = /\/cdn-cgi\/|\/(?:logout|deconnexion|wp-login|wp-admin)\b|[?&](?:add-to-cart|remove_item|action|logout|delete)=/i;
-const hote = (url) => url.hostname.toLowerCase().replace(/^www\./, '');
+export const A_NE_PAS_OUVRIR = /\/cdn-cgi\/|\/(?:logout|deconnexion|wp-login|wp-admin)\b|[?&](?:add-to-cart|remove_item|action|logout|delete)=/i;
 
 /** Les adresses du site citées par la page : Map adresse → { sorte, ligne, extrait, fois }. Les liens d'abord. */
 export function adressesDuSite(html, base) {
@@ -39,22 +38,7 @@ export function adressesDuSite(html, base) {
   return trouvees;
 }
 
-/** Suit les redirections du même site, en revérifiant chacune. Rend { code, taille }. */
-async function interroger(adresse, methode, signal) {
-  let url = await adresseSure(adresse);
-  const depart = hote(url);
-  for (let saut = 0; saut < 5; saut++) {
-    const reponse = await fetch(url, { method: methode, redirect: 'manual', signal, headers: { 'user-agent': AGENT, accept: '*/*', 'accept-language': 'fr' } });
-    await reponse.body?.cancel().catch(() => {});
-    const suite = reponse.headers.get('location');
-    if (reponse.status < 300 || reponse.status >= 400 || !suite) return { code: reponse.status, taille: Number(reponse.headers.get('content-length')) || 0 };
-    url = await adresseSure(new URL(suite, url).href);
-    if (hote(url) !== depart) return { code: 200, taille: 0 }; // le lien mène ailleurs : il n'est pas cassé
-  }
-  return { code: 0, taille: 0 };
-}
-
-const disparue = (r) => r?.code === 404 || r?.code === 410;
+export const disparue = (r) => r?.code === 404 || r?.code === 410;
 
 /**
  * Rend { problemes, verifiees, trouvees }. Un lien n'est dit cassé que si le site répond deux fois « 404 » ou « 410 » :

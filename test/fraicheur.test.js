@@ -19,7 +19,8 @@ test('sources officielles : mot présent, mot disparu, page supprimée, page ill
 
 test('sources officielles : chaque page du site qui en dépend existe et cite la source', () => {
   const { liste } = JSON.parse(fs.readFileSync(new URL('../site/sources.json', import.meta.url), 'utf8'));
-  for (const s of liste) assert.ok(fs.readFileSync(new URL(`../site/pages/${s.page}`, import.meta.url), 'utf8').includes(s.source), s.nom);
+  const lire = (page) => fs.readFileSync(new URL(page.includes('/') ? `../${page}` : `../site/pages/${page}`, import.meta.url), 'utf8');
+  for (const s of liste) assert.ok(lire(s.page).includes(s.source), s.nom);
 });
 
 test('annuaire MCP : fiche à jour, en retard, retirée, absente, annuaire en panne', async () => {

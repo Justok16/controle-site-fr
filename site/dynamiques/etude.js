@@ -54,7 +54,7 @@ export function jeuDeDonnees(e, langue, page) {
   };
 }
 
-export default ({ etude: e, nbRegles }) => {
+export default ({ etude: e, nbControles }) => {
   const { mentions: m, telephone: t, images: i, analyses: n, sitesParRegle: s } = e;
   const p = pourCent;
   const contenu = `<div class="reponse"><p>Sur ${nombre(n)} sites d’entreprises RGE tirés au hasard, <strong>${p(n - e.alertes.sansAlerte, n)} % ont au moins une erreur à corriger sans attendre</strong> sur leur page d’accueil, avec 2 alertes sur le site médian. ${p(m.sansTrace, n)} % n’y affichent aucune mention légale. Parmi les pages qui citent la loi, ${p(m.citentArticle6, m.citentLaLoi)} % citent un article remplacé en mai 2024.</p></div>
@@ -85,7 +85,7 @@ ${barre(p(s['liens/texte-vague'], n), 'Un lien « cliquez ici » ou « en savoir
 ${barre(p(s['images/alt-vide-dans-lien'], n), 'Une image-lien au texte alternatif vide')}
 ${barre(p(s['liens/http'], n), 'Un lien non sécurisé, en http://')}
 </ul>
-<p>Le détail et la correction de chacune : <a href="regles.html">les ${nbRegles} règles expliquées</a>.</p>
+<p>Le détail et la correction de chacune : <a href="regles.html">les ${nbControles} contrôles expliqués</a>.</p>
 
 <h2>Accessibilité et téléphone</h2>
 <p>${p(i.sitesConcernes, n)} % des sites montrent au moins une image sans texte alternatif. À l’échelle des images, l’oubli est plus rare : ${nombre(i.sansAlt)} sur ${nombre(i.total)}, soit ${p(i.sansAlt, i.total)} %. ${p(s['formulaires/champ-sans-nom'], n)} % des sites ont un champ de formulaire sans étiquette, et ${p(s['accessibilite/zoom-bloque'], n)} % interdisent d’agrandir le texte sur téléphone.</p>

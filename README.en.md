@@ -10,9 +10,13 @@ One command, zero configuration: the tool reads every HTML page in a folder and 
 
 It is built for small business websites — craftspeople, shops, associations — where every detail shows. Reports are written in plain French, because the people who fix these sites usually speak French.
 
-**No install needed:** the [online version](https://controle-site-fr.vercel.app/) (in French) checks a public page from its address, or a whole folder that never leaves your computer.
+**No install needed:** the [online version](https://controle-site-fr.vercel.app/) (in French) checks a whole live site from its address (pages, links, server, company number), or a folder that never leaves your computer.
 
 [![Online version home page: a proof sheet corrected in red pencil](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site-fr.vercel.app/)
+
+The report shows every page as a thumbnail, with a pencil mark at the height of each mistake:
+
+![Report on a sample site: seven page thumbnails, then a summary by topic](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
 
 See also [all 71 rules with fixes](https://controle-site-fr.vercel.app/en/rules.html) and [what we found on 1,076 real French trade websites](https://controle-site-fr.vercel.app/en/study.html).
 
@@ -36,7 +40,7 @@ A public MCP server exposes the same checks to AI assistants. It is listed in th
 https://controle-site-fr.vercel.app/mcp
 ```
 
-In Claude Code: `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Six tools: `controler_page` (check a live URL, its links included), `controler_html`, `modele_mentions_legales` (legal notice template), `adresse_hebergeur` (hosting provider address), `verifier_siret`, `corriger_typographie`. [Step-by-step guide](https://controle-site-fr.vercel.app/assistants-ia.html) (in French).
+In Claude Code: `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Seven tools: `controler_site` (check a whole live site), `controler_page` (one live page, its links included), `controler_html`, `modele_mentions_legales` (legal notice template), `adresse_hebergeur` (hosting provider address), `verifier_siret`, `corriger_typographie`. [Step-by-step guide](https://controle-site-fr.vercel.app/assistants-ia.html) (in French).
 
 ## What is checked
 
