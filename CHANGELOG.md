@@ -1,5 +1,23 @@
 # Journal des versions
 
+## Non publié
+
+Version testée sur la page d’accueil de 1 167 vrais sites d’artisans français (tirés au hasard dans la liste publique RGE de l’ADEME, robots.txt respecté). Chaque fausse alerte trouvée est devenue un test (`test/sites-reels.test.js`).
+
+- **Plantage corrigé** : une ancre mal encodée (`<a href="#100%">`) arrêtait tout le contrôle.
+- `vie-privee/traceur-sans-consentement` : 141 accusations à tort en moins sur 289. Les bandeaux Cookie Notice, CookieYes, Complianz, Moove GDPR, Betheme, WP GDPR Compliance, Drupal, Contao, Joomla, PrestaShop, Jimdo, Tilda et les bandeaux faits maison sont reconnus. Le conseil précise qu’un bandeau chargé par Google Tag Manager est invisible pour l’outil.
+- `liens/telephone` : `tel:05%2045…` et `tel://…`, que les téléphones savent lire, sont acceptés. Messages précis pour un lien d’appel vide et pour « +05… » (indicatif de pays manquant).
+- `liens/sans-nom`, `images/alt-vide-dans-lien`, `accessibilite/bouton-sans-nom` : même calcul du nom accessible partout (`aria-labelledby`, nom porté par un élément intérieur), éléments cachés ignorés, un seul signalement par problème.
+- `images/src-vide` : les images à chargement différé (`data-src`, `srcset`…) ne sont plus signalées ; leur fichier est maintenant vérifié.
+- `liens/ancre-absente` et `liens/vide` : ancres de scripts (Elementor, `#!`, `#0`, `#:~:text=`) et liens qui servent de boutons laissés de côté.
+- `liens/courriel` : plusieurs destinataires et « partager par e-mail » sans destinataire acceptés (RFC 6068).
+- `page/encodage` : `charset` trouvé même après une autre balise `http-equiv` (18 fausses alertes sur 27). `page/description`, `page/telephone` et `noindex` : noms de balises en majuscules reconnus.
+- `page/h1` : un titre principal jamais refermé est annoncé comme tel, au lieu de « aucun titre ».
+- `referencement/canonique-multiple` : la même adresse répétée n’est plus signalée ; seules des adresses différentes se contredisent.
+- `typo/espace-apres-guillemet` : seulement quand l’espace manque ; une espace ordinaire devient un conseil `typo/espace-insecable`, comme devant « ! ». Balise `<?xml ?>` et code collé dans le texte ignorés.
+- `brouillon/texte-oublie` : l’étiquette de formulaire « Nom de l’entreprise » et les codes « AB-XXXX » ne sont plus pris pour des oublis.
+- `formulaires/donnees-personnelles` : recherche reconnue par son champ ou son adresse ; politique nommée « privacy » ou « protection des données » acceptée. `telephone/non-cliquable` : les numéros de fax sont ignorés.
+
 ## 0.12.1 — 10 décembre 2026
 
 - Dépôt : chaque version publiée a maintenant sa release GitHub, créée automatiquement avec l’archive npm et son attestation de provenance signée (Sigstore, fichier `.sigstore.json`), vérifiable avec `gh attestation verify`. Le paquet npm est publié avec sa provenance (`npm publish --provenance`).

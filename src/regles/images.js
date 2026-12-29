@@ -2,28 +2,44 @@
 import fs from 'node:fs';
 import { imageSize } from 'image-size';
 import { cheminLocal } from '../chemins.js';
+import { estCache, nomAccessible } from '../nom.js';
 
 const POIDS_MAX = 500 * 1024;
+
+/** Adresse d'une image à chargement différé : un script la recopie dans src quand l'image arrive à l'écran. */
+function adresseDifferee(img) {
+  for (const nom of ['data-src', 'data-lazy-src', ...Object.keys(img.attributes).filter((a) => /^data-/i.test(a))]) {
+    const valeur = (img.getAttribute(nom) || '').trim();
+    if (/^[^{}<>]+\.(?:jpe?g|png|webp|avif|gif|svg)(?:[?#]|$)/i.test(valeur)) return valeur;
+  }
+  return '';
+}
+
+/** Une autre adresse que src est prévue (srcset, data-srcset, data-src…), ou un script gère l'image (onerror). */
+const autreAdresse = (img) => img.hasAttribute('onerror') || Object.keys(img.attributes).some((nom) => nom.toLowerCase() !== 'src' && /src/i.test(nom) && img.getAttribute(nom)?.trim());
 
 export default {
   nom: 'images',
   page(page, signaler, contexte) {
     for (const img of page.tous('img')) {
       const ligne = page.ligne(img);
-      const src = (img.getAttribute('src') || '').trim();
+      const src = (img.getAttribute('src') || '').trim() || adresseDifferee(img);
+      const cachee = estCache(img);
       const alt = img.getAttribute('alt');
-      const decorative = img.getAttribute('role') === 'presentation' || img.getAttribute('aria-hidden') === 'true';
+      const parent = img.parentNode;
 
-      if (alt === undefined || alt === null) {
+      if (cachee) {
+        // Image cachée : un lecteur d'écran ne la lit pas.
+      } else if ((alt === undefined || alt === null) && !img.getAttribute('aria-label') && !img.getAttribute('aria-labelledby')) {
         signaler({ regle: 'images/alt-absent', niveau: 'alerte', ligne, message: 'Image sans texte alternatif (attribut alt).', extrait: src, aide: 'Décrire l’image en quelques mots, ou alt="" si elle est purement décorative.' });
-      } else if (!alt.trim() && !decorative && img.parentNode?.rawTagName?.toLowerCase() === 'a' && !img.parentNode.text.trim()) {
+      } else if (!alt?.trim() && parent?.rawTagName?.toLowerCase() === 'a' && parent.hasAttribute('href') && !nomAccessible(parent)) {
         signaler({ regle: 'images/alt-vide-dans-lien', niveau: 'alerte', ligne, message: 'Image seule dans un lien, avec un texte alternatif vide : le lien n’a pas de nom.', extrait: src });
-      } else if (/\.(?:jpe?g|png|webp|gif|avif)$/i.test(alt.trim()) || /^(?:image|photo|img|picture)\s*\d*$/i.test(alt.trim())) {
+      } else if (/\.(?:jpe?g|png|webp|gif|avif)$/i.test(alt?.trim()) || /^(?:image|photo|img|picture)\s*\d*$/i.test(alt?.trim())) {
         signaler({ regle: 'images/alt-inutile', niveau: 'avertissement', ligne, message: 'Le texte alternatif ne décrit pas l’image.', extrait: alt });
       }
 
       if (!src) {
-        signaler({ regle: 'images/src-vide', niveau: 'alerte', ligne, message: 'Image sans adresse (attribut src vide).' });
+        if (!cachee && !autreAdresse(img)) signaler({ regle: 'images/src-vide', niveau: 'alerte', ligne, message: 'Image sans adresse (attribut src vide).' });
         continue;
       }
       const style = img.getAttribute('style') || '';

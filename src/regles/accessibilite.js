@@ -1,25 +1,14 @@
 // Accessibilité : contrôles complémentaires, rattachés aux critères WCAG 2.2 (et donc au RGAA).
 
-const LANGUE_VALIDE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
+import { estCache, nomAccessible } from '../nom.js';
 
-function nomAccessible(element) {
-  const texte = (element.text || '').replace(/\s+/g, ' ').trim();
-  return (
-    texte ||
-    element.getAttribute('aria-label')?.trim() ||
-    element.getAttribute('aria-labelledby')?.trim() ||
-    element.getAttribute('title')?.trim() ||
-    element.querySelector('img[alt]')?.getAttribute('alt')?.trim() ||
-    element.querySelector('svg title')?.text?.trim() ||
-    ''
-  );
-}
+const LANGUE_VALIDE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
 
 export default {
   nom: 'accessibilite',
   page(page, signaler) {
     // Zoom bloqué (WCAG 1.4.4) : user-scalable=no ou maximum-scale trop bas.
-    const viewport = page.un('meta[name="viewport"]');
+    const viewport = page.un('meta[name="viewport" i]');
     if (viewport) {
       const contenu = (viewport.getAttribute('content') || '').toLowerCase().replace(/\s+/g, '');
       const max = /maximum-scale=([\d.]+)/.exec(contenu);
@@ -38,7 +27,7 @@ export default {
 
     // Boutons sans nom (WCAG 4.1.2).
     for (const bouton of page.tous('button, [role="button"]')) {
-      if (bouton.getAttribute('aria-hidden') === 'true' || bouton.hasAttribute('hidden')) continue;
+      if (estCache(bouton)) continue;
       if (!nomAccessible(bouton)) {
         signaler({ regle: 'accessibilite/bouton-sans-nom', niveau: 'alerte', ligne: page.ligne(bouton), message: 'Bouton sans texte : un lecteur d’écran annonce seulement « bouton ».', aide: 'Ajouter un texte visible ou aria-label="…" (WCAG 4.1.2).' });
       }
@@ -57,7 +46,7 @@ export default {
 
     // Cadres sans titre (WCAG 4.1.2) : cartes, vidéos intégrées…
     for (const cadre of page.tous('iframe')) {
-      if (cadre.getAttribute('aria-hidden') === 'true') continue;
+      if (estCache(cadre)) continue;
       if (!(cadre.getAttribute('title') || cadre.getAttribute('aria-label') || '').trim()) {
         signaler({ regle: 'accessibilite/cadre-sans-titre', niveau: 'avertissement', ligne: page.ligne(cadre), message: 'Cadre intégré (<iframe>) sans titre : on ne sait pas ce qu’il contient.', extrait: cadre.getAttribute('src'), aide: 'Ajouter title="Plan d’accès" ou title="Vidéo de présentation" (WCAG 4.1.2).' });
       }

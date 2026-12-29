@@ -33,7 +33,8 @@ export function lirePage(html, fichier = 'page.html') {
     for (const enfant of noeud.childNodes) {
       if (enfant.nodeType === 3) {
         if (ignore || /^\s*<!doctype\b[^>]*>\s*$/i.test(enfant.rawText)) continue; // la ligne <!doctype html> n'est pas du texte
-        const texte = he.decode(enfant.rawText);
+        // Une balise « <?xml … ?> » égarée dans la page (image SVG collée, vieux gabarit) n'est pas affichée non plus.
+        const texte = he.decode(enfant.rawText.replace(/<\?[^>]*>/g, ' '));
         if (texte.trim()) textes.push({ texte, noeud: enfant, parent: noeud });
       } else if (enfant.nodeType === 1) {
         const nom = (enfant.rawTagName || '').toLowerCase();
@@ -115,7 +116,7 @@ export function resumerPage(page) {
     titre: (page.un('title')?.text || '').replace(/\s+/g, ' ').trim(),
     h1,
     h1h2: page.un('h1, h2')?.text || '',
-    robots: page.un('meta[name="robots"]')?.getAttribute('content') || '',
+    robots: page.un('meta[name="robots" i]')?.getAttribute('content') || '',
     liens: [...new Set(liens.map((a) => a.getAttribute('href').trim()))],
     lienMentions: liens.some((a) => /mentions[-_ ]?l[eé]gales/i.test(`${a.getAttribute('href')} ${a.text}`)),
     telephone: liens.some((a) => /^tel:/i.test(a.getAttribute('href').trim())),

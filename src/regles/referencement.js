@@ -58,7 +58,7 @@ function candidats(chemin) {
 }
 
 export function horsIndex(page) {
-  return /noindex/i.test(page.robots ?? page.un('meta[name="robots"]')?.getAttribute('content') ?? '') || /^(?:404|403|500)\.html?$/i.test(path.posix.basename(page.fichier));
+  return /noindex/i.test(page.robots ?? page.un('meta[name="robots" i]')?.getAttribute('content') ?? '') || /^(?:404|403|500)\.html?$/i.test(path.posix.basename(page.fichier));
 }
 
 /** Code de langue accepté par Google dans hreflang : « fr », « fr-BE », « zh-Hant-TW » ou « x-default ». */
@@ -116,10 +116,13 @@ const rels = (element) => (element.getAttribute('rel') || '').toLowerCase().spli
 export default {
   nom: 'referencement',
   page(page, signaler) {
-    // Adresse canonique : une seule, complète (https://…). Plusieurs : Google les ignore toutes.
-    const canoniques = page.tous('link[rel]').filter((l) => rels(l).includes('canonical'));
+    // Adresse canonique : une seule, complète (https://…). Plusieurs adresses différentes : Google les ignore toutes.
+    // La même adresse écrite deux fois (thème + extension WordPress) ne se contredit pas : rien à signaler, comme dans Lighthouse.
+    const toutes = page.tous('link[rel]').filter((l) => rels(l).includes('canonical'));
+    const cle = (l) => (l.getAttribute('href') || '').trim().replace(/^(https?:\/\/[^/?#]+)$/i, '$1/');
+    const canoniques = toutes.filter((l, i) => toutes.findIndex((autre) => cle(autre) === cle(l)) === i);
     for (const lien of canoniques.slice(1)) {
-      signaler({ regle: 'referencement/canonique-multiple', niveau: 'avertissement', ligne: page.ligne(lien), message: 'Plusieurs adresses canoniques dans la page : Google les ignore toutes.', extrait: lien.getAttribute('href') || '', aide: 'Garder une seule balise <link rel="canonical">. https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls' });
+      signaler({ regle: 'referencement/canonique-multiple', niveau: 'avertissement', ligne: page.ligne(lien), message: 'Plusieurs adresses canoniques différentes dans la page : Google les ignore toutes.', extrait: lien.getAttribute('href') || '', aide: 'Garder une seule balise <link rel="canonical">. https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls' });
     }
     if (canoniques.length === 1) {
       const adresse = (canoniques[0].getAttribute('href') || '').trim();

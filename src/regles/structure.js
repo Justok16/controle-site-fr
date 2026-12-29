@@ -1,6 +1,10 @@
 // Langue, titre, description, affichage sur téléphone, titres de page.
 import { horsIndex } from './referencement.js';
 
+/** <h1> présent dans le code mais absent de l'arbre : la balise n'est pas refermée. */
+const H1_OUVERT = /<h1[\s>]/i;
+const HORS_PAGE = /<!--[\s\S]*?-->|<(script|style|noscript|template|textarea)\b[\s\S]*?<\/\1\s*>/gi;
+
 export default {
   nom: 'page',
   page(page, signaler) {
@@ -8,10 +12,10 @@ export default {
     if (!page.langue) {
       signaler({ regle: 'page/langue', niveau: 'alerte', ligne: 1, message: 'La balise <html> n’a pas d’attribut lang.', aide: 'Écrire <html lang="fr"> : les lecteurs d’écran et Google en ont besoin.' });
     }
-    if (!page.un('meta[charset]') && !/charset=/i.test(page.un('meta[http-equiv]')?.getAttribute('content') || '')) {
+    if (!page.un('meta[charset]') && !page.tous('meta[http-equiv]').some((m) => /charset=/i.test(m.getAttribute('content') || ''))) {
       signaler({ regle: 'page/encodage', niveau: 'avertissement', ligne: 1, message: 'Encodage non déclaré : les accents peuvent s’afficher de travers.', aide: 'Ajouter <meta charset="utf-8"> au début de <head>.' });
     }
-    if (!page.un('meta[name="viewport"]')) {
+    if (!page.un('meta[name="viewport" i]')) {
       signaler({ regle: 'page/telephone', niveau: 'alerte', ligne: 1, message: 'Pas de balise viewport : la page s’affichera en tout petit sur téléphone.', aide: 'Ajouter <meta name="viewport" content="width=device-width, initial-scale=1">.' });
     }
 
@@ -23,7 +27,7 @@ export default {
       signaler({ regle: 'page/titre-long', niveau: 'info', ligne: page.ligne(titre), message: `Titre de ${texteTitre.length} caractères : Google le coupe vers 60.`, extrait: texteTitre });
     }
 
-    const description = page.un('meta[name="description"]');
+    const description = page.un('meta[name="description" i]');
     const texteDescription = (description?.getAttribute('content') || '').trim();
     // La description ne sert qu'à Google : inutile sur une page qu'il ne doit pas lire (noindex, page d'erreur).
     if (horsIndex(page)) {
@@ -35,7 +39,9 @@ export default {
     }
 
     const h1 = page.tous('h1');
-    if (h1.length === 0) {
+    if (h1.length === 0 && H1_OUVERT.test(page.html.replace(HORS_PAGE, ''))) {
+      signaler({ regle: 'page/h1', niveau: 'avertissement', ligne: 1, message: 'Le titre principal (<h1>) n’est jamais refermé : tout ce qui suit est lu comme un titre.', aide: 'Ajouter </h1> à la fin du titre.' });
+    } else if (h1.length === 0) {
       signaler({ regle: 'page/h1', niveau: 'avertissement', ligne: 1, message: 'Aucun titre principal (<h1>) dans la page.' });
     } else if (h1.length > 1) {
       signaler({ regle: 'page/h1-multiple', niveau: 'info', ligne: page.ligne(h1[1]), message: `${h1.length} titres principaux (<h1>) : un seul suffit.` });

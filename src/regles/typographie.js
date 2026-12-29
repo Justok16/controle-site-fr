@@ -42,6 +42,19 @@ export default {
       // « texte : espace insécable après le guillemet ouvrant.
       const ouvrant = new RegExp(`«(?![${INSECABLE}])`, 'gu');
       while ((m = ouvrant.exec(texte))) {
+        const suite = texte.slice(m.index + 1);
+        if (!suite) continue; // le texte continue dans une autre balise : « <strong>…
+        if (/^\s/.test(suite)) {
+          signaler({
+            regle: 'typo/espace-insecable',
+            niveau: 'info',
+            ligne,
+            message: 'Espace ordinaire après « « » : le guillemet peut se retrouver seul en fin de ligne.',
+            extrait: extrait(texte, m.index),
+            aide: 'Écrire «&nbsp;texte&nbsp;».',
+          });
+          continue;
+        }
         signaler({
           regle: 'typo/espace-apres-guillemet',
           niveau: 'avertissement',
@@ -53,8 +66,9 @@ export default {
       }
 
       // "texte" : guillemets droits.
-      const droits = /"[^"\n]{1,200}"/gu;
+      const droits = /(=?)"[^"\n]{1,200}"/gu;
       while ((m = droits.exec(texte))) {
+        if (m[1]) continue; // attribut="…" : du code collé dans le texte, pas une citation
         signaler({
           regle: 'typo/guillemets-droits',
           niveau: 'info',

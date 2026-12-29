@@ -19,6 +19,13 @@ export const TRACEURS = [
 /** Outils de gestion du consentement (CMP) courants, ou mode consentement de Google. */
 export const CONSENTEMENT = /tarteaucitron|axeptio|didomi|cookiebot|cookielaw\.org|onetrust|usercentrics|iubenda|klaro|cookieconsent|cookie-consent|complianz|quantcast|consensu\.org|sirdata|termly|cookieyes|cookie-script\.com|borlabs|osano|consentmanager|fundingchoicesmessages|trustcommander|commandersact|cookiefirst|gdprcookie|['"]consent['"]\s*,\s*['"]default['"]/i;
 
+/**
+ * Bandeau repéré dans le code de la page : extensions WordPress (CookieYes, Cookie Notice, Complianz, Moove GDPR, WP GDPR Compliance),
+ * Drupal, Contao, Joomla, PrestaShop, Jimdo, Tilda, ou bandeau fait maison (classe « cookie-banner », « rgpd-banner »…).
+ */
+export const BANDEAU =
+  /cookie[-_]?law|\bcky-|cookieyes|axeptio|\bcmplz\b|moove[-_]gdpr|mfn-gdpr|wpgdprc|cookiesdirective|cookiesck|cookies-(?:not-)?set\b|tildastatcookiegdpr|data-cookie-?(?:days|category|consent|settings|requires)|gestion[-_]cookies|\/cookies?(?:\.min)?\.js|(?:cookies?|consent|consentement|gdpr|rgpd)[-_]?(?:banner|bandeau|bar\b|notice|popup|modal|control|compliance|manager|choices?modal|paramsmodal|accept|actions|options)|(?:banner|bandeau|accept|refuse|allow)[-_]?(?:all[-_]?)?(?:cookies?|rgpd|gdpr)\b/i;
+
 /** Types de <script> qui ne sont pas exécutés (bloqués jusqu'au consentement par un outil comme tarteaucitron). */
 const SCRIPT_EXECUTE = /^(?:|text\/javascript|application\/javascript|module|text\/ecmascript)$/i;
 
@@ -28,7 +35,7 @@ export default {
     const scripts = page.tous('script');
     const tout = scripts.map((s) => `${s.getAttribute('src') || ''} ${s.rawText}`).join('\n');
     const attributsConsentement = scripts.some((s) => s.hasAttribute('data-cookieconsent') || s.hasAttribute('data-cookiecategory') || s.hasAttribute('data-category'));
-    if (CONSENTEMENT.test(tout) || attributsConsentement) return;
+    if (CONSENTEMENT.test(tout) || attributsConsentement || BANDEAU.test(page.html)) return;
 
     const vus = new Set();
     const verifier = (noeud, texte) => {
@@ -40,7 +47,7 @@ export default {
           niveau: 'avertissement',
           ligne: page.ligne(noeud),
           message: `Traceur ${nom} chargé sans outil de consentement aux cookies repéré sur la page.`,
-          aide: 'Les cookies de mesure d’audience, de publicité et des réseaux sociaux ne peuvent être déposés qu’après l’accord du visiteur (loi Informatique et Libertés, art. 82 ; voir cnil.fr). Ajoutez un bandeau de consentement (par exemple tarteaucitron.js, libre et gratuit) ou un outil de mesure exempté.',
+          aide: 'Les cookies de mesure d’audience, de publicité et des réseaux sociaux ne peuvent être déposés qu’après l’accord du visiteur (loi Informatique et Libertés, art. 82 ; voir cnil.fr). Ajoutez un bandeau de consentement (par exemple tarteaucitron.js, libre et gratuit) ou un outil de mesure exempté. Si votre bandeau est chargé par Google Tag Manager, l’outil ne peut pas le voir : vérifiez-le dans un navigateur.',
           extrait: nom,
         });
       }
