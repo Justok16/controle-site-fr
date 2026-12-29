@@ -71,9 +71,3 @@ test('à jour : l’ancienne adresse renvoie chaque page à la nouvelle, sans to
   assert.equal(aller('/apercus/index.png'), `${SITE}apercus/index.png`);
   for (const reste of ['/mcp', '/api/site', '/api/mcp', '/google360237d9edfa9282.html', '/28e3d5a18c004ed9b507f2ebdeb7fc45.txt']) assert.equal(aller(reste), null, reste);
 });
-
-test('preuves de propriété Google : gardées sur l’accueil et à la racine', () => {
-  const lire = (f) => fs.readFileSync(new URL(`../web/${f}`, import.meta.url), 'utf8');
-  assert.match(lire('index.html'), /<meta name="google-site-verification" content="[\w-]{43}">/);
-  assert.match(lire('google360237d9edfa9282.html'), /^google-site-verification: google360237d9edfa9282\.html/);
-});

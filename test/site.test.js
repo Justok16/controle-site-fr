@@ -37,6 +37,11 @@ test('site : aucun problème selon notre propre outil', () => {
   assert.deepEqual(problemes.map((p) => `${p.fichier}:${p.ligne} ${p.regle} ${p.extrait || ''}`), []);
 });
 
+test('site : preuves de propriété Google gardées sur l’accueil et à la racine', () => {
+  assert.match(html.get('index.html'), /<meta name="google-site-verification" content="[\w-]{43}">/);
+  assert.match(fs.readFileSync(path.join(sortie, 'google360237d9edfa9282.html'), 'utf8'), /^google-site-verification: google360237d9edfa9282\.html/);
+});
+
 test('site : titres et descriptions uniques, à la bonne longueur', () => {
   const titres = new Set(), descriptions = new Set();
   for (const { chemin } of site.pages) {
