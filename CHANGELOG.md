@@ -1,5 +1,9 @@
 # Journal des versions
 
+## Non publié
+
+- Version en ligne et serveur pour assistants IA : un guide ou un générateur de mentions légales n’est plus pris pour les mentions légales du site. Trouvé en relisant notre propre site.
+
 ## 0.15.0 — 30 décembre 2026
 
 - **Nouvelle adresse : [controle-site.dig16.fr](https://controle-site.dig16.fr/)**, sans « .html » à la fin des pages. L’ancienne y renvoie. Le serveur pour assistants IA garde la sienne : rien à changer dans votre assistant.

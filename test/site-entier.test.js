@@ -12,6 +12,7 @@ import { CATALOGUE } from '../src/catalogue.js';
 import { creerReleve, fusionner, nomDePage } from '../site/scripts/communs/relire-site.js';
 import { enCsv, enTexte } from '../site/scripts/communs/liens-texte.js';
 import { phraseEntreprise } from '../site/scripts/communs/entreprise.js';
+import { estPageDeMentions } from '../site/scripts/communs/lien-mentions.js';
 
 const BASE = 'https://www.menuiserie-durand.fr';
 const MENU = '<nav><a href="/">Accueil</a> <a href="/tarifs">Tarifs</a> <a href="/blog/2024/article">Blog</a> <a href="/disparue">Atelier</a> <a href="/mentions-legales">Mentions légales</a></nav>';
@@ -202,4 +203,15 @@ test('rapport : endroits réunis, tableau sans formule cachée', () => {
   assert.ok(csv.includes('"\'=HYPERLINK(""http://mal"")"'));
   assert.equal(csv.trim().split('\r\n').length, 3);
   assert.match(enTexte(casses), /^Erreur 404 : https:\/\/a\.fr\/x\n {2}- https:\/\/a\.fr\/ .*\n\nSite disparu : https:\/\/b\.fr\//);
+});
+
+test('mentions légales : la vraie page passe avant un guide ou un générateur qui en parle', () => {
+  const lien = (...liens) => moteur.lienMentions(liens.map(([href, texte]) => `<a href="${href}">${texte}</a>`).join(' '), 'https://a.fr/');
+  assert.equal(lien(['generateur-mentions-legales', 'Mentions légales'], ['mentions-legales', 'Mentions légales']), 'https://a.fr/mentions-legales');
+  assert.equal(lien(['/blog/mentions-legales-obligatoires', 'Notre guide'], ['/fr/informations-legales.php', 'Infos']), 'https://a.fr/fr/informations-legales.php');
+  assert.equal(lien(['/a-propos', 'Mentions légales']), 'https://a.fr/a-propos');
+  assert.equal(lien(['/mentions-legales-et-confidentialite', 'Infos'], ['/contact', 'Contact']), 'https://a.fr/mentions-legales-et-confidentialite');
+  assert.equal(lien(['/contact', 'Contact']), null);
+  for (const oui of ['/mentions-legales', '/mentions-l%C3%A9gales/', '/legal', '/legal-notice.html', '/mentions_legales.php']) assert.ok(estPageDeMentions(decodeURIComponent(oui)), oui);
+  for (const non of ['/generateur-mentions-legales', '/mentions-legales-obligatoires', '/paralegal', '/legal/cookies']) assert.ok(!estPageDeMentions(non), non);
 });

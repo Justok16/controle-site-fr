@@ -1,12 +1,12 @@
 // Relit un site entier à partir d'une seule adresse : ses pages, tous ses liens (vers lui-même et vers les autres sites), son hébergement, son SIRET.
 // Le serveur est le facteur : il va chercher les pages et les envoie une à une. Les règles s'appliquent chez celui qui demande.
 // Un visiteur poli : il s'annonce, respecte robots.txt, lit quatre pages à la fois au plus, en nombre et en temps limités.
-import { lirePage, MENTIONS } from '../src/page.js';
+import { lirePage } from '../src/page.js';
 import { estCache } from '../src/nom.js';
 import { lirePlan } from '../src/regles/referencement.js';
 import { POIDS_MAX } from '../src/regles/images.js';
 import { enToutesLettres } from '../site/scripts/communs/dates.js';
-import { lienMentions } from '../site/scripts/communs/lien-mentions.js';
+import { estPageDeMentions, lienMentions } from '../site/scripts/communs/lien-mentions.js';
 import { chercherEntreprise, estHebergeur, numerosDe } from './annuaire.js';
 import { controlerHebergement, vitesse } from './hebergement.js';
 import { A_NE_PAS_OUVRIR, disparue, SORTES } from './liens.js';
@@ -165,7 +165,7 @@ export async function relireSite(demande, envoyer, { outils = OUTILS, signal: ar
       }
     }
     if (mentions && c === cle(mentions)) mentions = page.url;
-    if (/mentions?[-_]?l[eé]gales?|\/legal\b/i.test(decodeURI(page.url)) || (mentions && cle(mentions) === c) || MENTIONS.test(lirePage(page.texte).un('h1')?.text || '')) texteMentions += ` ${lirePage(page.texte).texteSuivi()}`;
+    if (estPageDeMentions(decodeURI(new URL(page.url).pathname)) || (mentions && cle(mentions) === c) || /^\s*(?:mentions|informations) l[ée]gales/i.test(lirePage(page.texte).un('h1')?.text || '')) texteMentions += ` ${lirePage(page.texte).texteSuivi()}`;
     for (const lien of liensDe(page.texte, page.url)) {
       const connu = liens.get(lien.adresse);
       const citation = { page: page.url, ligne: lien.ligne, extrait: lien.extrait, texte: lien.texte };
