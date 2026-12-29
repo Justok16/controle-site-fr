@@ -1,0 +1,47 @@
+// Une petite feuille corrigée au crayon rouge pour chaque sujet : dans la liste des guides, puis en haut de la page du guide.
+// Même papier, même marge et mêmes traits que la planche du rapport. Décor : cachée aux lecteurs d'écran.
+const T = (x, y, w, h = 1.6, c = 'v-t') => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx=".8"/>`;
+const lignes = (x, y, ...larges) => larges.map((w, i) => T(x, y + i * 4.2, w)).join('');
+const titre = (x, y, w) => T(x, y, w, 5.2, 'v-h');
+const mot = (x, y, taille, texte, classe = 'v-titre') => `<text class="${classe}" x="${x}" y="${y}" font-size="${taille}">${texte}</text>`;
+const trait = (d, w = 1.7) => `<path class="v-crayon" stroke-width="${w}" pathLength="1" d="${d}"/>`;
+const coche = (x, y, e = 1) => trait(`M${x} ${y}l${2.6 * e} ${3.4 * e} ${5.4 * e} ${-7.6 * e}`, 1.9);
+const main = (x, y, taille, texte) => mot(x, y, taille, texte, 'v-main');
+
+export const DESSINS = {
+  // Un formulaire qui se remplit, coché ligne à ligne.
+  generateur: titre(18, 14, 40) + [30, 48, 66].map((y, i) => `${T(18, y, [16, 22, 13][i])}<rect class="v-champ" x="18" y="${y + 4}" width="48" height="8" rx="1.2"/>${T(21, y + 7.3, [30, 24, 34][i], 1.6, 'v-e')}`).join('') + [38, 56, 74].map((y) => coche(68, y)).join('') + '<rect class="v-plein" x="18" y="88" width="26" height="9" rx="1.4"/>',
+  // La ligne qui manque dans la page.
+  obligatoires: titre(18, 14, 46) + lignes(18, 28, 56, 48) + lignes(18, 40, 52, 58) + main(24, 65, 9.5, 'manque') + trait('M17 62C15 52.5 34 51 50 51.5 68 52 75 56 73 62 71 69.5 50 71 36 70.5 24 70 18 68 17.300 60.5') + lignes(18, 80, 44, 54, 30),
+  // Trois statuts, trois pages.
+  exemples: `${[['EI', 14], ['Asso', 37], ['SASU', 60]].map(([nom, y]) => `${mot(18, y + 10, 9.5, nom)}${lignes(46, y + 2, 30, 22, 27)}<path class="v-regle" d="M18 ${y + 17}h58"/>`).join('')}${lignes(18, 86, 38, 30)}${coche(66, 89, 1.2)}`,
+  // Une adresse, comme sur une enveloppe.
+  hebergeur: titre(18, 14, 34) + '<rect class="v-champ" x="18" y="28" width="58" height="38" rx="1.5"/>' + '<rect class="v-plein" x="61" y="32" width="11" height="13" rx="1"/>' + lignes(23, 47, 26, 34, 22) + lignes(18, 76, 50, 56, 38) + trait('M58 47C56 38 58 30 66 30 75 30 76 38 74 46 72 50 62 50 58 46'),
+  // Le bandeau qu'on peut barrer.
+  cookies: titre(18, 14, 44) + '<rect class="v-image" x="18" y="25" width="58" height="26" rx="1.2"/>' + lignes(18, 57, 50, 38) + '<rect class="v-nuit" x="14" y="72" width="66" height="26" rx="1.5"/>' + T(19, 78, 40, 1.8, 'v-clair') + '<rect class="v-plein" x="19" y="85" width="22" height="8" rx="1.2"/><rect class="v-vide" x="45" y="85" width="22" height="8" rx="1.2"/>' + trait('M13 97C30 90 60 80 82 71', 2.2),
+  // Les cases de la liste.
+  liste: titre(18, 14, 36) + [28, 42, 56, 70, 84].map((y, i) => `<rect class="v-champ" x="18" y="${y}" width="8" height="8" rx="1.2"/>${T(31, y + 1.2, [40, 34, 44, 30, 38][i])}${T(31, y + 5.2, [28, 38, 22, 36, 18][i])}${i < 4 ? coche(19.5, y + 3.5) : ''}`).join(''),
+  // Le tiret : ce que l'image dit à qui ne la voit pas.
+  image: '<rect class="v-image" x="18" y="14" width="58" height="42" rx="1.2"/><path class="v-bois" d="M24 52V44h9v-8h9v-8h9v-8h12v32z"/>' + trait('M17 16C16 10 70 9 77 14 80 26 80 48 76 57 60 61 24 61 17 56 14 44 15 26 18 13') + main(18, 74, 9.5, 'Escalier') + main(18, 86, 9.5, 'en chêne') + lignes(18, 93, 48),
+  // L'espace qui retient le signe.
+  espace: titre(18, 14, 28) + mot(18.5, 45, 25, '15') + mot(58, 45, 25, '€') + trait('M41.5 39.5v7.5h12.5v-7.5', 2) + lignes(18, 62, 56, 50, 58, 34) + lignes(18, 84, 52, 28),
+  // La note ne dit pas tout.
+  outils: titre(18, 14, 40) + '<path class="v-arc" d="M25 58a22 22 0 1 1 44 0"/><path class="v-arc plein" pathLength="100" stroke-dasharray="84 100" d="M25 58a22 22 0 1 1 44 0"/>' + `<text class="v-titre" x="47" y="59" font-size="17" text-anchor="middle">100</text>` + main(20, 80, 9.5, 'et le reste ?') + lignes(18, 89, 54, 40),
+  // Une balise jamais fermée.
+  code: `<g class="v-code">${mot(18, 24, 8, '&lt;ul&gt;', 'v-code')}${mot(24, 37, 8, '&lt;li&gt;', 'v-code')}${mot(24, 50, 8, '&lt;p&gt;', 'v-code')}${mot(18, 76, 8, '&lt;/ul&gt;', 'v-code')}</g>${T(45, 32, 26)}${T(41, 45, 32)}${trait('M23 54q2-2.4 4 0t4 0 4 0 4 0')}${trait('M24 60h20', 1.3)}${main(47, 65, 8.5, '&lt;/li&gt;')}${lignes(18, 86, 50, 34)}`,
+  // Le lien qui mène à rien.
+  liens: titre(18, 14, 38) + lignes(18, 27, 54, 44) + mot(18, 63, 27, '404') + trait('M15 46C30 50 58 55 78 65', 2.2) + trait('M77 45C60 50 34 57 16 67', 2.2) + lignes(18, 77, 56, 48) + T(18, 86, 26, 1.8, 'v-l') + lignes(18, 91.5, 40),
+  // Quatorze chiffres, un seul faux.
+  siret: titre(18, 14, 30) + [['732', '829', '320'], ['000', '74']].map((r, j) => r.map((n, i) => mot(18 + i * 20, 42 + j * 17, 9.5, n, 'v-code')).join('')).join('') + trait('M40.8 38.5C40.5 34 43 31.5 46.7 31.5 50.5 31.5 52.7 34.5 52.5 38.8 52.2 43.5 49.5 46 46.3 45.8 42.8 45.6 40.5 42.5 41 37') + main(55, 59, 9.5, 'faux') + lignes(18, 73, 56, 46, 52),
+  // Le signe collé au mot.
+  typographie: titre(18, 14, 26) + mot(18, 38, 13, 'Bonjour!') + trait('M51.5 47.5l4.5-6.5 4.5 6.5', 2) + mot(18, 66, 13, '« Oui »') + coche(66, 62, 1.2) + lignes(18, 78, 56, 50, 58, 30),
+  // La question et la réponse.
+  assistant: '<rect class="v-plein" x="34" y="14" width="42" height="17" rx="4"/>' + T(39, 20, 30, 1.8, 'v-clair') + T(39, 24.5, 20, 1.8, 'v-clair') + '<rect class="v-champ" x="16" y="38" width="54" height="46" rx="4"/>' + [45, 57, 69].map((y, i) => `${T(30, y, [32, 28, 34][i])}${T(30, y + 4.2, [22, 30, 18][i])}`).join('') + [48, 60, 72].map((y) => coche(19.5, y, .85)).join('') + lignes(18, 92, 34),
+  // Toutes les marques dans la marge.
+  regles: titre(18, 14, 46) + [28, 45, 62, 79].map((y) => lignes(18, y, 56, 48, 34)).join('') + [29, 49, 63, 66, 83].map((y) => trait(`M3.5 ${y}h5`, 2)).join('') + trait('M18 41q2-2.4 4 0t4 0 4 0 4 0 4 0') + trait('M18 92q2-2.4 4 0t4 0 4 0'),
+  // Les barres de l'étude.
+  etude: titre(18, 14, 34) + [76, 40, 39, 31, 20].map((p, i) => `${T(18, 27 + i * 14, [40, 34, 44, 30, 36][i])}<rect class="v-piste" x="18" y="${31.5 + i * 14}" width="58" height="4.5" rx=".8"/><rect class="${i ? 'v-plein' : 'v-rouge'}" x="18" y="${31.5 + i * 14}" width="${(58 * p) / 100}" height="4.5" rx=".8"/>`).join(''),
+};
+
+/** nom : clé de DESSINS. suivi : la feuille garde son identité d'une page à l'autre (transition du navigateur). */
+export const vignette = (nom, classe = '') => `<span class="vignette${classe ? ` ${classe}` : ''} vt-${nom}" aria-hidden="true" data-controle="ignorer"><svg viewBox="0 0 84 112" width="84" height="112" focusable="false"><path class="s-marge" d="M10.5 0V112"/>${DESSINS[nom]}</svg></span>`;

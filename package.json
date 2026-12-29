@@ -1,8 +1,14 @@
 {
   "name": "controle-site-fr",
   "version": "0.14.0",
-  "description": "Contrôle qualité d'un site statique en français : typographie, liens cassés, images floues, textes de brouillon oubliés, mentions légales, SIRET, accessibilité de base.",
+  "description": "French website checker: broken links, legal notice (mentions légales), SIRET, accessibility, SEO and typography. Relit un site en français avant sa mise en ligne.",
   "keywords": [
+    "website-checker",
+    "site-audit",
+    "mcp",
+    "mcp-server",
+    "lien-casse",
+    "espace-insecable",
     "french",
     "francais",
     "typographie",

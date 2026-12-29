@@ -3,6 +3,9 @@
 ## Non publié
 
 - Rapport en ligne : un nombre n’est plus séparé de son mot en fin de ligne (« 1 / point »), et une page qui n’a que des conseils porte le carré bleu des conseils, plus la coche verte.
+- Site : une petite feuille corrigée au crayon rouge pour chaque guide, la même dans la liste et en haut de la page. Guides rangés par besoin (« Être en règle », « Avant de publier », « Écrire juste », « Aller plus loin »), et trois guides à lire ensuite au bas de chacun.
+- Page d’accueil : la commande montre le vrai rapport du site d’essai, relu à chaque fabrication du site, et un exemple de réponse d’un assistant IA tiré du même rapport.
+- Site : les zéros du texte ne sont plus barrés (ils le restent dans le code). Sur téléphone, une commande ne se coupe plus au milieu d’un nom.
 
 ## 0.14.0 — 29 décembre 2026
 

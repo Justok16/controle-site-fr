@@ -1,5 +1,8 @@
 // Gabarit commun à toutes les pages du site : en-tête, menu, pied de page, données structurées.
 // Une correction ici vaut pour toutes les pages.
+import { dessinDe, aLireEnsuite } from './guides.js';
+import { vignette } from './vignettes.js';
+
 export const SITE = 'https://controle-site-fr.vercel.app/';
 export const DEPOT = 'https://github.com/Justok16/controle-site-fr';
 export const EDITEUR = { '@type': 'Organization', '@id': 'https://dig16.fr/#organisation', name: 'DIG16', url: 'https://dig16.fr/' };
@@ -14,6 +17,9 @@ const JOUR = { fr: new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'lo
 export const enClair = (date, langue = 'fr') => JOUR[langue].format(new Date(`${date}T00:00:00Z`)).replace(langue === 'fr' ? /^1 / : /$^/, '1er ').replace(/ /g, '\u00a0');
 export const pourCent = (n, total) => Math.round((100 * n) / total);
 export const nombre = (n, langue = 'fr') => (langue === 'en' ? n.toLocaleString('en-GB') : n.toLocaleString('fr-FR').replace(/\s/g, '\u202f'));
+
+/** Une commande ne se coupe jamais au milieu d'un nom (« controle-site- / fr ») ; une adresse, après « https:// ». */
+const commandesEntieres = (html) => html.replace(/(<div class="commande[^>]*><pre[^>]*><code>)([\s\S]*?)(<\/code>)/g, (_, debut, code, fin) => debut + code.replace(/[^\s<>&;]*-[^\s<>&;]*/g, (mot) => `<span>${mot.replace(/(https:\/\/|\.app\/)(?=.)/g, '$1</span><wbr><span>')}</span>`) + fin);
 
 /** Le nom de l'outil n'a pas d'accent (npm n'en veut pas) : le crayon rouge le remet. */
 export const LOGO = '<span class="logo">contr<span class="logo-o">o<svg viewBox="0 0 20 12" aria-hidden="true"><path d="M2 10.5 9.6 2 18 10"/></svg></span>le-site-fr</span>';
@@ -38,6 +44,7 @@ export function gabarit(page, infos) {
   graphe.push(...schemas);
   const langues = traductions && !sansIndex ? [['fr', traductions.fr], ['en', traductions.en], ['x-default', traductions.fr]].map(([l, c]) => `<link rel="alternate" hreflang="${l}" href="${adresse(c)}">`).join('\n') + '\n' : '';
   const autreLangue = fr ? { href: traductions ? lien(traductions.en.replace(/index\.html$/, '')) : lien('en/'), hreflang: 'en', nom: 'English' } : { href: traductions && traductions.fr !== 'index.html' ? lien(traductions.fr) : racine, hreflang: 'fr', nom: 'Français' };
+  const dessin = dessinDe(chemin);
   const actif = (cible) => adresse(cible === './' ? 'index.html' : cible) === url;
 
   return `<!doctype html>
@@ -62,7 +69,7 @@ ${sansIndex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical
 <link rel="icon" href="${racine}icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${racine}icone-180.png">
 <link rel="preload" href="${racine}polices/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${racine}polices/atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${racine}polices/atkinson-lisse.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${racine}style.css?v=${infos.empreintes['style.css']}">
 ${graphe.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graphe }).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
 <body class="${bandeau ? 'accueil' : 'interieure'}${classe ? ` ${classe}` : ''}">
@@ -78,15 +85,17 @@ ${graphe.length ? `<script type="application/ld+json">${JSON.stringify({ '@conte
       </ul>
     </nav>
   </div>
-${bandeau || `  <div class="cadre titre-page">
+${bandeau || `  <div class="cadre titre-page${dessin ? ' avec-dessin' : ''}">
     ${sansIndex ? '' : `<nav class="fil" aria-label="${fr ? 'Fil d’Ariane' : 'Breadcrumb'}"><a href="${fr ? lien('./') : lien('en/')}">${fil[0].nom}</a> <span aria-hidden="true">/</span> <span aria-current="page">${page.nomCourt || h1}</span></nav>`}
     <h1>${h1.replace(/\u202f/g, '\u00a0')}</h1>
     ${chapo ? `<p class="chapo">${chapo}</p>` : ''}
     ${page.entete || ''}
+    ${dessin ? vignette(dessin, 'grande') : ''}
   </div>`}
 </header>
 <main id="contenu">
-${corps.replace(/<pre>/g, '<pre tabindex="0">').replace(/<div class="defile">/g, '<div class="defile" tabindex="0">')}
+${commandesEntieres(corps).replace(/<pre>/g, '<pre tabindex="0">').replace(/<div class="defile">/g, '<div class="defile" tabindex="0">')}
+${fr ? aLireEnsuite(chemin) : ''}
 </main>
 <footer class="pied">
   <div class="cadre pied-grille">

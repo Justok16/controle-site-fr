@@ -1,5 +1,5 @@
 name: 'Contrôle site FR'
-description: 'Contrôle qualité d’un site statique en français : typographie, liens cassés, images, textes de brouillon, mentions légales, SIRET.'
+description: 'Relit un site en français avant sa mise en ligne : liens cassés, mentions légales, SIRET, accessibilité, typographie.'
 author: 'Justok16'
 branding:
   icon: 'check-circle'

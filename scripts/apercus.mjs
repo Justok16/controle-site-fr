@@ -55,7 +55,13 @@ function dessin(page) {
   return `<h1 class="${h1.length > 46 ? 'long' : ''}">${html(h1).replace(/\S+-\S+/g, '<span>$&</span>')}</h1><div class="feuille${/[<=]/.test(avant) ? ' code' : ''}"><p>${html(avant)}<span class="faute">${vide ? '<span style="padding:0 34px"></span>' : html(faute)}<svg class="trait" viewBox="0 0 100 18" preserveAspectRatio="none"><path d="${vide ? 'M12 2 50 16 88 2' : 'M1 11C20 5 34 14 52 8S84 6 99 10'}"/></svg><b>${html(juste)}</b></span>${html(apres)}</p></div>`;
 }
 
-export const empreinteImage = (page) => crypto.createHash('sha256').update(STYLE + LOGO + dessin(page)).digest('hex').slice(0, 12);
+// Une police modifiée change aussi le dessin.
+const POLICES = fs.readdirSync(path.join(racine, 'site/public/polices')).filter((f) => f.endsWith('.woff2')).sort().map((f) => fs.readFileSync(path.join(racine, 'site/public/polices', f)));
+export const empreinteImage = (page) => {
+  const empreinte = crypto.createHash('sha256').update(STYLE + LOGO + dessin(page));
+  POLICES.forEach((p) => empreinte.update(p));
+  return empreinte.digest('hex').slice(0, 12);
+};
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { chromium } = createRequire(import.meta.url)('playwright');

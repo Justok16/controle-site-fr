@@ -33,6 +33,7 @@ npm run lint
 Le site public est fabriqué par `npm run web` : les sources sont dans `site/`, le résultat dans `web/` (jamais modifié à la main, ni enregistré dans le dépôt).
 
 - `site/pages/` : les pages écrites en HTML, avec leur titre et leur description en tête de fichier.
+- `site/guides.js` : la liste des guides, décrite une seule fois (page des guides, accueil, « À lire ensuite »). Un nouveau guide s'ajoute ici, avec son dessin dans `site/vignettes.js`.
 - `site/dynamiques/` : les pages fabriquées à partir des données (règles, étude, hébergeurs, générateur).
 - `site/explications.js` : pourquoi et comment, pour chaque règle. Une règle nouvelle doit y figurer.
 - `site/hebergeurs.json` : coordonnées des hébergeurs. Chaque ligne vient d'une page officielle, citée dans `source`.

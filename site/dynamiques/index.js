@@ -3,6 +3,10 @@ import { EPREUVE } from './epreuve.js';
 import { FAMILLES } from '../familles.js';
 import { morceaux } from '../scripts/communs/texte.js';
 import { vitrine } from '../vitrine.js';
+import { guide, ligneGuide } from '../guides.js';
+
+/** Les guides montrés sur l'accueil : les questions les plus fréquentes. */
+const A_LA_UNE = ['generateur-mentions-legales.html', 'checklist-mise-en-ligne.html', 'bandeau-cookies-obligatoire.html', 'exemples-mentions-legales.html', 'verifier-code-html.html', 'espace-insecable.html'];
 
 const enHtml = (t) => morceaux(t).map((m) => (m.code ? `<code>${echapper(m.texte)}</code>` : echapper(m.texte))).join('');
 const enCode = (t) => echapper(t).replace(/&nbsp;/g, '&amp;nbsp;');
@@ -133,23 +137,30 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
   </div>
 </section>
 
-<section class="partie blanche">
-  <div class="cadre deux egales">
-    <div>
+<section class="partie nuit">
+  <div class="cadre">
+    <div class="nuit-tete">
       <h2>À chaque mise en ligne, sans y penser</h2>
-      <p class="intro">Le même outil s’installe en une commande. Il relit tout le dossier, corrige la typographie, et bloque la publication tant qu’il reste une alerte.</p>
-      <p>Il parle à GitHub, GitLab, Jenkins et Azure DevOps. Il lit les pages, le plan du site, <code>robots.txt</code> et <code>llms.txt</code>.</p>
-      <p><a href="${DEPOT}#readme">Lire la documentation</a></p>
+      <div>
+        <p class="intro">Le même outil s’installe en une commande. Il relit tout le dossier, corrige la typographie, et bloque la publication tant qu’il reste une alerte. Il parle à GitHub, GitLab, Jenkins et Azure DevOps.</p>
+        <p><a href="${DEPOT}#readme">Lire la documentation</a></p>
+      </div>
     </div>
-    <div>
-      <p class="etiquette">Relire un dossier</p>
+    <div class="terminal">
       <div class="commande"><pre><code>npx controle-site-fr mon-site</code></pre><button type="button" data-copier="npx controle-site-fr mon-site">Copier</button></div>
-      <p class="etiquette">Corriger la typographie des fichiers</p>
-      <div class="commande"><pre><code>npx controle-site-fr mon-site --corriger</code></pre><button type="button" data-copier="npx controle-site-fr mon-site --corriger">Copier</button></div>
-      <p class="etiquette">Dans une action GitHub</p>
-      <div class="commande"><pre><code>- uses: Justok16/controle-site-fr@main
+      <div class="t-sortie" data-controle="ignorer">${v.terminal}</div>
+    </div>
+    <div class="nuit-suite">
+      <div>
+        <h3>Corriger la typographie des fichiers</h3>
+        <div class="commande"><pre><code>npx controle-site-fr mon-site --corriger</code></pre><button type="button" data-copier="npx controle-site-fr mon-site --corriger">Copier</button></div>
+      </div>
+      <div>
+        <h3>Dans une action GitHub</h3>
+        <div class="commande"><pre><code>- uses: Justok16/controle-site-fr@main
   with:
     dossier: public</code></pre><button type="button" data-copier="- uses: Justok16/controle-site-fr@main&#10;  with:&#10;    dossier: public">Copier</button></div>
+      </div>
     </div>
   </div>
 </section>
@@ -158,14 +169,21 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
   <div class="cadre deux egales">
     <div>
       <h2>Ou demandez à votre assistant IA</h2>
-      <p class="intro">Claude, ChatGPT et Mistral peuvent appeler l’outil eux-mêmes, et relire le site entier. Vous écrivez « vérifie mon site », ils répondent avec les vraies erreurs, sans deviner.</p>
+      <p class="intro">Claude, ChatGPT et Mistral peuvent appeler l’outil tout seuls, et relire le site entier. Ils répondent avec les vraies erreurs, sans deviner.</p>
+      <p class="etiquette">L’adresse à coller dans l’assistant</p>
+      <div class="commande adresse"><pre><code>${SITE}mcp</code></pre><button type="button" data-copier="${SITE}mcp">Copier</button></div>
+      <p class="discret">Gratuit, sans compte. L’outil lit des pages publiques et ne modifie rien.</p>
       <p><a href="assistants-ia.html">Le brancher, pas à pas</a></p>
     </div>
-    <div>
-      <p class="etiquette">L’adresse à coller dans l’assistant</p>
-      <div class="commande adresse"><pre><code>https://controle-site-fr.vercel.app/mcp</code></pre><button type="button" data-copier="https://controle-site-fr.vercel.app/mcp">Copier</button></div>
-      <p class="discret">Gratuit, sans compte. L’outil lit des pages publiques et ne modifie rien.</p>
-    </div>
+    <figure class="echange">
+      <p class="demande">Vérifie mon site avant que je l’annonce à mes clients.</p>
+      <div class="replique">
+        <p>J’ai relu les ${v.pages} pages : ${v.alertes} alertes à corriger avant l’annonce. Les trois plus pressées :</p>
+        <ol>${v.reponse}</ol>
+        <p>Je vous donne le code corrigé ?</p>
+      </div>
+      <figcaption>Exemple de réponse, d’après le rapport du site d’essai.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -187,18 +205,10 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
 <section class="partie">
   <div class="cadre">
     <h2>Les guides pour corriger</h2>
-    <ul class="liens-guides">
-      <li><a href="generateur-mentions-legales.html">Générer ses mentions légales</a><p>Le texte à jour de l’article 1-1, à copier dans votre site.</p></li>
-      <li><a href="checklist-mise-en-ligne.html">La liste avant la mise en ligne</a><p>20 points à vérifier, dont 15 par l’outil.</p></li>
-      <li><a href="exemples-mentions-legales.html">Des exemples de mentions légales</a><p>Auto-entrepreneur, société, association, particulier.</p></li>
-      <li><a href="mentions-legales-obligatoires.html">Les mentions légales obligatoires</a><p>Ce que dit la loi, et ce que l’on risque.</p></li>
-      <li><a href="bandeau-cookies-obligatoire.html">Faut-il un bandeau de cookies ?</a><p>Les règles de la CNIL, et comment s’en passer.</p></li>
-      <li><a href="adresse-hebergeur-mentions-legales.html">L’adresse de votre hébergeur</a><p>OVH, IONOS, Wix, Hostinger, Shopify et quinze autres.</p></li>
-      <li><a href="texte-alternatif-image.html">Écrire le texte alternatif d’une image</a><p>Bons et mauvais exemples.</p></li>
-      <li><a href="espace-insecable.html">L’espace insécable</a><p>La copier, la taper, savoir où la mettre.</p></li>
-      <li><a href="outils-gratuits-tester-site.html">Quel outil gratuit pour tester quoi</a><p>Dix outils, et ce que chacun ne voit pas.</p></li>
-      <li><a href="verifier-code-html.html">Le validateur W3C est arrêté</a><p>Comment vérifier son code HTML en attendant.</p></li>
+    <ul class="guides">
+      ${A_LA_UNE.map((p) => ligneGuide(guide(p))).join('\n      ')}
     </ul>
+    <p class="tous"><a class="bouton" href="guides.html">Tous les guides</a></p>
   </div>
 </section>
 
