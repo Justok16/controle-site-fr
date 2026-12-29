@@ -41,7 +41,7 @@ ${r.ref ? `<p>${/^WCAG/.test(r.ref) ? `<a href="https://www.w3.org/Translations/
     titre: `Les ${nbRegles} erreurs à chercher sur un site, et leur correction`,
     description: `Accessibilité, mentions légales, liens, images, référencement, typographie : ${nbRegles} erreurs de site expliquées, avec le code corrigé et leur fréquence réelle.`,
     h1: `Les ${nbRegles} règles, expliquées`,
-    chapo: `Pour chaque erreur : pourquoi elle compte, comment la corriger, et combien de vrais sites la font. L’outil les vérifie toutes, <a href="./">en ligne</a> ou en ligne de commande.`,
+    chapo: `Pour chaque erreur : pourquoi elle compte, comment la corriger et combien de vrais sites la font. <a href="./">Relire une page</a>.`,
     corps: `<div class="cadre feuille">
 <div class="recherche" id="recherche" hidden>
   <div><label for="filtre">Chercher une règle</label><input type="text" id="filtre" autocomplete="off" placeholder="téléphone, alt, SIRET…"></div>

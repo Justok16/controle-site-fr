@@ -4,6 +4,9 @@
 @font-face { font-family: Atkinson; src: url(polices/atkinson.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: AtkinsonMono; src: url(polices/mono.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: Ecole; src: url(polices/cursive.woff2) format('woff2'); font-display: swap; }
+/* Polices de secours aux mêmes mesures : le texte ne bouge pas quand la vraie police arrive. */
+@font-face { font-family: BricolageRepli; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold'), local('Roboto-Bold'); size-adjust: 77.8%; ascent-override: 119.5%; descent-override: 34.7%; line-gap-override: 0%; font-weight: 500 800; }
+@font-face { font-family: AtkinsonRepli; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto'), local('Roboto-Regular'); size-adjust: 98.3%; ascent-override: 100.1%; descent-override: 32.1%; line-gap-override: 0%; font-weight: 200 800; }
 
 :root {
   color-scheme: light dark;
@@ -27,8 +30,8 @@
   --vert-pale: #e0f4ea;
   --crayon-clair: #ff9ba6;
   --ombre: 0 1px 2px rgb(15 27 51 / .08), 0 18px 40px -18px rgb(15 27 51 / .35);
-  --titre: Bricolage, 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
-  --texte: Atkinson, 'Segoe UI', Verdana, sans-serif;
+  --titre: Bricolage, BricolageRepli, 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  --texte: Atkinson, AtkinsonRepli, 'Segoe UI', Verdana, sans-serif;
   --code: AtkinsonMono, Consolas, Menlo, monospace;
   --main: Ecole, 'Segoe Script', cursive;
   --cadre: 72.5rem;
@@ -260,6 +263,7 @@ textarea.code { font-family: var(--code); font-size: 1rem; }
 .outils-rapport { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin: 2rem 0 0; padding: 1rem 0; border-block: 1px solid var(--trait); }
 .filtres { display: flex; flex-wrap: wrap; gap: .5rem; }
 .filtres button { min-height: 2.75rem; padding: .4rem 1rem; border: 2px solid var(--trait); border-radius: 6px; background: transparent; color: var(--encre); font: 600 1rem/1 var(--texte); cursor: pointer; }
+@media (max-width: 30rem) { .recherche .filtres { flex-wrap: nowrap; } .recherche .filtres button { flex: 1; padding: .4rem .3rem; } }
 .filtres button[aria-pressed="true"] { border-color: currentcolor; }
 .filtres .f-alerte[aria-pressed="true"] { color: var(--rouge); background: var(--rouge-pale); }
 .filtres .f-avertissement[aria-pressed="true"] { color: var(--ambre); background: var(--ambre-pale); }
