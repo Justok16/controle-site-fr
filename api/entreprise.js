@@ -1,7 +1,9 @@
 // L'entreprise derrière un SIRET ou un SIREN, dans l'annuaire officiel de l'État. Voir serveur/annuaire.js
 import { chercherEntreprise } from '../serveur/annuaire.js';
+import { autoriserLeSite } from '../serveur/service.js';
 
 export default async function handler(req, res) {
+  autoriserLeSite(res);
   res.setHeader('content-type', 'application/json; charset=utf-8');
   res.setHeader('x-robots-tag', 'noindex');
   const numero = String(new URL(req.url, 'http://x').searchParams.get('numero') || '').replace(/\D/g, '');

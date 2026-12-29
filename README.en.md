@@ -10,15 +10,15 @@ One command, zero configuration: the tool reads every HTML page in a folder and 
 
 It is built for small business websites — craftspeople, shops, associations — where every detail shows. Reports are written in plain French, because the people who fix these sites usually speak French.
 
-**No install needed:** the [online version](https://controle-site-fr.vercel.app/) (in French) checks a whole live site from its address (pages, links, server, company number), or a folder that never leaves your computer.
+**No install needed:** the [online version](https://controle-site.dig16.fr/) (in French) checks a whole live site from its address (pages, links, server, company number), or a folder that never leaves your computer.
 
-[![Online version home page: a proof sheet corrected in red pencil](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site-fr.vercel.app/)
+[![Online version home page: a proof sheet corrected in red pencil](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site.dig16.fr/)
 
 The report shows every page as a thumbnail, with a pencil mark at the height of each mistake:
 
 ![Report on a sample site: seven page thumbnails, then a summary by topic](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
 
-See also [all 72 rules with fixes](https://controle-site-fr.vercel.app/en/rules.html) and [what we found on 1,076 real French trade websites](https://controle-site-fr.vercel.app/en/study.html).
+See also [all 72 rules with fixes](https://controle-site.dig16.fr/en/rules) and [what we found on 1,076 real French trade websites](https://controle-site.dig16.fr/en/study).
 
 ![Terminal report example](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.png)
 
@@ -40,11 +40,11 @@ A public MCP server exposes the same checks to AI assistants. It is listed in th
 https://controle-site-fr.vercel.app/mcp
 ```
 
-In Claude Code: `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Seven tools: `controler_site` (check a whole live site), `controler_page` (one live page, its links included), `controler_html`, `modele_mentions_legales` (legal notice template), `adresse_hebergeur` (hosting provider address), `verifier_siret`, `corriger_typographie`. [Step-by-step guide](https://controle-site-fr.vercel.app/assistants-ia.html) (in French).
+In Claude Code: `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Seven tools: `controler_site` (check a whole live site), `controler_page` (one live page, its links included), `controler_html`, `modele_mentions_legales` (legal notice template), `adresse_hebergeur` (hosting provider address), `verifier_siret`, `corriger_typographie`. [Step-by-step guide](https://controle-site.dig16.fr/assistants-ia) (in French).
 
 ## What is checked
 
-The full rule list, with level and reference (WCAG, law), is [on the website](https://controle-site-fr.vercel.app/en/rules.html), with examples, and in [docs/regles.md](docs/regles.md).
+The full rule list, with level and reference (WCAG, law), is [on the website](https://controle-site.dig16.fr/en/rules), with examples, and in [docs/regles.md](docs/regles.md).
 
 Three levels: **alerte** (error — fix before going live), **attention** (warning — have a look), **conseil** (tip — good practice).
 

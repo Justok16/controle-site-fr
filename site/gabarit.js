@@ -1,6 +1,6 @@
 // Gabarit commun à toutes les pages du site : en-tête, menu, pied de page, données structurées.
 // Une correction ici vaut pour toutes les pages.
-import { SITE } from '../src/adresse.js';
+import { SITE, adressePublique as adresse } from '../src/adresse.js';
 import { dessinDe, aLireEnsuite } from './guides.js';
 import { vignette } from './vignettes.js';
 
@@ -24,8 +24,6 @@ const commandesEntieres = (html) => html.replace(/(<div class="commande[^>]*><pr
 
 /** Le nom de l'outil n'a pas d'accent (npm n'en veut pas) : le crayon rouge le remet. */
 export const LOGO = '<span class="logo">contr<span class="logo-o">o<svg viewBox="0 0 20 12" aria-hidden="true"><path d="M2 10.5 9.6 2 18 10"/></svg></span>le-site-fr</span>';
-
-const adresse = (chemin) => SITE + (chemin === 'index.html' ? '' : chemin.replace(/index\.html$/, ''));
 
 export function gabarit(page, infos) {
   const { chemin, corps, titre, description, h1, chapo, publie, modifie, type = 'Article', langue = 'fr', scripts = [], sansIndex, bandeau, traductions, schemas = [], classe = '' } = page;

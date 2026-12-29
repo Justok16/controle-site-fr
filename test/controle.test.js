@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { controlerHtml, controlerDossier, corrigerTexte, rapportTexte, rapportGithub } from '../src/index.js';
 import { siretValide, sirenValide } from '../src/regles/legal.js';
 import { robotsBloqueTout, lirePlan } from '../src/regles/referencement.js';
+import { ENTETES } from '../site/entetes.js';
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const cli = path.join(ici, '..', 'bin', 'controle-site-fr.js');
@@ -459,8 +460,7 @@ test('mentions légales : la vraie page est préférée à un article qui en par
 });
 
 test('site : en-têtes de sécurité', () => {
-  const csp = JSON.parse(fs.readFileSync(path.join(ici, '..', 'vercel.json'), 'utf8')).headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
-  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+  assert.doesNotMatch(ENTETES['Content-Security-Policy'], /unsafe-inline|unsafe-eval|\*/);
 });
 
 test('liens : page orpheline (aucune autre page n’y mène)', () => {

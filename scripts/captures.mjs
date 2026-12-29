@@ -13,7 +13,8 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 't
 const site = fs.mkdtempSync(path.join(os.tmpdir(), 'captures-'));
 await construire(site);
 const serveur = http.createServer((demande, reponse) => {
-  const chemin = path.join(site, path.normalize(new URL(demande.url, 'http://x').pathname.replace(/\/$/, '/index.html')));
+  let chemin = path.join(site, path.normalize(new URL(demande.url, 'http://x').pathname.replace(/\/$/, '/index.html')));
+  if (!path.extname(chemin)) chemin += '.html';
   if (!fs.existsSync(chemin)) return reponse.writeHead(404).end();
   return reponse.writeHead(200, { 'Content-Type': TYPES[path.extname(chemin).slice(1)] || 'application/octet-stream' }).end(fs.readFileSync(chemin));
 });

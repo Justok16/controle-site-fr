@@ -10,7 +10,8 @@ import { EXPLICATIONS } from './explications.js';
 import { EN_LIGNE, EXPLICATIONS_EN_LIGNE } from './regles-en-ligne.js';
 import { corrigerHtml } from '../src/corriger.js';
 import { gabarit, avecSommaire, sommaire, enClair, nombre, SITE } from './gabarit.js';
-import { SERVICE } from '../src/adresse.js';
+import { SERVICE, adressePublique } from '../src/adresse.js';
+import { fichierEntetes, fichierRenvois } from './entetes.js';
 import { csv } from './dynamiques/etude.js';
 import { llms, llmsComplet } from './llms.js';
 
@@ -73,12 +74,20 @@ function sansStyleEnLigne(html, classes) {
     });
 }
 
+/** Les adresses publiques n'ont pas de « .html » : une page écrite « guides.html » dans les sources est servie à « /guides ». */
+const PAGE_CITEE = new RegExp(`(${SITE.replace(/[.]/g, '\\.')})([\\w/-]+\\.html)`, 'g');
+export const adressesPropres = (texte) => texte
+  .replace(PAGE_CITEE, (_, site, page) => adressePublique(page))
+  .replace(/(<a\s[^>]*?href=")(?![a-z]+:|\/\/)([^"#?]*?)([\w-]+)\.html(?=["#?])/g, (_, debut, dossier, page) => debut + (page === 'index' ? dossier || './' : dossier + page));
+
 const compacter = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}');
 
 export async function construire(sortie = chemin('../web')) {
   fs.rmSync(sortie, { recursive: true, force: true });
   fs.cpSync(chemin('public'), sortie, { recursive: true });
   fs.writeFileSync(path.join(sortie, 'robots.txt'), remplacer(fs.readFileSync(chemin('public/robots.txt'), 'utf8'), { site: SITE }));
+  fs.writeFileSync(path.join(sortie, '_headers'), fichierEntetes());
+  fs.writeFileSync(path.join(sortie, '_redirects'), fichierRenvois());
   const infos = infosDuProjet();
 
   // Scripts : l'outil complet pour le navigateur, puis les petits scripts de page.
@@ -110,17 +119,17 @@ export async function construire(sortie = chemin('../web')) {
   for (const page of corps.values()) {
     const cible = path.join(sortie, page.chemin);
     fs.mkdirSync(path.dirname(cible), { recursive: true });
-    const html = gabarit(page, infos);
+    const html = adressesPropres(gabarit(page, infos));
     fs.writeFileSync(cible, page.langue === 'fr' ? corrigerHtml(html).html : html);
   }
 
   // Plan du site, llms.txt, chiffres de l'étude : fabriqués, donc jamais en retard.
   const publiques = pages.filter((p) => !p.sansIndex);
-  const url = (p) => SITE + p.chemin.replace(/index\.html$/, '');
+  const url = (p) => adressePublique(p.chemin);
   fs.writeFileSync(path.join(sortie, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${publiques.map((p) => `<url><loc>${url(p)}</loc><lastmod>${p.modifie}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(sortie, 'etude-sites-artisans.csv'), `\ufeff${csv(infos.etude)}`); // BOM : Excel lit alors les accents
-  fs.writeFileSync(path.join(sortie, 'llms.txt'), llms(publiques, infos));
-  fs.writeFileSync(path.join(sortie, 'llms-full.txt'), llmsComplet(publiques, infos));
+  fs.writeFileSync(path.join(sortie, 'llms.txt'), adressesPropres(llms(publiques, infos)));
+  fs.writeFileSync(path.join(sortie, 'llms-full.txt'), adressesPropres(llmsComplet(publiques, infos)));
   return { pages: publiques.map((p) => ({ chemin: p.chemin, url: url(p), titre: p.titre, h1: p.h1 })), sortie, infos };
 }
 

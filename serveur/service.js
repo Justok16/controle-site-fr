@@ -1,5 +1,11 @@
+import { SITE } from '../src/adresse.js';
+
+/** Les pages et le moteur n'ont pas la même adresse : le navigateur demande une autorisation, donnée à notre site seulement. */
+export const autoriserLeSite = (res) => res.setHeader('access-control-allow-origin', new URL(SITE).origin);
+
 // Ce que tous les services en ligne ont en commun : une seule adresse demandée, jamais mise en cache, jamais indexée.
 export function preparer(req, res, type = 'application/json; charset=utf-8') {
+  autoriserLeSite(res);
   res.setHeader('content-type', type);
   res.setHeader('cache-control', 'no-store');
   res.setHeader('x-robots-tag', 'noindex');

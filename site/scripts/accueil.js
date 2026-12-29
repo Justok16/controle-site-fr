@@ -1,5 +1,6 @@
 // Page d'accueil : lance le contrôle, montre la lecture en cours, affiche le rapport.
 /* global ControleSiteFr */
+import { SERVICE } from '../../src/adresse.js';
 import { accord, bouton, confirmer, el, lireAuFilDeLEau } from './communs/dom.js';
 import { EXEMPLE } from './communs/exemple.js';
 import { plancheEnCours } from './communs/planche.js';
@@ -50,7 +51,7 @@ function afficher(donnees) {
 
 // --- Un site en ligne : le serveur va lire les pages, le contrôle se fait ici ---
 async function demander(service, adresse) {
-  const reponse = await fetch(`/api/${service}?url=${encodeURIComponent(adresse)}`);
+  const reponse = await fetch(`${SERVICE}api/${service}?url=${encodeURIComponent(adresse)}`);
   const donnees = await reponse.json();
   if (!reponse.ok) throw Object.assign(new Error(donnees.erreur || 'Impossible de lire cette page.'), { clair: true });
   return donnees;
@@ -86,7 +87,7 @@ async function relireSite(adresse) {
   try {
     await chargerMoteur();
     releve = creerReleve(ControleSiteFr);
-    await lireAuFilDeLEau(`/api/site?url=${encodeURIComponent(adresse)}`, async (e) => {
+    await lireAuFilDeLEau(`${SERVICE}api/site?url=${encodeURIComponent(adresse)}`, async (e) => {
       const page = releve.recevoir(e);
       if (e.type === 'depart') limite = e.limite;
       if (e.type === 'erreur') throw Object.assign(new Error(e.message), { clair: true });

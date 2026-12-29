@@ -106,7 +106,7 @@ test('site : une image de partage à jour par page (sinon : node scripts/apercus
 });
 
 test('règles : chacune est expliquée, rangée dans une famille, et a son ancre sur le site', () => {
-  assert.equal(URL_DOC, `${SITE}regles.html`);
+  assert.equal(URL_DOC, `${SITE}regles`);
   assert.deepEqual(Object.keys(EXPLICATIONS).sort(), Object.keys(CATALOGUE).sort());
   assert.deepEqual(Object.keys(EXPLICATIONS_EN_LIGNE).sort(), Object.keys(EN_LIGNE).sort());
   const toutes = [...Object.keys(CATALOGUE), ...Object.keys(EN_LIGNE)];

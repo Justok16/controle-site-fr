@@ -8,15 +8,15 @@ controle-site-fr est un logiciel libre et gratuit qui relit un site internet en 
 
 Une commande, zéro réglage : l'outil lit toutes les pages HTML d'un dossier et signale ce qu'un relecteur pressé laisse passer — le « lorem ipsum » oublié, le lien cassé, la photo floue, le numéro de téléphone qu'on ne peut pas toucher du doigt, l'espace qui manque avant le point d'interrogation, le SIRET avec une faute de frappe.
 
-**Sans rien installer :** la [version en ligne](https://controle-site-fr.vercel.app/) relit un site entier à partir de son adresse (pages, liens, serveur, SIRET), ou un dossier qui ne quitte pas l'ordinateur. Elle sait aussi [trouver les liens cassés](https://controle-site-fr.vercel.app/verifier-liens-casses.html) de tout un site.
+**Sans rien installer :** la [version en ligne](https://controle-site.dig16.fr/) relit un site entier à partir de son adresse (pages, liens, serveur, SIRET), ou un dossier qui ne quitte pas l'ordinateur. Elle sait aussi [trouver les liens cassés](https://controle-site.dig16.fr/verifier-liens-casses) de tout un site.
 
-[![Page d'accueil de la version en ligne : une copie corrigée au crayon rouge](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site-fr.vercel.app/)
+[![Page d'accueil de la version en ligne : une copie corrigée au crayon rouge](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site.dig16.fr/)
 
 Le rapport montre chaque page en miniature, avec un trait de crayon à la hauteur de chaque faute :
 
 ![Rapport d'un site d'essai : sept pages en miniature, puis le bilan point par point](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
 
-À lire aussi : [les 72 règles expliquées](https://controle-site-fr.vercel.app/regles.html), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site-fr.vercel.app/etude-sites-artisans.html), le [générateur de mentions légales](https://controle-site-fr.vercel.app/generateur-mentions-legales.html), des [exemples de mentions légales](https://controle-site-fr.vercel.app/exemples-mentions-legales.html) les [adresses d'hébergeurs](https://controle-site-fr.vercel.app/adresse-hebergeur-mentions-legales.html), [comment vérifier son code HTML sans le validateur du W3C](https://controle-site-fr.vercel.app/verifier-code-html.html) et [quel outil gratuit teste quoi](https://controle-site-fr.vercel.app/outils-gratuits-tester-site.html).
+À lire aussi : [les 72 règles expliquées](https://controle-site.dig16.fr/regles), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site.dig16.fr/etude-sites-artisans), le [générateur de mentions légales](https://controle-site.dig16.fr/generateur-mentions-legales), des [exemples de mentions légales](https://controle-site.dig16.fr/exemples-mentions-legales) les [adresses d'hébergeurs](https://controle-site.dig16.fr/adresse-hebergeur-mentions-legales), [comment vérifier son code HTML sans le validateur du W3C](https://controle-site.dig16.fr/verifier-code-html) et [quel outil gratuit teste quoi](https://controle-site.dig16.fr/outils-gratuits-tester-site).
 
 Il est pensé pour les sites vitrines d'artisans, de commerçants et d'associations : des sites simples, en français, où chaque détail se voit.
 
@@ -42,7 +42,7 @@ L'outil se branche aussi à un assistant IA (protocole MCP). Il est inscrit dans
 https://controle-site-fr.vercel.app/mcp
 ```
 
-Dans Claude Code : `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Pour les autres assistants : [le guide pas à pas](https://controle-site-fr.vercel.app/assistants-ia.html). Sept outils, en lecture seule : `controler_site` (un site entier), `controler_page` (une page en ligne et ses liens), `controler_html` (du code pas encore publié), `modele_mentions_legales`, `adresse_hebergeur`, `verifier_siret` et `corriger_typographie`.
+Dans Claude Code : `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Pour les autres assistants : [le guide pas à pas](https://controle-site.dig16.fr/assistants-ia). Sept outils, en lecture seule : `controler_site` (un site entier), `controler_page` (une page en ligne et ses liens), `controler_html` (du code pas encore publié), `modele_mentions_legales`, `adresse_hebergeur`, `verifier_siret` et `corriger_typographie`.
 
 ## Exemple
 
@@ -69,7 +69,7 @@ Le dépôt contient deux sites d'essai : `exemples/site-avec-erreurs` et `exempl
 
 ## Ce qui est contrôlé
 
-La liste complète des règles, avec leur niveau et leur référence (WCAG, loi), est [sur le site](https://controle-site-fr.vercel.app/regles.html), avec des exemples corrigés, et dans [docs/regles.md](docs/regles.md).
+La liste complète des règles, avec leur niveau et leur référence (WCAG, loi), est [sur le site](https://controle-site.dig16.fr/regles), avec des exemples corrigés, et dans [docs/regles.md](docs/regles.md).
 
 Trois niveaux : **alerte** (à corriger avant la mise en ligne), **attention** (à regarder), **conseil** (pour bien faire).
 

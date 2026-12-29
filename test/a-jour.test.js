@@ -50,8 +50,8 @@ test('à jour : la version de Node.js demandée est la même partout, et accept�
 });
 
 test('à jour : la version en ligne n’a qu’une adresse, celle de src/adresse.js', () => {
-  const connues = new RegExp(`https://(?:controle-site-fr\\.vercel\\.app|${new URL(SITE).host.replace(/\./g, '\\.')})/[^\\s"')<>]*`, 'g');
+  const connues = new RegExp(`https://(?:controle-site-fr\\.vercel\\.app|${new URL(SITE).host.replace(/\./g, '\\.')})/[^\\s"')<>\`]*`, 'g');
   for (const fichier of ['README.md', 'README.en.md', 'package.json', 'server.json', '.github/ISSUE_TEMPLATE/config.yml', 'site/pages/assistants-ia.html', 'site/pages/en/index.html']) {
-    for (const [adresse] of lire(fichier).matchAll(connues)) assert.ok(adresse === `${SERVICE}mcp` || (adresse.startsWith(SITE) && !adresse.endsWith('/mcp')), `${fichier} : ${adresse}`);
+    for (const [adresse] of lire(fichier).matchAll(connues)) assert.ok(adresse === `${SERVICE}mcp` || (adresse.startsWith(SITE) && !/\/mcp$|\.html/.test(adresse)), `${fichier} : ${adresse}`);
   }
 });

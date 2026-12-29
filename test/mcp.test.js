@@ -62,7 +62,7 @@ for (const mode of ['legacy', 'auto']) {
     assert.match(r.note, /^3 liens et fichiers vérifiés sur 9\. Mentions légales relues aussi\./);
     assert.equal(r.total.alertes, r.problemes.filter((p) => p.niveau === 'alerte').reduce((n, p) => n + p.nombre, 0));
     assert.ok(r.problemes.every((p) => p.exemples.length <= 5 && p.pourquoi && p.corriger));
-    assert.match(content[0].text, /Rapport complet à partager : https:\/\/controle-site-fr\.vercel\.app\/\?url=/);
+    assert.match(content[0].text, /Rapport complet à partager : https:\/\/controle-site\.dig16\.fr\/\?url=/);
     const absente = await client.callTool({ name: 'controler_page', arguments: { adresse: 'www.absent.fr' } });
     assert.equal(absente.isError, true);
     assert.match(absente.content[0].text, /Site introuvable/);
@@ -75,7 +75,7 @@ test('mcp : un site entier, une faute répétée comptée une fois, ce qui est e
   const { structuredContent: r, content } = await client.callTool({ name: 'controler_site', arguments: { adresse: 'www.menuiserie-durand.fr' } });
   assert.deepEqual(r.total, { alertes: 1, a_verifier: 1, conseils: 0 });
   assert.equal(r.problemes[0].exemples[0].pages, 2);
-  assert.match(r.problemes[1].detail, /regles\.html#en-lignephp-perime$/);
+  assert.match(r.problemes[1].detail, /regles#en-lignephp-perime$/);
   assert.deepEqual(r.en_ordre, ['Certificat valable']);
   assert.match(content[0].text, /sur 2 pages.*\n[\s\S]*## En ordre\n- Certificat valable/);
   assert.ok(!/page=1/.test(r.rapport));
@@ -117,7 +117,7 @@ test('mcp : navigateur, autres sites, demandes mal faites', async () => {
   const repondre = creerGestionnaire({ lirePage, liens });
   const navigateur = await repondre(new Request(ADRESSE, { headers: { accept: 'text/html,*/*' } }));
   assert.equal(navigateur.status, 303);
-  assert.match(navigateur.headers.get('location'), /assistants-ia\.html$/);
+  assert.match(navigateur.headers.get('location'), /assistants-ia$/);
   assert.equal((await repondre(new Request(ADRESSE))).status, 405);
   const avant = await repondre(new Request(ADRESSE, { method: 'OPTIONS', headers: { origin: 'https://exemple.fr' } }));
   assert.equal(avant.status, 204);

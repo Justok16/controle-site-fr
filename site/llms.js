@@ -1,9 +1,9 @@
 // llms.txt : présentation du site pour les assistants IA. llms-full.txt : tout le contenu utile en un seul fichier.
-import { SERVICE } from '../src/adresse.js';
+import { SERVICE, adressePublique } from '../src/adresse.js';
 import { SITE, DEPOT } from './gabarit.js';
 import { FAMILLES } from './familles.js';
 
-const url = (p) => SITE + p.chemin.replace(/index\.html$/, '');
+const url = (p) => adressePublique(p.chemin);
 const ligne = (p) => `- [${p.titre}](${url(p)}): ${p.description}`;
 const NIVEAU = { alerte: 'alerte / error', avertissement: 'attention / warning', info: 'conseil / note' };
 

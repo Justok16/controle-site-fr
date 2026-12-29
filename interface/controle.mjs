@@ -7,6 +7,7 @@ import http from 'node:http';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ENTETES } from '../site/entetes.js';
 
 const requerir = createRequire(import.meta.url);
 const { chromium } = requerir('playwright');
@@ -23,11 +24,11 @@ const ECRANS = [
 ];
 
 // Les mêmes en-têtes de sécurité qu'en ligne : un script que la politique bloquerait est vu ici.
-const entetes = JSON.parse(fs.readFileSync(path.join(racine, 'vercel.json'), 'utf8')).headers[0].headers;
 const serveur = http.createServer((q, r) => {
   let fichier = path.join(web, decodeURIComponent(new URL(q.url, 'http://x').pathname));
   if (fichier.endsWith(path.sep)) fichier += 'index.html';
-  for (const { key, value } of entetes) r.setHeader(key, value);
+  if (!path.extname(fichier)) fichier += '.html'; // « /guides » est servi par guides.html, comme en ligne
+  for (const [nom, valeur] of Object.entries(ENTETES)) r.setHeader(nom, valeur);
   if (!fichier.startsWith(web) || !fs.existsSync(fichier)) { r.statusCode = 404; r.end(); return; }
   r.setHeader('content-type', TYPES[fichier.split('.').pop()] || 'application/octet-stream');
   r.end(fs.readFileSync(fichier));
@@ -58,7 +59,7 @@ async function relire(navigateur, ecran) {
   };
   for (const page of pages) {
     ou = `${page} (${ecran.nom})`;
-    await onglet.goto(base + page, { waitUntil: 'load' });
+    await onglet.goto(base + page.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, ''), { waitUntil: 'load' });
     await verifier(page);
     if (page !== 'index.html') continue;
     // Le rapport d'exemple : la partie la plus riche du site, fabriquée par le vrai outil.

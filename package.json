@@ -78,7 +78,7 @@
   "bugs": {
     "url": "https://github.com/Justok16/controle-site-fr/issues"
   },
-  "homepage": "https://controle-site-fr.vercel.app/",
+  "homepage": "https://controle-site.dig16.fr/",
   "dependencies": {
     "he": "^2.0.0",
     "image-size": "^2.4.0",

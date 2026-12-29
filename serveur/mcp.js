@@ -70,7 +70,7 @@ export function rapport({ url, total, problemes, note, sources, vus, unePage }) 
         const pages = new Set((p.endroits || []).map((x) => x.fichier)).size;
         return { ...(url ? { page: p.fichier } : {}), ...(pages > 1 ? { pages } : {}), ...(p.ligne ? { ligne: p.ligne } : {}), message: p.message, ...(code ? { code } : {}) };
       }),
-      detail: `${SITE}regles.html#${ancre(regle)}`,
+      detail: `${SITE}regles#${ancre(regle)}`,
     })),
     ...(url ? { rapport: `${SITE}?url=${encodeURIComponent(url)}${unePage ? '&page=1' : ''}` } : {}),
   };
@@ -111,7 +111,7 @@ async function relireToutLeSite(adresse, signal) {
 }
 
 export function creerServeur({ lirePage = lirePageEtRobots, liens = (page) => verifierLiens(page.html, page.url), lireSite = relireToutLeSite, chercher = chercherEntreprise } = {}) {
-  const serveur = new McpServer({ name: 'controle-site-fr', title: 'Contrôle site FR', version, websiteUrl: `${SITE}assistants-ia.html`, icons: [{ src: `${SITE}icone.svg`, mimeType: 'image/svg+xml' }] }, { instructions: CONSIGNES });
+  const serveur = new McpServer({ name: 'controle-site-fr', title: 'Contrôle site FR', version, websiteUrl: `${SITE}assistants-ia`, icons: [{ src: `${SITE}icone.svg`, mimeType: 'image/svg+xml' }] }, { instructions: CONSIGNES });
 
   serveur.registerTool('controler_site', {
     title: 'Contrôler un site entier',
@@ -165,8 +165,8 @@ export function creerServeur({ lirePage = lirePageEtRobots, liens = (page) => ve
     const trouves = hebergeur ? chercherHebergeur(hebergeur) : [];
     const h = trouves.length === 1 ? trouves[0] : null;
     const contenu = mentions({ type, ...(h ? { hSociete: h.societe, hAdresse: h.adresse, hTelephone: h.telephone || '' } : {}) }, { siretValide, sirenValide });
-    const donnees = { texte: enTexte(contenu), html: enHtml(contenu), a_completer: contenu.manques, hebergeur: h && fiche(h), guide: `${SITE}mentions-legales-obligatoires.html` };
-    const suite = [`À compléter : ${contenu.manques.join(', ') || 'rien'}.`, h ? `Adresse de l’hébergeur vérifiée le ${HEBERGEURS.verifie} sur ${h.source}` : '', `Le remplir en ligne, sans rien envoyer : ${SITE}generateur-mentions-legales.html`].filter(Boolean);
+    const donnees = { texte: enTexte(contenu), html: enHtml(contenu), a_completer: contenu.manques, hebergeur: h && fiche(h), guide: `${SITE}mentions-legales-obligatoires` };
+    const suite = [`À compléter : ${contenu.manques.join(', ') || 'rien'}.`, h ? `Adresse de l’hébergeur vérifiée le ${HEBERGEURS.verifie} sur ${h.source}` : '', `Le remplir en ligne, sans rien envoyer : ${SITE}generateur-mentions-legales`].filter(Boolean);
     return { content: texte(`${donnees.texte}\n${suite.join('\n')}`), structuredContent: donnees };
   });
 
@@ -233,7 +233,7 @@ export function creerGestionnaire(options) {
     if (origine && !origineLisible(origine)) return new Response(null, { status: 403 });
     if (requete.method === 'OPTIONS') return new Response(null, { status: 204, headers: PUBLIC });
     // Une personne qui ouvre l'adresse dans son navigateur arrive sur le mode d'emploi.
-    if (requete.method === 'GET' && /text\/html/.test(requete.headers.get('accept') || '')) return new Response(null, { status: 303, headers: { location: `${SITE}assistants-ia.html` } });
+    if (requete.method === 'GET' && /text\/html/.test(requete.headers.get('accept') || '')) return new Response(null, { status: 303, headers: { location: `${SITE}assistants-ia` } });
     const reponse = await mcp.fetch(requete);
     const entetes = new Headers(reponse.headers);
     for (const [cle, valeur] of Object.entries(PUBLIC)) entetes.set(cle, valeur);

@@ -92,4 +92,4 @@ export const CATALOGUE = {
 
 /** Ancre de la règle, la même dans docs/regles.md (GitHub retire « / ») et sur le site. */
 export const ancre = (id) => id.replace(/\//g, '');
-export const URL_DOC = `${SITE}regles.html`;
+export const URL_DOC = `${SITE}regles`;

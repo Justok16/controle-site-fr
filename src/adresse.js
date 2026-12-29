@@ -1,6 +1,9 @@
 // Les deux adresses de la version en ligne, écrites une seule fois. Le reste du projet les reprend ; un test vérifie les
-// fichiers qui ne peuvent pas les importer (README, package.json, server.json).
-/** Les pages : accueil, guides, règles. */
-export const SITE = 'https://controle-site-fr.vercel.app/';
-/** Le moteur : /api et /mcp. */
+// fichiers qui ne peuvent pas les importer (README, package.json, server.json, vercel.json).
+/** Les pages : accueil, guides, règles. Servies par Cloudflare Pages, sans « .html » dans l'adresse. */
+export const SITE = 'https://controle-site.dig16.fr/';
+/** Le moteur : /api et /mcp. Servi par Vercel, qui renvoie ses anciennes pages vers SITE. */
 export const SERVICE = 'https://controle-site-fr.vercel.app/';
+
+/** L'adresse publique d'une page du dossier web/ : « en/index.html » devient « …/en/ », « guides.html » devient « …/guides ». */
+export const adressePublique = (chemin) => SITE + chemin.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');

@@ -1,4 +1,5 @@
 // Page verifier-liens-casses.html : parcourt le site, montre les liens cassés au fur et à mesure, puis le bilan.
+import { SERVICE } from '../../src/adresse.js';
 import { accord, bouton, copier, el, lireAuFilDeLEau, telecharger } from './communs/dom.js';
 import { enCsv, enTexte, erreurDe } from './communs/liens-texte.js';
 import { nomDePage } from './communs/relire-site.js';
@@ -102,7 +103,7 @@ async function chercher(adresse) {
   occuper(true);
 
   try {
-    await lireAuFilDeLEau(`/api/site?mode=liens&url=${encodeURIComponent(adresse)}`, (e) => {
+    await lireAuFilDeLEau(`${SERVICE}api/site?mode=liens&url=${encodeURIComponent(adresse)}`, (e) => {
       if (e.type === 'depart') depart = e;
       else if (e.type === 'page') { pages++; etape.textContent = `Page ${pages} : ${nomDePage(e.url)}`; barre.value = Math.min(40, (40 * pages) / Math.min(depart?.limite || 60, e.connues)); }
       else if (e.type === 'liens') { etape.textContent = `${accord(e.verifies, 'lien vérifié', 'liens vérifiés')} sur ${e.total}.`; barre.value = 40 + (60 * e.verifies) / e.total; }
