@@ -1,4 +1,4 @@
-// https://controle-site-fr.vercel.app/mcp : voir serveur/mcp.js
+// L'adresse /mcp (voir src/adresse.js et serveur/mcp.js)
 import { creerGestionnaire } from '../serveur/mcp.js';
 
 export default { fetch: creerGestionnaire() };

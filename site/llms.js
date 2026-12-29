@@ -1,4 +1,5 @@
 // llms.txt : présentation du site pour les assistants IA. llms-full.txt : tout le contenu utile en un seul fichier.
+import { SERVICE } from '../src/adresse.js';
 import { SITE, DEPOT } from './gabarit.js';
 import { FAMILLES } from './familles.js';
 
@@ -38,7 +39,7 @@ ${groupe((p) => outils.includes(p.chemin))}
 
 ## Appel direct par un assistant / Direct access for AI agents (MCP)
 
-- Serveur MCP public, lecture seule, sans clé / Public read-only MCP server, no key: ${SITE}mcp (Streamable HTTP)
+- Serveur MCP public, lecture seule, sans clé / Public read-only MCP server, no key: ${SERVICE}mcp (Streamable HTTP)
 - Outils / Tools (${infos.outilsMcp.length}): ${infos.outilsMcp.join(', ')}
 
 ## Référence et étude (français)

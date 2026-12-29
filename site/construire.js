@@ -10,6 +10,7 @@ import { EXPLICATIONS } from './explications.js';
 import { EN_LIGNE, EXPLICATIONS_EN_LIGNE } from './regles-en-ligne.js';
 import { corrigerHtml } from '../src/corriger.js';
 import { gabarit, avecSommaire, sommaire, enClair, nombre, SITE } from './gabarit.js';
+import { SERVICE } from '../src/adresse.js';
 import { csv } from './dynamiques/etude.js';
 import { llms, llmsComplet } from './llms.js';
 
@@ -31,7 +32,7 @@ export function infosDuProjet() {
   const chiffres = {
     analyses: nombre(analyses), partAlerte: part(analyses - alertes.sansAlerte, analyses), partSansMentions: part(mentions.sansTrace, analyses), partIncompletes: part(mentions.incompletes, mentions.pagesLues), partArticle6: part(mentions.citentArticle6, mentions.citentLaLoi), partSansDirecteur: part(mentions.sansDirecteur, mentions.pagesLues), partSansNumero: part(mentions.sansNumero, mentions.pagesLues), partTelephone: part(telephone.nonCliquable, telephone.avecNumero), partSansAlt: part(images.sitesConcernes, analyses), partAltVide: part(sitesParRegle['images/alt-vide-dans-lien'], analyses), partTraceurs: part(sitesParRegle['vie-privee/traceur-sans-consentement'], analyses), partEspace: part(sitesParRegle['typo/espace-insecable'], analyses), partPonctuation: part(sitesParRegle['typo/espace-avant-ponctuation'], analyses), nbCasino: ecartes.casino, brouillons: sitesParRegle['brouillon/texte-oublie'],
   };
-  return { ...chiffres, outilsMcp, nbOutilsMcp: enLettres[0], nbToolsMcp: enLettres[1], nbTests: Math.floor(tests / 10) * 10, etude, version, regles, explications: { ...EXPLICATIONS, ...EXPLICATIONS_EN_LIGNE }, nbRegles: Object.keys(CATALOGUE).length, nbEnLigne: Object.keys(EN_LIGNE).length, nbControles: Object.keys(regles).length, compteFamille };
+  return { ...chiffres, site: SITE, service: SERVICE, outilsMcp, nbOutilsMcp: enLettres[0], nbToolsMcp: enLettres[1], nbTests: Math.floor(tests / 10) * 10, etude, version, regles, explications: { ...EXPLICATIONS, ...EXPLICATIONS_EN_LIGNE }, nbRegles: Object.keys(CATALOGUE).length, nbEnLigne: Object.keys(EN_LIGNE).length, nbControles: Object.keys(regles).length, compteFamille };
 }
 
 /** Page écrite en HTML : un bloc <!--meta {…} --> puis le contenu. Les {{valeurs}} viennent du projet. */
@@ -77,6 +78,7 @@ const compacter = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s
 export async function construire(sortie = chemin('../web')) {
   fs.rmSync(sortie, { recursive: true, force: true });
   fs.cpSync(chemin('public'), sortie, { recursive: true });
+  fs.writeFileSync(path.join(sortie, 'robots.txt'), remplacer(fs.readFileSync(chemin('public/robots.txt'), 'utf8'), { site: SITE }));
   const infos = infosDuProjet();
 
   // Scripts : l'outil complet pour le navigateur, puis les petits scripts de page.

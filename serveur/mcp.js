@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { McpServer, createMcpHandler } from '@modelcontextprotocol/server';
 import * as z from 'zod';
+import { SITE } from '../src/adresse.js';
 import { CATALOGUE as REGLES, ancre } from '../src/catalogue.js';
 import { corrigerHtml, corrigerTexte } from '../src/corriger.js';
 import { siretValide, sirenValide } from '../src/regles/legal.js';
@@ -22,7 +23,6 @@ import { relireSite } from './site.js';
 
 const CATALOGUE = { ...REGLES, ...EN_LIGNE };
 const EXPLICATIONS = { ...DU_CODE, ...EXPLICATIONS_EN_LIGNE };
-export const SITE = 'https://controle-site-fr.vercel.app/';
 const lireJson = (chemin) => JSON.parse(fs.readFileSync(new URL(chemin, import.meta.url), 'utf8'));
 const { version } = lireJson('../package.json');
 const HEBERGEURS = lireJson('../site/hebergeurs.json');

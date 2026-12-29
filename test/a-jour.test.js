@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { SITE, SERVICE } from '../src/adresse.js';
 import { CATALOGUE } from '../src/index.js';
 import { EN_LIGNE } from '../site/regles-en-ligne.js';
 import { infosDuProjet } from '../site/construire.js';
@@ -45,5 +46,12 @@ test('à jour : la version de Node.js demandée est la même partout, et accept�
   for (const [nom, paquet] of Object.entries(JSON.parse(lire('package-lock.json')).packages)) {
     if (!nom || paquet.dev || paquet.optional || !paquet.engines?.node) continue;
     assert.ok(Number(/(\d+)/.exec(paquet.engines.node)[1]) <= mini, `${nom} ${paquet.version} demande Node ${paquet.engines.node}`);
+  }
+});
+
+test('à jour : la version en ligne n’a qu’une adresse, celle de src/adresse.js', () => {
+  const connues = new RegExp(`https://(?:controle-site-fr\\.vercel\\.app|${new URL(SITE).host.replace(/\./g, '\\.')})/[^\\s"')<>]*`, 'g');
+  for (const fichier of ['README.md', 'README.en.md', 'package.json', 'server.json', '.github/ISSUE_TEMPLATE/config.yml', 'site/pages/assistants-ia.html', 'site/pages/en/index.html']) {
+    for (const [adresse] of lire(fichier).matchAll(connues)) assert.ok(adresse === `${SERVICE}mcp` || (adresse.startsWith(SITE) && !adresse.endsWith('/mcp')), `${fichier} : ${adresse}`);
   }
 });

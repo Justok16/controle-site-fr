@@ -1,3 +1,5 @@
+import { SITE } from '../../../src/adresse.js';
+
 /** Le rapport en texte simple (Markdown), à copier dans un message ou un ticket. */
 export function rapportEnTexte({ verdict, titre, groupes, noms, catalogue, explications, nommer = (f) => f }) {
   const lignes = [`# ${verdict}`, '', [titre, new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(', '), ''];
@@ -12,6 +14,6 @@ export function rapportEnTexte({ verdict, titre, groupes, noms, catalogue, expli
     if (liste.length > 50) lignes.push(`- … et ${liste.length - 50} autres`);
     lignes.push('');
   }
-  lignes.push('Rapport fait avec controle-site-fr, outil libre et gratuit : https://controle-site-fr.vercel.app/');
+  lignes.push(`Rapport fait avec controle-site-fr, outil libre et gratuit : ${SITE}`);
   return lignes.join('\n');
 }

@@ -1,5 +1,7 @@
 // Les contrôles faits seulement sur un site en ligne (serveur/hebergement.js, serveur/site.js). La ligne de commande, elle, lit un dossier.
 // Même forme que src/catalogue.js et site/explications.js : niveau et titre, puis [pourquoi, corriger, [avant, après]].
+import { SITE } from '../src/adresse.js';
+
 export const EN_LIGNE = {
   'en-ligne/https-absent': { niveau: 'alerte', fr: 'Site sans connexion sécurisée (https).', en: 'Site served without https.' },
   'en-ligne/accueil-noindex': { niveau: 'alerte', fr: 'Page d’accueil cachée à Google (noindex).', en: 'Home page hidden from Google (noindex).' },
@@ -31,7 +33,7 @@ export const EXPLICATIONS_EN_LIGNE = {
   'en-ligne/php-perime': ['PHP est le moteur de WordPress et de beaucoup d’autres sites. Une version abandonnée garde ses failles connues ouvertes pour toujours.', 'Changez de version dans l’espace client de votre hébergeur, après une sauvegarde. Mettez d’abord à jour WordPress, son thème et ses extensions.'],
   'en-ligne/entreprise-fermee': ['Les mentions légales doivent donner le numéro actuel de l’entreprise. Après un déménagement, le SIRET change : seuls les neuf premiers chiffres (le SIREN) restent.', 'Vérifiez votre SIRET sur `annuaire-entreprises.data.gouv.fr` et remplacez-le, sur le site comme sur vos devis.'],
   'en-ligne/numero-introuvable': ['Le numéro est bien écrit, mais l’annuaire public ne le trouve pas. C’est normal pour une entreprise qui a demandé à ne pas y figurer, ou créée il y a quelques jours. Sinon, c’est peut-être une erreur.', 'Comparez avec votre avis de situation au répertoire Sirene, gratuit sur `avis-situation-sirene.insee.fr`.'],
-  'en-ligne/hebergeur-demenage': ['Le nom et l’adresse de l’hébergeur sont obligatoires dans les mentions légales. Un modèle copié il y a des années garde souvent l’ancienne adresse.', 'Reprenez l’adresse actuelle dans notre liste, vérifiée sur la page légale de chaque hébergeur : `controle-site-fr.vercel.app/adresse-hebergeur-mentions-legales.html`.'],
+  'en-ligne/hebergeur-demenage': ['Le nom et l’adresse de l’hébergeur sont obligatoires dans les mentions légales. Un modèle copié il y a des années garde souvent l’ancienne adresse.', `Reprenez l’adresse actuelle dans notre liste, vérifiée sur la page légale de chaque hébergeur : \`${SITE.replace('https://', '')}adresse-hebergeur-mentions-legales.html\`.`],
   'en-ligne/description-en-double': ['La description peut s’afficher sous le titre dans Google. La même partout ne dit pas au visiteur ce que chaque page a de particulier.', 'Écrivez une phrase par page, sur ce que l’on y trouve. Commencez par les pages qui comptent : services, tarifs, contact.'],
   'en-ligne/serveur-lent': ['Rien ne s’affiche tant que le serveur n’a pas répondu. Le visiteur attend devant une page blanche.', 'Activez le cache des pages (extension ou option de l’hébergeur), retirez les extensions inutiles, et passez à une version récente de PHP.'],
   'en-ligne/compression': ['Le texte d’une page se compresse très bien. Sans compression, elle met plus de temps à arriver sur un téléphone.', 'Activez la compression gzip ou Brotli dans l’espace client de votre hébergeur.'],

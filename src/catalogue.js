@@ -1,5 +1,6 @@
 // Catalogue des règles : niveau, description (français et anglais), référence (WCAG, loi…).
 // Sert à la documentation (docs/regles.md), au rapport SARIF et à l'option --regles.
+import { SITE } from './adresse.js';
 
 const W = (critere) => `WCAG 2.2 — ${critere}`;
 
@@ -91,4 +92,4 @@ export const CATALOGUE = {
 
 /** Ancre de la règle, la même dans docs/regles.md (GitHub retire « / ») et sur le site. */
 export const ancre = (id) => id.replace(/\//g, '');
-export const URL_DOC = 'https://controle-site-fr.vercel.app/regles.html';
+export const URL_DOC = `${SITE}regles.html`;

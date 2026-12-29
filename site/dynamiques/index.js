@@ -1,4 +1,5 @@
 import { SITE, DEPOT, EDITEUR, echapper, pourCent, nombre } from '../gabarit.js';
+import { SERVICE } from '../../src/adresse.js';
 import { EPREUVE } from './epreuve.js';
 import { FAMILLES } from '../familles.js';
 import { morceaux } from '../scripts/communs/texte.js';
@@ -171,7 +172,7 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
       <h2>Ou demandez à votre assistant IA</h2>
       <p class="intro">Claude, ChatGPT et Mistral peuvent appeler l’outil tout seuls, et relire le site entier. Ils répondent avec les vraies erreurs, sans deviner.</p>
       <p class="etiquette">L’adresse à coller dans l’assistant</p>
-      <div class="commande adresse"><pre><code>${SITE}mcp</code></pre><button type="button" data-copier="${SITE}mcp">Copier</button></div>
+      <div class="commande adresse"><pre><code>${SERVICE}mcp</code></pre><button type="button" data-copier="${SERVICE}mcp">Copier</button></div>
       <p class="discret">Gratuit, sans compte. L’outil lit des pages publiques et ne modifie rien.</p>
       <p><a href="assistants-ia.html">Le brancher, pas à pas</a></p>
     </div>

@@ -8,12 +8,12 @@ import { pathToFileURL } from 'node:url';
 import { decode } from 'he';
 import { controlerDossier, controlerLiensExternes } from '../src/index.js';
 import { construire } from '../site/construire.js';
-import { SITE } from '../site/gabarit.js';
+import { SITE, SERVICE } from '../src/adresse.js';
 
 export const normaliser = (t) => decode(t.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ').toLowerCase();
 export const ageEnJours = (date, aujourdhui = new Date()) => Math.floor((aujourdhui - new Date(`${date}T00:00:00Z`)) / 864e5);
 
-const telecharger = (url) => fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; controle-site-fr/fraicheur; +https://controle-site-fr.vercel.app/)', 'accept-language': 'fr,en;q=0.5' } });
+const telecharger = (url) => fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'user-agent': `Mozilla/5.0 (compatible; controle-site-fr/fraicheur; +${SITE})`, 'accept-language': 'fr,en;q=0.5' } });
 
 async function lireSource(h) {
   try {
@@ -46,7 +46,7 @@ export async function lireMots({ source, temoins }, lire = telecharger) {
 /** Le serveur pour assistants IA répond-il, avec tous ses outils ? */
 async function serveurVivant() {
   try {
-    const r = await fetch(`${SITE}mcp`, { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }) });
+    const r = await fetch(`${SERVICE}mcp`, { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }) });
     const outils = new Set((await r.text()).match(/"name":"[a-z_]+"/g));
     return outils.size >= 7 ? '' : `répond ${r.status} avec ${outils.size} outil(s)`;
   } catch (e) { return `ne répond pas (${e.cause?.code || e.name})`; }
@@ -86,7 +86,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const partie = (titre, elements) => { if (elements.length) lignes.push(`### ${titre}`, '', ...elements.map((e) => `- ${e}`), ''); };
   partie('Adresses d’hébergeurs à revoir', resultats.filter((r) => ['disparue', 'changee'].includes(r.etat)).map((r) => `**${r.h.nom}** : ${r.detail}. Source : ${r.h.source}`));
   partie('Pages officielles qui ont changé', mots.filter((r) => ['disparue', 'changee'].includes(r.etat)).map((r) => `**${r.s.nom}** : ${r.detail}. Revoir \`${r.s.page}\`. Source : ${r.s.source}`));
-  partie('Serveur pour assistants IA', [serveur && `${SITE}mcp ${serveur}`, annuaire].filter(Boolean));
+  partie('Serveur pour assistants IA', [serveur && `${SERVICE}mcp ${serveur}`, annuaire].filter(Boolean));
   partie('Liens cassés du site', casses.map((p) => `\`${p.fichier}\` : ${p.message} ${p.extrait || ''}`));
   const vieux = [];
   if (ageEnJours(verifie) > 180) vieux.push(`Les coordonnées des hébergeurs datent du ${verifie} : les relire une par une.`);

@@ -1,9 +1,10 @@
 // Gabarit commun à toutes les pages du site : en-tête, menu, pied de page, données structurées.
 // Une correction ici vaut pour toutes les pages.
+import { SITE } from '../src/adresse.js';
 import { dessinDe, aLireEnsuite } from './guides.js';
 import { vignette } from './vignettes.js';
 
-export const SITE = 'https://controle-site-fr.vercel.app/';
+export { SITE };
 export const DEPOT = 'https://github.com/Justok16/controle-site-fr';
 export const EDITEUR = { '@type': 'Organization', '@id': 'https://dig16.fr/#organisation', name: 'DIG16', url: 'https://dig16.fr/' };
 

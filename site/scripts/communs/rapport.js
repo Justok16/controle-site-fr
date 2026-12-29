@@ -1,5 +1,6 @@
 // Le rapport : la planche de toutes les pages, le bilan point par point, puis chaque correction avec son passage recopié.
 /* global ControleSiteFr */
+import { SITE } from '../../../src/adresse.js';
 import { FAMILLES } from '../../familles.js';
 import { enToutesLettres } from './dates.js';
 import { accord, bouton, copier, el, prose, telecharger } from './dom.js';
@@ -206,7 +207,7 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
   const signaler = el('a', '', 'Signalez-la sur GitHub');
   signaler.href = 'https://github.com/Justok16/controle-site-fr/issues';
   feuille.append(el('p', 'fin discret', 'Une erreur de l’outil ? ', signaler, '. Les règles légales sont une aide à la relecture, pas un avis juridique.'));
-  feuille.append(el('p', 'a-imprimer', 'Relu avec controle-site-fr, outil gratuit et libre : controle-site-fr.vercel.app'));
+  feuille.append(el('p', 'a-imprimer', `Relu avec controle-site-fr, outil gratuit et libre : ${new URL(SITE).host}`));
   afficher();
   return { noeud: el('div', 'cadre', table, feuille), titre: h2 };
 }

@@ -2,8 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { SERVICE } from '../src/adresse.js';
 
-const ADRESSE = 'https://controle-site-fr.vercel.app/mcp';
+const ADRESSE = `${SERVICE}mcp`;
 const MENTIONS = '<!doctype html><html lang="fr"><head><title>Mentions légales</title></head><body><h1>Mentions légales</h1><p>Menuiserie Durand, SIRET 732 829 320 00075</p></body></html>';
 const PAGES = {
   'https://www.menuiserie-durand.fr/': { html: fs.readFileSync(new URL('../exemples/site-avec-erreurs/index.html', import.meta.url), 'utf8') + '<a href="/mentions-legales">Mentions légales</a>', robots: 'User-agent: *\nDisallow: /\n' },
@@ -133,5 +134,5 @@ test('server.json : la fiche de l’annuaire officiel suit la version et les adr
   assert.equal(fiche.version, version);
   assert.ok(fiche.description.length <= 100);
   assert.match(fiche.name, /^io\.github\.Justok16\/[\w.-]+$/);
-  assert.deepEqual(fiche.remotes, [{ type: 'streamable-http', url: 'https://controle-site-fr.vercel.app/mcp' }]);
+  assert.deepEqual(fiche.remotes, [{ type: 'streamable-http', url: ADRESSE }]);
 });
