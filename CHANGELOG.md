@@ -8,7 +8,8 @@
 - `typo/espace-avant-ponctuation` : le guillemet fermant suivi d’une virgule ou d’un point (`« ici»,`) est vu et corrigé. Le chevron d’un fil d’Ariane n’est plus pris pour un guillemet.
 - **Rapport plus court** (version en ligne) : une ligne par correction, à déplier. Les alertes sont ouvertes, le reste se lit d’un coup d’œil, et tout s’ouvre à l’impression.
 - Page d’accueil : le rapport d’un site entier, fabriqué par l’outil lui-même, et un vrai exemple corrigé pour chaque famille de contrôles.
-- Deux guides : [vérifier son code HTML pendant la panne du validateur W3C](https://controle-site-fr.vercel.app/verifier-code-html.html) et [quel outil gratuit teste quoi](https://controle-site-fr.vercel.app/outils-gratuits-tester-site.html), avec les limites de chacun, les nôtres comprises.
+- Deux guides : [vérifier son code HTML pendant la panne du validateur W3C](https://controle-site-fr.vercel.app/verifier-code-html.html) et [quel outil gratuit teste quoi](https://controle-site-fr.vercel.app/outils-gratuits-tester-site.html), avec les limites de chacun, les nôtres comprises. En anglais, [ce que doit contenir la page « Mentions légales »](https://controle-site-fr.vercel.app/en/french-legal-notice.html) d’un site français.
+- Page d’accueil trois fois plus légère : l’outil complet (360 Ko) n’est chargé qu’au premier geste. Lighthouse, lancé sur notre machine : 100 partout.
 - Sur téléphone, les tableaux larges deviennent des fiches et plus aucune commande n’est coupée.
 - Dépôt : toutes les pages du site sont ouvertes dans un vrai navigateur à chaque modification (`interface/`), puis passées au validateur HTML du W3C et à axe-core. Les sources citées sont relues chaque lundi au lieu de chaque mois. Le nombre de règles, de tests et d’outils annoncé est comparé au vrai par un test.
 

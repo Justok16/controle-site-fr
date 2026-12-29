@@ -13,6 +13,17 @@ const FEUILLETS_MAX = 60;
 const $ = (id) => document.getElementById(id);
 const zone = $('resultat');
 const annonce = $('annonce');
+// L'outil complet pèse 360 Ko : il n'est chargé qu'au premier geste, pour que la page s'affiche sans attendre.
+const { moteur: ADRESSE_MOTEUR } = document.currentScript.dataset;
+let moteur = null;
+const chargerMoteur = () => (moteur ||= new Promise((pret, rate) => {
+  const s = document.createElement('script');
+  s.src = ADRESSE_MOTEUR;
+  s.onload = pret;
+  s.onerror = () => { moteur = null; s.remove(); rate(Object.assign(new Error('L’outil n’a pas pu se charger. Vérifiez votre connexion, puis recommencez.'), { clair: true })); };
+  document.head.append(s);
+}));
+for (const geste of ['pointerdown', 'focusin', 'dragenter']) document.addEventListener(geste, () => chargerMoteur().catch(() => {}), { once: true, passive: true });
 let lecture = null; // la lecture en cours, pour pouvoir l'arrêter
 
 function montrer(noeud, cible = zone) {
@@ -66,13 +77,15 @@ async function relireSite(adresse) {
   lecture?.abort();
   const arret = new AbortController();
   lecture = arret;
-  const releve = creerReleve(ControleSiteFr);
+  let releve = null;
   let limite = 25;
   let dernier = 0;
   const ecran = ecranDeLecture(adresse, () => arret.abort());
   annonce.textContent = 'Lecture du site en cours.';
   occuper('Lecture…');
   try {
+    await chargerMoteur();
+    releve = creerReleve(ControleSiteFr);
     await lireAuFilDeLEau(`/api/site?url=${encodeURIComponent(adresse)}`, async (e) => {
       const page = releve.recevoir(e);
       if (e.type === 'depart') limite = e.limite;
@@ -89,7 +102,7 @@ async function relireSite(adresse) {
     }, arret.signal);
   } catch (e) {
     if (lecture !== arret) return; // une autre lecture a pris la place
-    if (!releve.pages.length || (e.name !== 'AbortError' && !e.clair && releve.pages.length < 2)) {
+    if (!releve?.pages.length || (e.name !== 'AbortError' && !e.clair && releve.pages.length < 2)) {
       erreur(e.name === 'AbortError' ? 'Lecture arrêtée avant la première page.' : e.clair ? e.message : 'Impossible de lire ce site pour le moment. Réessayez dans un instant.');
       return;
     }
@@ -105,6 +118,7 @@ async function relireSite(adresse) {
 async function relireUnePage(adresse) {
   occuper('Lecture…');
   try {
+    await chargerMoteur();
     const { sources, ...rapport } = await relirePageEnLigne(adresse, (a) => demander('page', a), ControleSiteFr, (page) => demander('liens', page.url));
     afficher({ ...rapport, enLigne: true, partage: adressePartagee(adresse, true), source: (f) => sources[f] || '' });
   } catch (e) {
@@ -142,7 +156,8 @@ function sourceDe(fichiers) {
     return lus.get(nom);
   };
 }
-function rapportDeDossier(fichiers, autres) {
+async function rapportDeDossier(fichiers, autres) {
+  await chargerMoteur();
   const { problemes, pages } = ControleSiteFr.controlerFichiers(fichiers);
   const source = sourceDe(fichiers);
   // Les feuillets des pages les plus en faute d'abord, s'il y en a trop pour la table.
@@ -158,7 +173,7 @@ async function relireDossier(entrees) {
   try {
     const gardes = entrees.filter((e) => !IGNORES.test(`/${e.chemin}`) && UTILES.test(e.chemin));
     if (!gardes.some((e) => /\.html?$/i.test(e.chemin))) return erreur('Aucune page HTML dans ce dossier. Choisissez le dossier qui contient index.html.');
-    rapportDeDossier(sansRacine(await Promise.all(gardes.map(async (e) => ({ chemin: e.chemin, octets: new Uint8Array(await e.fichier.arrayBuffer()) })))));
+    await rapportDeDossier(sansRacine(await Promise.all(gardes.map(async (e) => ({ chemin: e.chemin, octets: new Uint8Array(await e.fichier.arrayBuffer()) })))));
   } catch (e) {
     erreur(`Le contrôle a échoué : ${e.message}`);
   }
@@ -198,14 +213,15 @@ $('montrer-code').addEventListener('click', () => {
   $('zone-code').scrollIntoView({ block: 'center' });
   $('html').focus({ preventScroll: true });
 });
-$('coller').addEventListener('click', () => {
+$('coller').addEventListener('click', async () => {
   if (!$('html').value.trim()) return erreur('Collez d’abord le code HTML de la page.');
   const code = $('html').value;
-  try { afficher({ problemes: ControleSiteFr.controlerTexte(code).problemes, note: 'Code collé.', source: () => code }); } catch (e) { erreur(`Le contrôle a échoué : ${e.message}`); }
+  try { await chargerMoteur(); afficher({ problemes: ControleSiteFr.controlerTexte(code).problemes, note: 'Code collé.', source: () => code }); } catch (e) { erreur(`Le contrôle a échoué : ${e.message}`); }
 });
-$('corriger').addEventListener('click', () => {
+$('corriger').addEventListener('click', async () => {
   const texte = $('html');
   if (!texte.value.trim()) return erreur('Collez d’abord le code HTML de la page.');
+  try { await chargerMoteur(); } catch (e) { return erreur(e.message); }
   const { html, corrections } = ControleSiteFr.corrigerHtml(texte.value);
   texte.value = html;
   $('corrige').hidden = false;
@@ -219,7 +235,7 @@ $('copier').addEventListener('click', async () => {
 // --- L'exemple : le petit site de la Menuiserie Durand, relu pour de vrai ---
 for (const b of [$('exemple'), ...document.querySelectorAll('[data-exemple]')]) b.addEventListener('click', () => {
   const encodeur = new TextEncoder();
-  rapportDeDossier(Object.entries(EXEMPLE).map(([chemin, texte]) => ({ chemin, octets: encodeur.encode(texte) })), { titre: 'Exemple : le site de la Menuiserie Durand' });
+  rapportDeDossier(Object.entries(EXEMPLE).map(([chemin, texte]) => ({ chemin, octets: encodeur.encode(texte) })), { titre: 'Exemple : le site de la Menuiserie Durand' }).catch((e) => erreur(e.message));
 });
 
 // --- Lien partagé : /?url=www.mon-site.fr, ou &page=1 pour une seule page ---

@@ -32,7 +32,7 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
   ];
   return {
     chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2026-12-29', nomCourt: 'Accueil',
-    traductions: { fr: 'index.html', en: 'en/index.html' }, scripts: ['controle.js', 'accueil.js'],
+    traductions: { fr: 'index.html', en: 'en/index.html' }, scripts: ['accueil.js'], moteur: 'controle.js',
     titre: 'Tester son site internet gratuitement | controle-site-fr',
     description: 'Audit gratuit et sans compte : collez l’adresse, corrigez liens cassés, textes oubliés, mentions légales, accessibilité et référencement.',
     h1: 'Vérifiez votre site avant vos clients.',

@@ -61,6 +61,10 @@ test('site : aucun {{texte}} oublié, aucun script ni style en ligne (la politiq
   }
 });
 
+test('site : nombres écrits à l’anglaise dans les pages anglaises', () => {
+  for (const [f, code] of html) if (f.startsWith('en/')) assert.doesNotMatch(parse(code).querySelector('body').textContent, /\d[ \u00a0\u202f]\d{3}\b/, f);
+});
+
 test('site : données structurées valides, identités cohérentes', () => {
   for (const { chemin, url } of site.pages) {
     for (const [, json] of html.get(chemin).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) assert.doesNotMatch(json, /&[a-z]+;|&#\d+;/, `${chemin} : entité HTML dans le JSON-LD (Google ne la décode pas)`);

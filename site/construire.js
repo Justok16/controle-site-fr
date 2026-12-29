@@ -35,7 +35,9 @@ export function infosDuProjet() {
 }
 
 /** Page écrite en HTML : un bloc <!--meta {…} --> puis le contenu. Les {{valeurs}} viennent du projet. */
-function pageStatique(fichier, infos) {
+function pageStatique(fichier, communes) {
+  // Les milliers s'écrivent « 1 076 » en français et « 1,076 » en anglais.
+  const infos = fichier.startsWith('en/') ? { ...communes, analyses: nombre(communes.etude.analyses, 'en') } : communes;
   const brut = fs.readFileSync(chemin('pages', fichier), 'utf8').replace(/\r\n/g, '\n');
   const [, meta, contenu] = /^<!--meta\n([\s\S]*?)\n-->\n([\s\S]*)$/.exec(brut);
   const m = JSON.parse(remplacer(meta, infos));

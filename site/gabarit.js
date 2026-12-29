@@ -6,7 +6,7 @@ export const EDITEUR = { '@type': 'Organization', '@id': 'https://dig16.fr/#orga
 
 const MENU = {
   fr: [['./', 'Contrôler un site'], ['verifier-liens-casses.html', 'Liens cassés'], ['generateur-mentions-legales.html', 'Mentions légales'], ['verifier-siret.html', 'SIRET'], ['guides.html', 'Guides'], ['regles.html', 'Les contrôles'], ['etude-sites-artisans.html', 'L’étude']],
-  en: [['en/', 'Overview'], ['en/rules.html', 'Rules'], ['en/study.html', 'Study']],
+  en: [['en/', 'Overview'], ['en/rules.html', 'Rules'], ['en/study.html', 'Study'], ['en/french-legal-notice.html', 'Legal notice']],
 };
 
 export const echapper = (t) => String(t).replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -100,12 +100,12 @@ ${corps.replace(/<pre>/g, '<pre tabindex="0">').replace(/<div class="defile">/g,
       ['Guides', [['checklist-mise-en-ligne.html', 'Liste avant mise en ligne'], ['mentions-legales-obligatoires.html', 'Mentions légales obligatoires'], ['exemples-mentions-legales.html', 'Exemples de mentions légales'], ['adresse-hebergeur-mentions-legales.html', 'Adresse de l’hébergeur'], ['bandeau-cookies-obligatoire.html', 'Bandeau cookies'], ['texte-alternatif-image.html', 'Texte alternatif'], ['espace-insecable.html', 'Espace insécable'], ['outils-gratuits-tester-site.html', 'Outils gratuits de test'], ['verifier-code-html.html', 'Vérifier son code HTML']]],
       ['Projet', [['regles.html', `Les ${infos.nbControles} contrôles`], ['etude-sites-artisans.html', 'L’étude 2026'], [DEPOT, 'Code source'], ['https://www.npmjs.com/package/controle-site-fr', 'Paquet npm'], [`${DEPOT}/issues`, 'Signaler une erreur'], ['mentions-legales.html', 'Mentions légales']]],
     ] : [
-      ['Tool', [['en/', 'Overview'], ['en/rules.html', `All ${infos.nbControles} checks`], ['en/study.html', '2026 study'], ['assistants-ia.html', 'AI assistants (MCP), in French']]],
+      ['Tool', [['en/', 'Overview'], ['en/rules.html', `All ${infos.nbControles} checks`], ['en/study.html', '2026 study'], ['en/french-legal-notice.html', 'French legal notice'], ['assistants-ia.html', 'AI assistants (MCP), in French']]],
       ['Project', [[DEPOT, 'Source code'], ['https://www.npmjs.com/package/controle-site-fr', 'npm package'], [`${DEPOT}/issues`, 'Report a false positive']]],
     ]).map(([nom, liens]) => `<nav aria-label="${nom}"><h2>${nom}</h2><ul>${liens.map(([c, n]) => `<li><a href="${/^https:/.test(c) ? c : lien(c)}">${n}</a></li>`).join('')}</ul></nav>`).join('\n    ')}
   </div>
 </footer>
-${['site.js', ...scripts].map((s) => `<script src="${racine}${s}?v=${infos.empreintes[s]}" defer></script>`).join('\n')}
+${['site.js', ...scripts].map((s) => `<script src="${racine}${s}?v=${infos.empreintes[s]}"${page.moteur && s !== 'site.js' ? ` data-moteur="${racine}${page.moteur}?v=${infos.empreintes[page.moteur]}"` : ''} defer></script>`).join('\n')}
 </body>
 </html>
 `;
