@@ -14,7 +14,7 @@ export const svg = (nom, attributs = {}, ...enfants) => {
   e.append(...enfants);
   return e;
 };
-export const accord = (n, un, plusieurs = `${un}s`) => `${n} ${n > 1 ? plusieurs : un}`;
+export const accord = (n, un, plusieurs = `${un}s`) => `${n}\u00a0${n > 1 ? plusieurs : un}`;
 
 /** Élément rempli d'un texte des règles : la prose est bien ponctuée, le code reste tel quel. */
 export const prose = (nom, classe, texte, typo) => el(nom, classe, ...morceaux(texte).map((m) => (m.code ? el('code', '', m.texte) : typo(m.texte))));

@@ -30,7 +30,7 @@ ${exemple ? `<div class="exemple" data-controle="ignorer">${exemple[0] ? `<div><
 <span class="niveau">${NIVEAUX[r.niveau]}</span>
 <p class="cle">${id}</p>
 ${f ? `<p>Vu sur ${pourCent(f.n, f.total) || 'moins de 1'} % des ${nombre(f.total)} ${f.quoi} de <a href="etude-sites-artisans.html">notre étude</a>.</p>` : ''}
-${r.ref ? `<p>${/^WCAG/.test(r.ref) ? `<a href="https://www.w3.org/Translations/WCAG22-fr/">${r.ref.replace(' — ', ', critère ')}</a>` : r.ref}</p>` : ''}
+${r.ref ? `<p>${/^WCAG/.test(r.ref) ? `<a href="https://www.w3.org/Translations/WCAG22-fr/">${r.ref.replace(' — ', ', critère ')}</a>` : r.ref.replace(' / GDPR', '')}</p>` : ''}
 </div>
 </article>`;
   };

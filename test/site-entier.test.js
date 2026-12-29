@@ -83,7 +83,7 @@ test('site entier : toutes les pages, trouvées par les liens et par le plan', a
   assert.ok(r.problemes.every((p) => CATALOGUE[p.regle] || EN_LIGNE[p.regle]), 'chaque problème a sa fiche');
   assert.ok(r.vus.includes('SIRET de MENUISERIE DURAND : entreprise en activité'));
   assert.ok(!r.vus.some((v) => /OVH/.test(v)), 'l’hébergeur n’est pas l’entreprise du site');
-  assert.match(r.note, /^5 pages relues, \d+ liens vérifiés, serveur contrôlé, en \d+ s\.$/);
+  assert.match(r.note, /^5\u00a0pages relues, \d+\u00a0liens vérifiés, serveur contrôlé, en\u00a0\d+\u00a0s\.$/);
 });
 
 test('site entier : robots.txt respecté, pages et liens limités', async () => {
@@ -97,7 +97,7 @@ test('site entier : robots.txt respecté, pages et liens limités', async () => 
   const court = await relire({ limites: { pages: 2, liens: 3 } });
   assert.deepEqual([court.fin.pages, court.fin.complet], [2, false]);
   assert.ok(court.fin.liens.verifies <= 3);
-  assert.match(court.rapport().note, /2 pages relues sur \d+ trouvées/);
+  assert.match(court.rapport().note, /2\u00a0pages relues sur \d+ trouvées/);
 });
 
 test('site entier : un site qui répond 404 aux robots n’est pas accusé', async () => {

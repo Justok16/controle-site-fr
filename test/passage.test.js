@@ -48,8 +48,8 @@ test('page en ligne : mentions absentes, sur la même page, illisibles', async (
 test('rapport : règles les plus graves d’abord, phrase juste', () => {
   const p = (regle, niveau) => ({ regle, niveau });
   assert.deepEqual(regrouper([p('a', 'info'), p('b', 'alerte'), p('c', 'info'), p('c', 'info')]).map((g) => g.regle), ['b', 'c', 'a']);
-  assert.equal(verdict({ alerte: 1, avertissement: 0 }), '1 alerte à corriger avant la mise en ligne');
-  assert.equal(verdict({ alerte: 2, avertissement: 0 }, true), '2 alertes à corriger sur ce site');
-  assert.equal(verdict({ alerte: 0, avertissement: 3 }, true), 'Aucune alerte, 3 points à vérifier');
+  assert.equal(verdict({ alerte: 1, avertissement: 0 }), '1\u00a0alerte à corriger avant la mise en ligne');
+  assert.equal(verdict({ alerte: 2, avertissement: 0 }, true), '2\u00a0alertes à corriger sur ce site');
+  assert.equal(verdict({ alerte: 0, avertissement: 3 }, true), 'Aucune alerte, 3\u00a0points à vérifier');
   assert.equal(verdict({ alerte: 0, avertissement: 0 }), 'Aucune alerte : le site peut être mis en ligne');
 });

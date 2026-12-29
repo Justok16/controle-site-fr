@@ -93,14 +93,14 @@ export function creerReleve(moteur) {
   return { pages, recevoir, rapport };
 }
 
-const accord = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
+const accord = (n, un, plusieurs) => `${n}\u00a0${n > 1 ? plusieurs : un}`;
 /** Ce qui a été lu, et ce qui ne l'a pas été : le lecteur doit savoir où l'outil s'est arrêté. */
 export function noteDe({ depart, fin, pages }) {
   const phrases = [];
   if (depart?.renvoi) phrases.push(`L’adresse demandée renvoie vers un autre site : ${new URL(depart.url).hostname}.`);
   if (!fin) return [...phrases, `Lecture arrêtée après ${accord(pages.length, 'page', 'pages')}.`].join(' ');
   const reste = fin.connues - pages.length;
-  phrases.push(`${accord(pages.length, 'page relue', 'pages relues')}${!fin.complet && reste > 0 ? ` sur ${fin.connues} trouvées` : ''}, ${accord(fin.liens.verifies, 'lien vérifié', 'liens vérifiés')}, serveur contrôlé, en ${Math.max(1, Math.round(fin.duree / 1000))} s.`);
+  phrases.push(`${accord(pages.length, 'page relue', 'pages relues')}${!fin.complet && reste > 0 ? ` sur ${fin.connues} trouvées` : ''}, ${accord(fin.liens.verifies, 'lien vérifié', 'liens vérifiés')}, serveur contrôlé, en\u00a0${Math.max(1, Math.round(fin.duree / 1000))}\u00a0s.`);
   if (fin.bloque) phrases.push('Le fichier robots.txt interdit la lecture automatique : l’outil s’est arrêté à la première page.');
   else if (fin.interrompu) phrases.push('Le site répond lentement : la lecture s’est arrêtée avant la fin.');
   return phrases.join(' ');

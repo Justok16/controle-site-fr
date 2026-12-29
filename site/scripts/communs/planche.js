@@ -77,8 +77,9 @@ export const compteDe = (problemes) => problemes.reduce((n, p) => { n[p.niveau]+
 export function etatDe(problemes) {
   const n = compteDe(problemes);
   if (n.alerte) return ['alerte', accord(n.alerte, 'alerte')];
-  if (n.avertissement) return ['avertissement', `${n.avertissement} à vérifier`];
-  return ['bon', n.info ? accord(n.info, 'conseil') : 'Rien à signaler'];
+  if (n.avertissement) return ['avertissement', accord(n.avertissement, 'à vérifier', 'à vérifier')];
+  if (n.info) return ['info', accord(n.info, 'conseil')];
+  return ['bon', 'En ordre'];
 }
 
 /** Une longue adresse passe à la ligne après une barre, un tiret ou avant un point, pas au milieu d'un mot. */

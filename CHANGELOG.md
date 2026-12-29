@@ -1,5 +1,9 @@
 # Journal des versions
 
+## Non publié
+
+- Rapport en ligne : un nombre n’est plus séparé de son mot en fin de ligne (« 1 / point »), et une page qui n’a que des conseils porte le carré bleu des conseils, plus la coche verte.
+
 ## 0.14.0 — 29 décembre 2026
 
 - Nouvelle règle `referencement/entete-coupe` : une image, un cadre, du texte ou un caractère invisible égaré dans `<head>`, ou avant lui. Google [ignore alors tout ce qui suit](https://developers.google.com/search/docs/crawling-indexing/valid-page-metadata), titre et description compris. Comparée à un vrai navigateur sur 1 163 pages d’accueil d’artisans : 8 sites touchés trouvés sur 11, aucune fausse alerte. 72 règles.

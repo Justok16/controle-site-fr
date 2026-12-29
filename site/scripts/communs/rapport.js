@@ -88,7 +88,7 @@ function constat({ regle, niveau, liste }, source, plusieurs, ouvert) {
   lien.href = `regles.html#${ControleSiteFr.ancre(regle)}`;
   lien.target = '_blank'; // le rapport reste ouvert
   lien.rel = 'noopener';
-  corps.append(el('p', 'discret', lien, fiche?.ref && `. ${fiche.ref.replace(' — ', ', critère ')}.`));
+  corps.append(el('p', 'discret', lien, fiche?.ref && `. ${fiche.ref.replace(' — ', ', critère ').replace(' / GDPR', '')}.`));
   const pli = el('details', 'pli', el('summary', '', el('span', 'niveau', NOMS[niveau]), titre, el('span', 'fois', ampleur(liste, plusieurs))), corps);
   pli.open = ouvert;
   return el('li', `constat ${niveau}`, pli);
