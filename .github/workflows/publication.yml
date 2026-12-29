@@ -45,10 +45,8 @@ jobs:
           else
             npm publish --provenance
           fi
-        # Le jeton NPM_TOKEN ne sert plus qu'en secours, tant que la publication
-        # de confiance n'est pas activée sur npmjs.com.
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # Aucun jeton : la publication de confiance est réglée sur npmjs.com depuis le 29/12/2026
+        # (Settings, « Trusted Publisher » : ce dépôt, ce fichier). Renommer ce fichier la casserait.
       # Release GitHub signée : archive npm + attestation de provenance Sigstore (.sigstore.json),
       # reconnue par OpenSSF Scorecard (« Signed-Releases »). Créée sur le commit publié.
       - name: Préparer l'archive de la version
