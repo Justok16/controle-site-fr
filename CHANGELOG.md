@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Non publié
+## 0.14.0 — 29 décembre 2026
 
 - Nouvelle règle `referencement/entete-coupe` : une image, un cadre, du texte ou un caractère invisible égaré dans `<head>`, ou avant lui. Google [ignore alors tout ce qui suit](https://developers.google.com/search/docs/crawling-indexing/valid-page-metadata), titre et description compris. Comparée à un vrai navigateur sur 1 163 pages d’accueil d’artisans : 8 sites touchés trouvés sur 11, aucune fausse alerte. 72 règles.
 - **Node.js 22 ou plus récent** (Node 18 et 20 ne sont plus maintenus depuis avril 2025 et avril 2026). L’outil annonçait encore Node 18, mais ses composants ne l’acceptaient plus : l’installation échouait avec Yarn. `he` 2.0.0 et `image-size` 2.4.0 : résultats identiques sur 1 982 vraies pages.
@@ -9,7 +9,7 @@
 - **Rapport plus court** (version en ligne) : une ligne par correction, à déplier. Les alertes sont ouvertes, le reste se lit d’un coup d’œil, et tout s’ouvre à l’impression.
 - Page d’accueil : le rapport d’un site entier, fabriqué par l’outil lui-même, et un vrai exemple corrigé pour chaque famille de contrôles.
 - Deux guides : [vérifier son code HTML pendant la panne du validateur W3C](https://controle-site-fr.vercel.app/verifier-code-html.html) et [quel outil gratuit teste quoi](https://controle-site-fr.vercel.app/outils-gratuits-tester-site.html), avec les limites de chacun, les nôtres comprises. En anglais, [ce que doit contenir la page « Mentions légales »](https://controle-site-fr.vercel.app/en/french-legal-notice.html) d’un site français.
-- Page d’accueil trois fois plus légère : l’outil complet (360 Ko) n’est chargé qu’au premier geste. Lighthouse, lancé sur notre machine : 100 partout.
+- Page d’accueil trois fois plus légère : l’outil complet (360 Ko) n’est chargé qu’au premier geste. Lighthouse, lancé sur notre machine : 100 sur les trois pages mesurées.
 - Sur téléphone, les tableaux larges deviennent des fiches et plus aucune commande n’est coupée.
 - Dépôt : toutes les pages du site sont ouvertes dans un vrai navigateur à chaque modification (`interface/`), puis passées au validateur HTML du W3C et à axe-core. Les sources citées sont relues chaque lundi au lieu de chaque mois. Le nombre de règles, de tests et d’outils annoncé est comparé au vrai par un test.
 
