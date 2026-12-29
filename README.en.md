@@ -28,6 +28,16 @@ npx controle-site-fr my-site/
 
 `my-site/` is the folder containing your `.html` files. Exit code: `0` when there is no error, `1` when there is at least one, `2` on usage errors.
 
+## From Claude, ChatGPT, Mistral or your editor (MCP)
+
+A public MCP server exposes the same checks to AI assistants. Read-only, no account, no key:
+
+```text
+https://controle-site-fr.vercel.app/mcp
+```
+
+In Claude Code: `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Six tools: `controler_page` (check a live URL, its links included), `controler_html`, `modele_mentions_legales` (legal notice template), `adresse_hebergeur` (hosting provider address), `verifier_siret`, `corriger_typographie`. [Step-by-step guide](https://controle-site-fr.vercel.app/assistants-ia.html) (in French).
+
 ## What is checked
 
 The full rule list, with level and reference (WCAG, law), is [on the website](https://controle-site-fr.vercel.app/en/rules.html), with examples, and in [docs/regles.md](docs/regles.md).

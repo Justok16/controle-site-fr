@@ -5,7 +5,7 @@ import net from 'node:net';
 
 const TAILLE_MAX = 2_000_000; // 2 Mo
 const DELAI = 8000;
-const AGENT = 'controle-site-fr (+https://controle-site-fr.vercel.app/)';
+export const AGENT = 'controle-site-fr (+https://controle-site-fr.vercel.app/)';
 
 function adressePrivee(ip) {
   if (net.isIPv4(ip)) {
@@ -91,13 +91,8 @@ export async function telecharger(depart, { html = true } = {}) {
   throw new Error('Trop de redirections.');
 }
 
-export default async function handler(req, res) {
-  res.setHeader('content-type', 'application/json; charset=utf-8');
-  res.setHeader('cache-control', 'no-store');
-  res.setHeader('x-robots-tag', 'noindex');
-  if (req.method !== 'GET') return res.status(405).end(JSON.stringify({ erreur: 'Méthode refusée.' }));
-  const demande = String(new URL(req.url, 'http://x').searchParams.get('url') || '').trim();
-  if (!demande || demande.length > 2000) return res.status(400).end(JSON.stringify({ erreur: 'Indiquez l’adresse de la page à contrôler.' }));
+/** La page et le robots.txt de son site. Toute erreur porte un message clair en français, prêt à afficher. */
+export async function lirePageEtRobots(demande) {
   try {
     const page = await telecharger(await adresseSure(demande));
     let robots = null;
@@ -107,9 +102,24 @@ export default async function handler(req, res) {
     } catch {
       /* pas de robots.txt : ce n'est pas une erreur */
     }
-    return res.status(200).end(JSON.stringify({ url: page.url, html: page.texte, robots }));
+    return { url: page.url, html: page.texte, robots };
   } catch (erreur) {
-    const message = erreur.name === 'TimeoutError' ? 'Le site met trop de temps à répondre.' : /^[A-ZÀ-Ý]/.test(erreur.message) && !/fetch failed/i.test(erreur.message) ? erreur.message : 'Impossible de lire cette page : vérifiez l’adresse.';
-    return res.status(422).end(JSON.stringify({ erreur: message }));
+    if (erreur.name === 'TimeoutError') throw new Error('Le site met trop de temps à répondre.', { cause: erreur });
+    if (/^[A-ZÀ-Ý]/.test(erreur.message) && !/fetch failed/i.test(erreur.message)) throw erreur;
+    throw new Error('Impossible de lire cette page : vérifiez l’adresse.', { cause: erreur });
+  }
+}
+
+export default async function handler(req, res) {
+  res.setHeader('content-type', 'application/json; charset=utf-8');
+  res.setHeader('cache-control', 'no-store');
+  res.setHeader('x-robots-tag', 'noindex');
+  if (req.method !== 'GET') return res.status(405).end(JSON.stringify({ erreur: 'Méthode refusée.' }));
+  const demande = String(new URL(req.url, 'http://x').searchParams.get('url') || '').trim();
+  if (!demande || demande.length > 2000) return res.status(400).end(JSON.stringify({ erreur: 'Indiquez l’adresse de la page à contrôler.' }));
+  try {
+    return res.status(200).end(JSON.stringify(await lirePageEtRobots(demande)));
+  } catch (erreur) {
+    return res.status(422).end(JSON.stringify({ erreur: erreur.message }));
   }
 }

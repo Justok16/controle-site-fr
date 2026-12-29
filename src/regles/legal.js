@@ -38,6 +38,9 @@ const TELEPHONE = /(?:(?:\+|\b00)\s?33[\s.()-]*(?:0\)?)?[\s.-]?|\b0)[1-9](?:[\s.
 // L'ancien « article 6, III » de la LCEN a été déplacé à l'article 1-1 par la loi SREN du 21 mai 2024.
 const ANCIEN_ARTICLE = /articles?\s*6\b(?!\s*[-.,]?\s*I\b)[^.;:]{0,60}?(?:2004|LCEN|confiance dans l)|(?:2004-575|LCEN|confiance dans l)[^;:]{0,140}?articles?\s*6\b(?!\s*[-.,]?\s*I\b)/i;
 
+// Une association loi 1901 n'est en général inscrite ni au RCS ni au RNE : l'article 1-1 ne lui demande alors pas de numéro.
+const ASSOCIATION = /association[^.;:]{0,60}?\bloi\b[^.;:]{0,25}?1901|\bRNA\b[^.;]{0,15}?W\d{9}/i;
+
 export default {
   nom: 'legal',
   page(page, signaler) {
@@ -92,7 +95,8 @@ export default {
       signaler({ regle: 'legal/mentions-legales', niveau: 'avertissement', fichier: accueil.fichier, ligne: 1, message: 'Aucune page ni lien « Mentions légales » trouvé sur le site.', aide: 'Voir la fiche officielle « Mentions obligatoires sur le site internet d’une entreprise » : https://entreprendre.service-public.gouv.fr/vosdroits/F37351' });
     }
     const aNumero = pages.some((p) => p.numero);
-    if (aMentions && !aNumero) {
+    const association = Boolean(pageMentions) && ASSOCIATION.test(pageMentions.texteComplet);
+    if (aMentions && !aNumero && !association) {
       signaler({ regle: 'legal/numero-absent', niveau: 'avertissement', fichier: accueil.fichier, ligne: 1, message: 'Aucun numéro d’immatriculation (RCS, RNE, SIREN ou SIRET) trouvé sur le site.', aide: 'Il fait partie des mentions obligatoires d’une entreprise : https://entreprendre.service-public.gouv.fr/vosdroits/F37351' });
     }
   },

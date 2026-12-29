@@ -31,11 +31,16 @@ function chiffres({ etude: e }) {
 
 export function llms(pages, infos) {
   const groupe = (test) => pages.filter(test).map(ligne).join('\n');
-  const outils = ['index.html', 'generateur-mentions-legales.html', 'adresse-hebergeur-mentions-legales.html', 'verifier-siret.html', 'corriger-typographie.html'];
+  const outils = ['index.html', 'generateur-mentions-legales.html', 'adresse-hebergeur-mentions-legales.html', 'verifier-siret.html', 'corriger-typographie.html', 'assistants-ia.html'];
   return `${entete(infos)}
 ## Outils en ligne (français)
 
 ${groupe((p) => outils.includes(p.chemin))}
+
+## Appel direct par un assistant / Direct access for AI agents (MCP)
+
+- Serveur MCP public, lecture seule, sans clé / Public read-only MCP server, no key: ${SITE}mcp (Streamable HTTP)
+- Outils / Tools: controler_page (URL), controler_html (code), modele_mentions_legales, adresse_hebergeur, verifier_siret, corriger_typographie
 
 ## Référence et étude (français)
 

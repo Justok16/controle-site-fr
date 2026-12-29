@@ -161,6 +161,13 @@ test('mentions légales : page déclarée en anglais par erreur, adresse encodé
     assert.ok(!siteLegal(COMPLET, { pied }).includes('legal/mentions-legales'), pied);
 });
 
+test('mentions légales : pas de numéro réclamé à une association loi 1901, qui n’est inscrite à aucun registre', () => {
+  const sans = COMPLET.replace('SIRET 732 829 320 00074', '');
+  assert.deepEqual(siteLegal(sans), ['legal/numero-absent']);
+  for (const statut of ['Les Amis du Marais, association loi 1901', 'Association régie par la loi du 1er juillet 1901', 'Les Amis du Marais, RNA : W161001234'])
+    assert.deepEqual(siteLegal(`<p>${statut}</p>${sans}`), [], statut);
+});
+
 test('mentions légales : ce qui manque vraiment est toujours signalé', () => {
   assert.deepEqual(siteLegal('<p>Toute publication ou reproduction est interdite.</p>').sort(), ['legal/directeur-publication-absent', 'legal/hebergeur-absent', 'legal/numero-absent', 'legal/telephone-absent']);
 });

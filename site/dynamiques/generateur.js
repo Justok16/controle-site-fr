@@ -26,18 +26,20 @@ export default () => ({
   <fieldset class="choix"><legend class="etiquette">Vous êtes</legend>
     <label><input type="radio" name="type" value="ei" checked> Entreprise individuelle, micro-entreprise</label>
     <label><input type="radio" name="type" value="societe"> Société (SARL, SAS, EURL…)</label>
+    <label><input type="radio" name="type" value="association"> Association</label>
     <label><input type="radio" name="type" value="particulier"> Particulier, site non professionnel</label>
   </fieldset>
   <div class="champs" id="identite">
     ${champ('nom', 'Prénom et nom', { pour: 'ei', auto: 'name', exemple: 'Camille Durand' })}
-    ${champ('commercial', 'Nom commercial', { pour: 'ei', exemple: 'Durand Menuiserie', aide: 'S’il est différent de votre nom.' })}
-    ${champ('raison', 'Dénomination sociale', { pour: 'societe', auto: 'organization', exemple: 'Durand Menuiserie' })}
-    ${champ('forme', 'Forme juridique et capital', { pour: 'societe', exemple: 'SARL au capital de 5 000 €' })}
-    ${champ('adresse', 'Adresse', { large: true, auto: 'street-address', exemple: '12 rue des Artisans, 16700 Ruffec', aide: 'Le domicile ou l’adresse de l’entreprise individuelle, le siège social de la société.' })}
+    ${champ('commercial', 'Nom commercial', { pour: 'ei', exemple: 'Durand Menuiserie', aide: 'S’il est différent de votre nom. La mention EI est ajoutée à votre nom.' })}
+    ${champ('raison', 'Nom de la société ou de l’association', { pour: 'societe association', large: true, auto: 'organization', exemple: 'Durand Menuiserie' })}
+    ${champ('forme', 'Forme juridique et capital', { pour: 'societe', large: true, exemple: 'SARL au capital de 5 000 €' })}
+    ${champ('adresse', 'Adresse', { large: true, auto: 'street-address', exemple: '12 rue des Artisans, 16700 Ruffec', aide: 'Entreprise individuelle : votre domicile, ou l’adresse où l’entreprise est domiciliée. Sinon : le siège social.' })}
     ${champ('telephone', 'Téléphone', { type: 'tel', auto: 'tel', exemple: '05 45 00 00 00' })}
     ${champ('courriel', 'E-mail', { type: 'email', auto: 'email', exemple: 'contact@mon-site.fr' })}
     ${champ('siret', 'SIRET', { exemple: '14 chiffres', aide: 'La clé de contrôle est vérifiée.' })}
     ${champ('registre', 'Registre', { exemple: 'RCS Angoulême ou RNE', aide: 'RCS pour les commerçants et les sociétés, RNE pour les autres.' })}
+    ${champ('tva', 'Numéro de TVA', { pour: 'ei societe', large: true, exemple: 'FR 12 345678901', aide: 'Si vous en avez un.' })}
     ${champ('directeur', 'Directeur de la publication', { large: true, exemple: 'Camille Durand', aide: 'Une personne, pas une société. Laissez vide si c’est vous.' })}
   </div>
   <div class="champs">
@@ -63,11 +65,11 @@ export default () => ({
 ${sommaire([['loi', 'Ce que demande la loi'], ['questions', 'Questions fréquentes']])}
 <article class="article-corps questions">
 <h2 id="loi">Ce que demande la loi</h2>
-<p>L’<a href="https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614">article 1-1 de la loi n° 2004-575 du 21 juin 2004</a> impose à un site professionnel son identité, son adresse, son téléphone, son numéro d’inscription, le nom du directeur de la publication, et les coordonnées de l’hébergeur. Un particulier peut rester anonyme : il ne donne que son hébergeur.</p>
+<p>L’<a href="https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614">article 1-1 de la loi n° 2004-575 du 21 juin 2004</a> impose à un site professionnel son identité, son adresse, son téléphone, son numéro d’inscription, le nom du directeur de la publication, et les coordonnées de l’hébergeur. La fiche officielle y ajoute l’adresse e-mail, le numéro de TVA quand il existe, et la mention « EI » à côté du nom d’un entrepreneur individuel. Un particulier peut rester anonyme : il ne donne que son hébergeur.</p>
 <p>Dans <a href="etude-sites-artisans.html">notre étude de {{analyses}} sites</a>, {{partIncompletes}} % des pages de mentions légales oublient au moins une de ces informations, et {{partArticle6}} % de celles qui citent la loi renvoient à l’ancien article.</p>
 <h2 id="questions">Questions fréquentes</h2>
 ${FAQ.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('\n')}
-<p>Pour aller plus loin : la <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F37351">fiche officielle de Service Public Entreprendre</a>, et notre <a href="mentions-legales-obligatoires.html">guide des mentions obligatoires</a>. Cette page est une aide, pas un avis juridique.</p>
+<p>Pour aller plus loin : la <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F37351">fiche officielle de Service Public Entreprendre</a>, notre <a href="mentions-legales-obligatoires.html">guide des mentions obligatoires</a> et des <a href="exemples-mentions-legales.html">exemples déjà remplis</a>. Cette page est une aide, pas un avis juridique.</p>
 </article>
 </div>`,
 });

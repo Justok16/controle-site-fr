@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Justok16/controle-site-fr",
+  "title": "controle-site-fr",
+  "description": "Checks French websites: broken links, legal notice, SIRET, accessibility, typography. Free, no key.",
+  "version": "0.13.0",
+  "websiteUrl": "https://controle-site-fr.vercel.app/assistants-ia.html",
+  "repository": {
+    "url": "https://github.com/Justok16/controle-site-fr",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://controle-site-fr.vercel.app/icone.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://controle-site-fr.vercel.app/mcp"
+    }
+  ]
+}

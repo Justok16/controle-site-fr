@@ -4,9 +4,9 @@ import { FAMILLES } from '../familles.js';
 
 const FAQ = [
   ['Est-ce vraiment gratuit ?', 'Oui. L’outil est un logiciel libre sous licence MIT : aucun compte, aucun essai limité, aucune publicité. Le code est public, vous pouvez le lire, le copier et le modifier.'],
-  ['Mes fichiers sont-ils envoyés quelque part ?', 'Non. Quand vous choisissez un dossier ou collez du code, tout se passe dans votre navigateur. Quand vous donnez une adresse, notre serveur va lire cette page publique, vous la renvoie, et ne garde rien.'],
+  ['Mes fichiers sont-ils envoyés quelque part ?', 'Non. Quand vous choisissez un dossier ou collez du code, tout se passe dans votre navigateur. Quand vous donnez une adresse, notre serveur va lire cette page publique, vérifie ses liens et vous la renvoie. L’adresse reste une heure dans le journal technique de l’hébergeur, puis elle est effacée. La page n’est pas gardée.'],
   ['Pour quels sites ?', 'Tous les sites en français, quel que soit l’outil de création : WordPress, Wix, Jimdo, Webflow ou un site écrit à la main. L’adresse d’une page suffit. Le contrôle le plus complet se fait avec le dossier d’un site en HTML.'],
-  ['Que veut dire « alerte » ?', 'Une alerte se corrige avant la mise en ligne : lien cassé, image sans description, faux texte oublié. Un point d’attention mérite une vérification. Un conseil améliore le site, sans urgence.'],
+  ['Que veut dire « alerte » ?', 'Une alerte se corrige avant la mise en ligne : lien cassé, image sans description, faux texte oublié. Un point « à vérifier » mérite un regard. Un conseil améliore le site, sans urgence.'],
   ['L’outil peut-il se tromper ?', 'Oui. Nous l’avons passé sur plus de mille vrais sites pour corriger ses fausses alertes, mais il en reste. Chaque règle peut être désactivée, et un signalement sur GitHub aide tout le monde.'],
   ['Ce contrôle remplace-t-il un avis juridique ?', 'Non. Il repère une mention légale absente ou un cookie sans accord. Il ne dit pas si votre site est conforme à toutes les lois qui s’appliquent à votre métier.'],
 ];
@@ -24,8 +24,8 @@ export default ({ etude, version, nbRegles, regles, compteFamille }) => {
   return {
     chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2026-12-29', nomCourt: 'Accueil',
     traductions: { fr: 'index.html', en: 'en/index.html' }, scripts: ['controle.js', 'accueil.js'],
-    titre: 'Vérifier son site internet en français, gratuit et sans compte',
-    description: `Collez une adresse : ${nbRegles} points contrôlés en quelques secondes. Liens cassés, textes oubliés, mentions légales, SIRET, accessibilité, référencement.`,
+    titre: 'Tester son site internet gratuitement, en français',
+    description: 'Audit gratuit et sans compte : collez l’adresse, corrigez liens cassés, textes oubliés, mentions légales, accessibilité et référencement.',
     h1: 'Vérifiez votre site avant vos clients.',
     schemas: [
       { '@type': ['SoftwareApplication', 'WebApplication'], '@id': `${SITE}#outil`, name: 'controle-site-fr', alternateName: 'Contrôle site FR', url: SITE, description: `Outil libre et gratuit qui contrôle ${nbRegles} points d’un site en français : liens cassés, textes de brouillon, mentions légales, SIRET, typographie, accessibilité, référencement.`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Navigateur, Windows, macOS, Linux', softwareVersion: version, inLanguage: 'fr', isAccessibleForFree: true, license: 'https://opensource.org/licenses/MIT', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: EDITEUR, sameAs: [DEPOT, 'https://www.npmjs.com/package/controle-site-fr'], featureList: FAMILLES.map((f) => f.nom) },
@@ -34,7 +34,7 @@ export default ({ etude, version, nbRegles, regles, compteFamille }) => {
     bandeau: `  <div class="cadre une" id="zone">
     <div>
       <h1>Vérifiez votre site avant vos clients.</h1>
-      <p class="chapo">Liens cassés, faux textes oubliés, mentions légales, numéro SIRET, accessibilité, référencement : ${nbRegles} points relus en quelques secondes, avec la correction à faire.</p>
+      <p class="chapo">Un audit gratuit, en quelques secondes : liens cassés, faux textes oubliés, mentions légales, numéro SIRET, accessibilité, référencement, avec la ligne en faute et la correction à faire.</p>
       <form class="adresse" id="formulaire">
         <label for="url">Adresse de la page à relire</label>
         <div class="rang">
@@ -111,6 +111,21 @@ export default ({ etude, version, nbRegles, regles, compteFamille }) => {
 </section>
 
 <section class="partie">
+  <div class="cadre deux egales">
+    <div>
+      <h2>Ou demandez à votre assistant IA</h2>
+      <p class="intro">Claude, ChatGPT et Mistral peuvent appeler l’outil eux-mêmes. Vous écrivez « vérifie mon site », ils répondent avec les vraies erreurs, sans deviner.</p>
+      <p><a href="assistants-ia.html">Le brancher, pas à pas</a></p>
+    </div>
+    <div>
+      <p class="etiquette">L’adresse à coller dans l’assistant</p>
+      <div class="commande adresse"><pre><code>https://controle-site-fr.vercel.app/mcp</code></pre><button type="button" data-copier="https://controle-site-fr.vercel.app/mcp">Copier</button></div>
+      <p class="discret">Gratuit, sans compte. L’outil lit des pages publiques et ne modifie rien.</p>
+    </div>
+  </div>
+</section>
+
+<section class="partie blanche">
   <div class="cadre deux">
     <div>
       <h2>Ce que l’outil ne voit pas</h2>
@@ -120,26 +135,28 @@ export default ({ etude, version, nbRegles, regles, compteFamille }) => {
       <p><strong>Le sens.</strong> Un tarif faux, une mauvaise adresse, une promesse intenable : relisez-les vous-même, ou faites-les relire par le client.</p>
       <p><strong>Ce que la page fabrique après coup.</strong> Un menu ou un bandeau de cookies ajouté par un script n’est pas toujours visible dans le code de la page.</p>
       <p><strong>La beauté et la vitesse réelle.</strong> Pour la vitesse, <a href="https://pagespeed.web.dev/">PageSpeed Insights</a>, de Google, est gratuit.</p>
-      <p><strong>Les autres pages.</strong> Avec une adresse, l’outil relit la page donnée et la page de mentions légales. Avec le dossier du site, il relit tout.</p>
+      <p><strong>Les autres pages.</strong> Avec une adresse, l’outil relit la page donnée, ses liens et la page de mentions légales. Avec le dossier du site, il relit tout.</p>
     </div>
   </div>
 </section>
 
-<section class="partie blanche">
+<section class="partie">
   <div class="cadre">
     <h2>Les guides pour corriger</h2>
     <ul class="liens-guides">
       <li><a href="generateur-mentions-legales.html">Générer ses mentions légales</a><p>Le texte à jour de l’article 1-1, à copier dans votre site.</p></li>
       <li><a href="checklist-mise-en-ligne.html">La liste avant la mise en ligne</a><p>20 points à vérifier, dont 15 par l’outil.</p></li>
-      <li><a href="mentions-legales-obligatoires.html">Les mentions légales obligatoires</a><p>Entreprise individuelle, société, particulier.</p></li>
+      <li><a href="exemples-mentions-legales.html">Des exemples de mentions légales</a><p>Auto-entrepreneur, société, association, particulier.</p></li>
+      <li><a href="mentions-legales-obligatoires.html">Les mentions légales obligatoires</a><p>Ce que dit la loi, et ce que l’on risque.</p></li>
       <li><a href="bandeau-cookies-obligatoire.html">Faut-il un bandeau de cookies ?</a><p>Les règles de la CNIL, et comment s’en passer.</p></li>
+      <li><a href="adresse-hebergeur-mentions-legales.html">L’adresse de votre hébergeur</a><p>OVH, IONOS, Wix, Hostinger, Shopify et quinze autres.</p></li>
       <li><a href="texte-alternatif-image.html">Écrire le texte alternatif d’une image</a><p>Bons et mauvais exemples.</p></li>
       <li><a href="espace-insecable.html">L’espace insécable</a><p>La copier, la taper, savoir où la mettre.</p></li>
     </ul>
   </div>
 </section>
 
-<section class="partie questions">
+<section class="partie blanche questions">
   <div class="cadre deux">
     <h2>Questions fréquentes</h2>
     <div>

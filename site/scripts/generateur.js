@@ -6,12 +6,12 @@ const $ = (id) => document.getElementById(id);
 const NBSP = '\u00a0';
 const formulaire = $('mentions');
 const type = () => formulaire.elements.type.value;
-const CHAMPS = { nom: 'nom', commercial: 'commercial', raison: 'raison', forme: 'forme', adresse: 'adresse', telephone: 'telephone', courriel: 'courriel', siret: 'siret', registre: 'registre', directeur: 'directeur', hSociete: 'h-societe', hAdresse: 'h-adresse', hTelephone: 'h-telephone' };
+const CHAMPS = { nom: 'nom', commercial: 'commercial', raison: 'raison', forme: 'forme', adresse: 'adresse', telephone: 'telephone', courriel: 'courriel', siret: 'siret', registre: 'registre', tva: 'tva', directeur: 'directeur', hSociete: 'h-societe', hAdresse: 'h-adresse', hTelephone: 'h-telephone' };
 const contenu = () => mentions({ type: type(), ...Object.fromEntries(Object.entries(CHAMPS).map(([cle, id]) => [cle, $(id).value])) }, ControleSiteFr);
 
 function dessiner() {
   const t = type();
-  for (const d of formulaire.querySelectorAll('[data-pour]')) d.hidden = d.dataset.pour !== t;
+  for (const d of formulaire.querySelectorAll('[data-pour]')) d.hidden = !d.dataset.pour.split(' ').includes(t);
   $('identite').hidden = t === 'particulier';
   const c = contenu();
   const el = (nom, texte) => { const e = document.createElement(nom); if (texte) e.textContent = texte; return e; };

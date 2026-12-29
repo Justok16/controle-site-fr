@@ -1,0 +1,75 @@
+<!--meta
+{
+ "titre": "Vérifier un site depuis Claude, ChatGPT ou Mistral",
+ "description": "Branchez l’outil à votre assistant IA : il relit un site en français, donne les erreurs et les corrections. Gratuit, sans compte, une adresse à coller.",
+ "h1": "Faites relire votre site par votre assistant IA",
+ "chapo": "Une adresse à coller, une seule fois. Ensuite, demandez « vérifie mon site » à Claude, ChatGPT ou Mistral : il appelle l’outil et vous donne les erreurs avec leur correction.",
+ "publie": "2026-12-29",
+ "modifie": "2026-12-29",
+ "nomCourt": "Assistants IA"
+}
+-->
+<p>Un assistant IA devine souvent quand on lui demande si un site est en règle. Branché à controle-site-fr, il n’a plus à deviner : l’outil lit la page, applique les mêmes règles que ce site, et l’assistant vous explique le résultat. C’est gratuit, sans compte ni clé.</p>
+<p>L’adresse à donner à l’assistant :</p>
+<div class="commande adresse"><pre><code>https://controle-site-fr.vercel.app/mcp</code></pre><button type="button" data-copier="https://controle-site-fr.vercel.app/mcp">Copier</button></div>
+<p class="discret">Cette adresse suit le protocole MCP, une norme ouverte que les assistants utilisent pour appeler des outils. Ouverte dans un navigateur, elle ramène à cette page.</p>
+
+<h2>Claude</h2>
+<p>Dans un navigateur, sur claude.ai. L’offre gratuite accepte un connecteur de ce type.</p>
+<ol>
+<li>Ouvrez <a href="https://claude.ai/customize/connectors">la page des connecteurs</a>.</li>
+<li>Cliquez sur « Ajouter », puis « Ajouter un connecteur personnalisé ».</li>
+<li>Collez l’adresse ci-dessus et cliquez sur « Continuer ».</li>
+<li>Sous « Méthode de connexion », gardez « Pas de connexion ».</li>
+<li>Cliquez sur « Ajouter ».</li>
+</ol>
+<p>Dans une conversation, le bouton « + » en bas à gauche, puis « Connecteurs », permet de l’activer ou de le couper. <a href="https://support.claude.com/fr/articles/11175166">Aide officielle de Claude</a>. Avec une offre Team ou Enterprise, c’est le propriétaire de l’organisation qui l’ajoute.</p>
+
+<h2>ChatGPT</h2>
+<p>Dans un navigateur, sur chatgpt.com. Selon votre offre, ou les réglages de votre entreprise, l’ajout peut être bloqué. Les boutons sont donnés en anglais, comme dans l’aide officielle.</p>
+<ol>
+<li>Ouvrez <a href="https://chatgpt.com/plugins">la page Plugins</a>.</li>
+<li>Cliquez sur le bouton plus, puis « <span lang="en">Add custom MCP server</span> ».</li>
+<li>Donnez un nom, par exemple « Contrôle site FR », et collez l’adresse sous « <span lang="en">Connection</span> ».</li>
+<li>Pour l’authentification, choisissez « <span lang="en">No authentication</span> ».</li>
+<li>Lisez l’avertissement, cochez « <span lang="en">I understand and want to continue</span> », puis « <span lang="en">Create as a plugin</span> ».</li>
+</ol>
+<p>Installez ensuite le plugin, puis tapez <code>@</code> dans la conversation pour le choisir. <a href="https://developers.openai.com/api/docs/guides/developer-mode">Aide officielle d’OpenAI</a>.</p>
+
+<h2>Mistral</h2>
+<p>L’assistant de Mistral s’appelait Le Chat, il s’appelle maintenant Vibe. En offre gratuite, Pro ou Max, le titulaire du compte peut ajouter un connecteur.</p>
+<ol>
+<li>Ouvrez la page « <span lang="en">Connectors</span> » et cliquez sur « <span lang="en">+ Add Connector</span> ».</li>
+<li>Choisissez l’onglet « <span lang="en">Custom MCP Connector</span> ».</li>
+<li>Donnez un nom sans espace, par exemple <code>controle-site-fr</code>, et collez l’adresse sous « <span lang="en">Server URL</span> ».</li>
+<li>Cliquez sur « <span lang="en">Connect</span> ».</li>
+</ol>
+<p><a href="https://docs.mistral.ai/le-chat/knowledge-integrations/connectors/mcp-connectors">Aide officielle de Mistral</a>.</p>
+
+<h2>Claude Code et VS Code</h2>
+<p>Dans Claude Code, une commande suffit :</p>
+<div class="commande"><pre><code>claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp</code></pre><button type="button" data-copier="claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp">Copier</button></div>
+<p>Dans VS Code, lancez la commande « <span lang="en">Chat: Open Customizations</span> », ouvrez « <span lang="en">MCP Servers</span> », cliquez sur « <span lang="en">Add Server</span> », choisissez « HTTP » et collez l’adresse. Aide officielle : <a href="https://code.claude.com/docs/en/mcp">Claude Code</a>, <a href="https://code.visualstudio.com/docs/agent-customization/mcp-servers">VS Code</a>.</p>
+
+<h2>Que lui demander</h2>
+<ul>
+<li>« Vérifie www.mon-site.fr et dis-moi quoi corriger en premier. »</li>
+<li>« Mes mentions légales sont-elles complètes ? »</li>
+<li>« Écris mes mentions légales, je suis en micro-entreprise et mon site est chez OVH. »</li>
+<li>« Quelle est l’adresse de Wix à mettre dans les mentions légales ? »</li>
+<li>« Relis ce code HTML avant que je le publie. »</li>
+</ul>
+
+<h2>Les six outils</h2>
+<ul>
+<li><strong>Relire une page en ligne</strong>, avec ses liens, ses images, son fichier <code>robots.txt</code> et ses mentions légales (<code>controler_page</code>).</li>
+<li><strong>Relire du code HTML</strong> pas encore publié (<code>controler_html</code>).</li>
+<li><strong>Donner un modèle de mentions légales</strong> à remplir, avec l’adresse de l’hébergeur (<code>modele_mentions_legales</code>).</li>
+<li><strong>Trouver l’adresse d’un hébergeur</strong>, son nom de société et son téléphone (<code>adresse_hebergeur</code>).</li>
+<li><strong>Vérifier un SIRET</strong> ou un SIREN, par sa clé de contrôle (<code>verifier_siret</code>).</li>
+<li><strong>Corriger la typographie</strong> : espaces insécables et guillemets français (<code>corriger_typographie</code>).</li>
+</ul>
+
+<h2>Ce qui passe par notre serveur</h2>
+<p>L’outil lit des pages publiques et ne modifie rien. Ce que l’assistant lui envoie (une adresse, un code HTML, un numéro) sert à répondre, et nous ne le gardons pas. L’adresse du site relu reste une heure dans le <a href="https://vercel.com/docs/logs/runtime">journal technique de l’hébergeur</a>, puis elle est effacée. Le modèle de mentions légales ne demande ni nom ni adresse, c’est votre assistant qui les écrit à leur place.</p>
+<p>Votre assistant, lui, garde vos conversations selon ses propres règles. Et ses explications peuvent se tromper : en cas de doute, ouvrez le rapport complet, dont il doit vous donner le lien.</p>

@@ -1,10 +1,12 @@
 // Page d'accueil : lance le contrôle et affiche le rapport.
 /* global ControleSiteFr */
 import { rapportEnTexte } from './communs/rapport-texte.js';
+import { passage, proposition, insecables, raccourcir } from './communs/passage.js';
+import { relirePageEnLigne, regrouper, verdict as enPhrase } from './communs/relire-adresse.js';
 import { morceaux } from './communs/texte.js';
 
 const NOMS = { alerte: 'Alerte', avertissement: 'Attention', info: 'Conseil' };
-const PLURIELS = { alerte: ['alerte', 'alertes'], avertissement: ['point d’attention', 'points d’attention'], info: ['conseil', 'conseils'] };
+const PLURIELS = { alerte: ['alerte', 'alertes'], avertissement: ['à vérifier', 'à vérifier'], info: ['conseil', 'conseils'] };
 const IGNORES = /(^|\/)(node_modules|\.git|\.github|\.vscode)\//;
 const UTILES = /\.(html?|xml|txt|json|png|jpe?g|gif|webp|svg|avif|ico|pdf|css|js)$/i;
 const $ = (id) => document.getElementById(id);
@@ -31,48 +33,63 @@ function erreur(message) {
   montrer(cadre);
 }
 
-/** Regroupe les problèmes par règle : les plus graves d'abord, puis les plus fréquents. */
-function regrouper(problemes) {
-  const groupes = new Map();
-  for (const p of problemes) {
-    if (!groupes.has(p.regle)) groupes.set(p.regle, { regle: p.regle, niveau: p.niveau, liste: [] });
-    groupes.get(p.regle).liste.push(p);
-  }
-  const rang = { alerte: 0, avertissement: 1, info: 2 };
-  return [...groupes.values()].sort((a, b) => rang[a.niveau] - rang[b.niveau] || b.liste.length - a.liste.length);
+/** Un morceau d'épreuve : la faute soulignée au crayon rouge, ou la correction, avec ses espaces insécables visibles. */
+function epreuveDe({ avant, faute, apres }, sorte, nom) {
+  const ligne = el('p', `epreuve-ligne ${sorte}`);
+  if (nom) ligne.append(el('span', 'epreuve-nom', nom));
+  const code = el('code');
+  const marque = el('mark');
+  marque.append(...insecables(raccourcir(faute)).map((m) => (m.insecable ? el('span', 'insecable', m.texte) : m.texte)));
+  code.append(avant, marque, apres);
+  ligne.append(code);
+  return ligne;
 }
 
-function occurrence(p, plusieursFichiers, sansMessage) {
+function occurrence(p, source, plusieursFichiers, sansMessage) {
   const li = el('li');
-  const ou = [plusieursFichiers ? p.fichier : '', p.ligne ? `ligne ${p.ligne}` : ''].filter(Boolean).join(', ');
-  const quoi = el('span', '', sansMessage ? '' : p.message);
-  if (p.extrait) quoi.append(el('code', '', p.extrait));
-  li.append(el('span', 'ou', ou || p.fichier), quoi);
+  // Un oubli (« pas de description ») n'a pas d'endroit : « ligne 1 » n'aiderait personne.
+  const oubli = !p.extrait && (p.ligne ?? 1) === 1;
+  const ou = [plusieursFichiers ? p.fichier : '', oubli ? (plusieursFichiers ? '' : 'toute la page') : `ligne ${p.ligne}`].filter(Boolean).join(', ');
+  const quoi = el('div');
+  if (!sansMessage) quoi.append(el('p', '', typo(p.message)));
+  const vu = passage(source(p.fichier), p.ligne, p.extrait);
+  const mieux = p.extrait && proposition(p.regle, vu ? vu.faute : p.extrait, ControleSiteFr.corrigerTexte);
+  if (mieux) quoi.append(epreuveDe(mieux.ecrit, 'faute', 'Écrit'), epreuveDe(mieux.propose, 'mieux', 'À écrire'));
+  else if (vu) quoi.append(epreuveDe(vu, 'faute'));
+  else if (p.extrait) quoi.append(epreuveDe({ avant: '', faute: p.extrait, apres: '' }, 'faute'));
+  li.append(el('span', 'ou', ou), quoi);
   return li;
 }
 
-function constat({ regle, niveau, liste }, plusieursFichiers) {
+function constat({ regle, niveau, liste }, source, plusieursFichiers) {
   const fiche = ControleSiteFr.CATALOGUE[regle];
   const [pourquoi, corriger] = ControleSiteFr.EXPLICATIONS[regle] || [];
   const li = el('li', `constat ${niveau}`);
   li.dataset.niveau = niveau;
   li.append(el('span', 'niveau', NOMS[niveau]));
   const corps = el('div');
-  corps.append(prose('h3', '', (fiche?.fr || liste[0].message).replace(/\.$/, '')));
+  const titre = prose('h3', '', (fiche?.fr || liste[0].message).replace(/\.$/, ''));
+  if (liste.length > 1) titre.append(' ', el('span', 'fois', `${liste.length} fois`));
+  corps.append(titre);
   if (pourquoi) corps.append(prose('p', '', pourquoi));
   if (corriger) corps.append(prose('p', 'corriger', corriger));
-  // Le même message répété à chaque ligne n'apprend rien : on montre alors seulement l'endroit et l'extrait.
-  const repete = liste.every((p) => p.extrait && p.message === liste[0].message);
-  const ul = el('ul', 'occurrences');
-  for (const p of liste.slice(0, 3)) ul.append(occurrence(p, plusieursFichiers, repete));
+  // Le même message répété à chaque ligne n'apprend rien : on montre alors seulement l'endroit et le passage.
+  // Une faute de typographie montre déjà sa correction : son message n'ajoute rien non plus.
+  const classe = `occurrences${plusieursFichiers ? ' fichiers' : ''}`;
+  const repete = liste.every((p) => p.extrait && (p.message === liste[0].message || regle.startsWith('typo/')));
+  const ul = el('ul', classe);
+  for (const p of liste.slice(0, 3)) ul.append(occurrence(p, source, plusieursFichiers, repete));
   corps.append(ul);
   if (liste.length > 3) {
     const reste = el('details');
-    reste.append(el('summary', '', `Voir les ${liste.length - 3} autres`));
-    const suite = el('ul', 'occurrences');
-    for (const p of liste.slice(3, 200)) suite.append(occurrence(p, plusieursFichiers, repete));
-    reste.append(suite);
-    if (liste.length > 200) reste.append(el('p', 'discret', `Seuls les 200 premiers sont affichés, sur ${liste.length}.`));
+    reste.append(el('summary', '', liste.length === 4 ? 'Voir le dernier' : `Voir les ${liste.length - 3} autres`));
+    // Les suivants ne sont fabriqués qu'à l'ouverture : un gros rapport s'affiche tout de suite.
+    reste.addEventListener('toggle', () => {
+      const suite = el('ul', classe);
+      for (const p of liste.slice(3, 200)) suite.append(occurrence(p, source, plusieursFichiers, repete));
+      reste.append(suite);
+      if (liste.length > 200) reste.append(el('p', 'discret', `Seuls les 200 premiers sont affichés, sur ${liste.length}.`));
+    }, { once: true });
     corps.append(reste);
   }
   const lien = el('a', '', 'La règle en détail');
@@ -93,12 +110,12 @@ function boutonAction(texte, action) {
 }
 const confirmer = (b, texte) => { const avant = b.dataset.nom || b.textContent; b.dataset.nom = avant; b.textContent = texte; setTimeout(() => { b.textContent = avant; }, 1800); };
 
-function afficher({ total, problemes, pages, note, titre, partage }) {
+function afficher({ total, problemes, pages, note, titre, partage, source = () => '' }) {
   const cadre = el('div', 'cadre');
   const feuille = el('div', 'feuille');
   const tete = el('div', 'rapport-tete');
   const gauche = el('div');
-  const verdict = total.alerte ? `${accord(total.alerte, ['alerte à corriger', 'alertes à corriger'])} avant la mise en ligne` : total.avertissement ? `Aucune alerte, ${accord(total.avertissement, PLURIELS.avertissement)}` : 'Aucune alerte : le site peut être mis en ligne';
+  const verdict = enPhrase(total, Boolean(partage));
   gauche.append(el('h2', '', typo(verdict)), el('p', 'discret', `${titre || accord(pages.length, ['page relue', 'pages relues'])}. ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.`));
   if (note) gauche.append(el('p', 'discret', note));
   const mot = el('p', 'main', total.alerte > 4 ? 'À revoir' : total.alerte ? 'Presque prêt' : total.avertissement ? 'Bien, à soigner' : 'Très bien !');
@@ -114,7 +131,7 @@ function afficher({ total, problemes, pages, note, titre, partage }) {
     filtres.setAttribute('aria-label', 'Afficher ou masquer');
     const liste = el('ul', 'constats');
     const plusieurs = new Set(problemes.map((p) => p.fichier)).size > 1;
-    liste.append(...groupes.map((g) => constat(g, plusieurs)));
+    liste.append(...groupes.map((g) => constat(g, source, plusieurs)));
     for (const niveau of ['alerte', 'avertissement', 'info']) {
       const b = el('button', `f-${niveau}`, accord(total[niveau], PLURIELS[niveau]));
       b.type = 'button';
@@ -154,12 +171,15 @@ function afficher({ total, problemes, pages, note, titre, partage }) {
 }
 
 // --- Une page déjà en ligne : le serveur va la lire, le contrôle se fait ici ---
-async function lirePage(adresse) {
-  const reponse = await fetch(`/api/page?url=${encodeURIComponent(adresse)}`);
+async function demander(service, adresse) {
+  const reponse = await fetch(`/api/${service}?url=${encodeURIComponent(adresse)}`);
   const donnees = await reponse.json();
   if (!reponse.ok) throw Object.assign(new Error(donnees.erreur || 'Impossible de lire cette page.'), { clair: true });
   return donnees;
 }
+
+const lirePage = (adresse) => demander('page', adresse);
+const verifierLiens = (page) => demander('liens', page.url);
 
 async function relireAdresse(adresse) {
   if (!adresse) return erreur('Écrivez d’abord l’adresse de la page, par exemple www.mon-site.fr');
@@ -167,33 +187,10 @@ async function relireAdresse(adresse) {
   bouton.disabled = true;
   bouton.textContent = 'Lecture…';
   try {
-    const donnees = await lirePage(adresse);
-    const { problemes } = ControleSiteFr.controlerTexte(donnees.html, { fichier: donnees.url });
-    for (const p of problemes) p.fichier = donnees.url;
-    const ligne = donnees.robots ? ControleSiteFr.robotsBloqueTout(donnees.robots) : 0;
-    if (ligne) problemes.push({ fichier: 'robots.txt', regle: 'referencement/robots-bloque-tout', niveau: 'alerte', ligne, message: 'Le fichier robots.txt interdit tout le site aux moteurs de recherche.', extrait: 'Disallow: /' });
-
-    let note = 'Les liens cassés et les fichiers d’images se vérifient avec le dossier complet du site.';
-    const mentions = ControleSiteFr.lienMentions(donnees.html, donnees.url);
-    const memePage = mentions && mentions.split('#')[0] === donnees.url.split('#')[0];
-    if (!mentions) {
-      problemes.push(...ControleSiteFr.controlerMentions(donnees.html, null).filter((p) => p.regle === 'legal/mentions-legales').map((p) => ({ ...p, fichier: donnees.url, message: 'Aucun lien « Mentions légales » dans le code de cette page. Un menu ajouté par un script peut échapper à l’outil.' })));
-    } else if (memePage) {
-      problemes.push(...ControleSiteFr.controlerMentions(donnees.html, donnees.html).map((p) => ({ ...p, fichier: donnees.url })));
-    } else {
-      try {
-        const page = await lirePage(mentions);
-        problemes.push(...ControleSiteFr.controlerMentions(donnees.html, page.html).map((p) => ({ ...p, fichier: page.url })));
-        note = `La page de mentions légales a été relue aussi. ${note}`;
-      } catch (e) {
-        note = `La page de mentions légales n’a pas pu être lue (${e.message.replace(/\.$/, '').toLowerCase()}). ${note}`;
-      }
-    }
-    const total = { alerte: 0, avertissement: 0, info: 0 };
-    for (const p of problemes) total[p.niveau]++;
+    const { sources, url, ...rapport } = await relirePageEnLigne(adresse, lirePage, ControleSiteFr, verifierLiens);
     const partage = `${location.origin}${location.pathname}?url=${encodeURIComponent(adresse)}`;
     history.replaceState(null, '', partage);
-    afficher({ total, problemes, pages: [donnees.url], note, titre: donnees.url.replace(/^https?:\/\//, '').replace(/\/$/, ''), partage });
+    afficher({ ...rapport, pages: [url], partage, source: (f) => sources[f] || '' });
   } catch (e) {
     erreur(e.clair ? e.message : 'Impossible de lire cette page pour le moment. Réessayez dans un instant.');
   } finally {
@@ -209,12 +206,21 @@ function sansRacine(fichiers) { // « mon-site/index.html » → « index.html �
   if (premiers.size === 1 && fichiers.every((f) => f.chemin.includes('/'))) for (const f of fichiers) f.chemin = f.chemin.slice(f.chemin.indexOf('/') + 1);
   return fichiers;
 }
+/** Texte d'un fichier du dossier, décodé une seule fois, et seulement si le rapport le cite. */
+function sourceDe(fichiers) {
+  const octets = new Map(fichiers.map((f) => [f.chemin, f.octets]));
+  const lus = new Map();
+  return (nom) => {
+    if (!lus.has(nom)) lus.set(nom, octets.has(nom) ? new TextDecoder().decode(octets.get(nom)) : '');
+    return lus.get(nom);
+  };
+}
 async function relireDossier(entrees) {
   try {
     const gardes = entrees.filter((e) => !IGNORES.test(`/${e.chemin}`) && UTILES.test(e.chemin));
     if (!gardes.some((e) => /\.html?$/i.test(e.chemin))) return erreur('Aucune page HTML dans ce dossier. Choisissez le dossier qui contient index.html.');
     const fichiers = sansRacine(await Promise.all(gardes.map(async (e) => ({ chemin: e.chemin, octets: new Uint8Array(await e.fichier.arrayBuffer()) }))));
-    afficher(ControleSiteFr.controlerFichiers(fichiers));
+    afficher({ ...ControleSiteFr.controlerFichiers(fichiers), source: sourceDe(fichiers) });
   } catch (e) {
     erreur(`Le contrôle a échoué : ${e.message}`);
   }
@@ -254,7 +260,8 @@ $('montrer-code').addEventListener('click', () => {
 });
 $('coller').addEventListener('click', () => {
   if (!$('html').value.trim()) return erreur('Collez d’abord le code HTML de la page.');
-  try { afficher(ControleSiteFr.controlerTexte($('html').value)); } catch (e) { erreur(`Le contrôle a échoué : ${e.message}`); }
+  const code = $('html').value;
+  try { afficher({ ...ControleSiteFr.controlerTexte(code), source: () => code }); } catch (e) { erreur(`Le contrôle a échoué : ${e.message}`); }
 });
 $('corriger').addEventListener('click', () => {
   const texte = $('html');
@@ -276,7 +283,7 @@ const EXEMPLE = {
 };
 $('exemple').addEventListener('click', () => {
   const encodeur = new TextEncoder();
-  afficher({ ...ControleSiteFr.controlerFichiers(Object.entries(EXEMPLE).map(([chemin, texte]) => ({ chemin, octets: encodeur.encode(texte) }))), titre: 'Exemple : le site de la Menuiserie Durand' });
+  afficher({ ...ControleSiteFr.controlerFichiers(Object.entries(EXEMPLE).map(([chemin, texte]) => ({ chemin, octets: encodeur.encode(texte) }))), titre: 'Exemple : le site de la Menuiserie Durand', source: (f) => EXEMPLE[f] || '' });
 });
 
 // --- Lien partagé : /?url=www.mon-site.fr ---

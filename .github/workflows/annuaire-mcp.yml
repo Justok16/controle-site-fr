@@ -1,0 +1,35 @@
+name: Inscription à l'annuaire MCP
+
+# Inscrit ou met à jour server.json dans l'annuaire officiel des serveurs MCP
+# (registry.modelcontextprotocol.io). Seulement à la main : c'est une publication.
+# Aucun secret : l'annuaire vérifie que la demande vient bien de ce dépôt (OIDC).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inscrire:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: v1.8.28
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Télécharger l'outil officiel et vérifier sa signature
+        run: |
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${VERSION}"
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          curl -fsSL -O "${base}/${archive}"
+          curl -fsSL -O "${base}/${archive}.sigstore.json"
+          cosign verify-blob "${archive}" \
+            --bundle "${archive}.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+          tar xzf "${archive}" mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish --skip-existing

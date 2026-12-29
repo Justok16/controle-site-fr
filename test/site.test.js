@@ -13,6 +13,7 @@ import { construire } from '../site/construire.js';
 import { EXPLICATIONS } from '../site/explications.js';
 import { FAMILLES } from '../site/familles.js';
 import { SITE } from '../site/gabarit.js';
+import { EXEMPLES } from '../site/dynamiques/exemples-mentions.js';
 import { enHtml, mentions } from '../site/scripts/communs/mentions.js';
 import { morceaux } from '../site/scripts/communs/texte.js';
 import { empreinteImage, nomImage } from '../scripts/apercus.mjs';
@@ -135,7 +136,7 @@ test('hébergeurs : fiches complètes, sources en https', () => {
 test('générateur : la page produite passe nos propres contrôles', () => {
   const outils = { siretValide, sirenValide };
   const hebergeur = { hSociete: 'OVH SAS', hAdresse: '2 rue Kellermann, 59100 Roubaix, France', hTelephone: '09 72 10 10 07' };
-  const commun = { adresse: '12 rue des Artisans, 16700 Ruffec', telephone: '05 45 23 17 86', siret: '732 829 320 00074', registre: 'RCS Angoulême' };
+  const commun = { adresse: '12 rue des Artisans, 16700 Ruffec', telephone: '05 45 23 17 86', courriel: 'contact@durand-menuiserie.fr', siret: '732 829 320 00074', registre: 'RCS Angoulême' };
   const controler = (champs) => {
     const contenu = mentions(champs, outils);
     assert.deepEqual(contenu.manques, []);
@@ -149,10 +150,25 @@ test('générateur : la page produite passe nos propres contrôles', () => {
   };
   controler({ type: 'ei', nom: 'Camille Durand', commercial: 'Durand Menuiserie', ...commun, ...hebergeur });
   controler({ type: 'societe', raison: 'Durand & Fils', forme: 'SARL au capital de 5 000 €', directeur: 'Camille Durand', ...commun, ...hebergeur });
+  controler({ type: 'association', raison: 'Les Amis du Marais', directeur: 'Camille Durand', ...commun, siret: '', registre: '', ...hebergeur });
   controler({ type: 'particulier', ...hebergeur });
+  // Fiche F37351 : « EI » à côté du nom. Article 1-1, II : un particulier ne doit pas le téléphone de son hébergeur.
+  assert.match(enHtml(mentions({ type: 'ei', nom: 'Camille Durand', ...commun }, outils)), /Camille Durand, entrepreneur individuel \(EI\)/);
+  assert.deepEqual(mentions({ type: 'particulier', hSociete: 'OVH SAS', hAdresse: 'Roubaix' }, outils).manques, []);
   assert.deepEqual(mentions({ type: 'ei', nom: 'C', ...commun, siret: '73282932000075', ...hebergeur }, outils).manques, ['SIRET valide']);
   assert.ok(mentions({ type: 'societe' }, outils).manques.length >= 8);
   assert.match(enHtml(mentions({ type: 'ei', nom: '<script>', ...commun, ...hebergeur }, outils)), /&lt;script&gt;/);
+});
+
+test('exemples de mentions légales : complets, et modèles vides à copier', () => {
+  const page = parse(html.get('exemples-mentions-legales.html'));
+  for (const { champs, vide } of EXEMPLES) {
+    assert.deepEqual(mentions(champs, { siretValide, sirenValide }).manques, []);
+    assert.doesNotMatch(enHtml(mentions(vide, { siretValide, sirenValide })), /Durand|Ruffec/);
+  }
+  assert.equal(page.querySelectorAll('.apercu').length, EXEMPLES.length);
+  assert.equal(page.querySelectorAll('.apercu a').length, 0);
+  for (const b of page.querySelectorAll('[data-copier]')) assert.match(b.getAttribute('data-copier'), /\[/);
 });
 
 test('rapport : le code cité n’est jamais retouché par le correcteur typographique', () => {

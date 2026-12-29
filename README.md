@@ -6,11 +6,11 @@
 
 Une commande, zéro réglage : l'outil lit toutes les pages HTML d'un dossier et signale ce qu'un relecteur pressé laisse passer — le « lorem ipsum » oublié, le lien cassé, la photo floue, le numéro de téléphone qu'on ne peut pas toucher du doigt, l'espace qui manque avant le point d'interrogation, le SIRET avec une faute de frappe.
 
-**Sans rien installer :** la [version en ligne](https://controle-site-fr.vercel.app/) relit une page à partir de son adresse, ou un dossier entier qui ne quitte pas l'ordinateur.
+**Sans rien installer :** la [version en ligne](https://controle-site-fr.vercel.app/) relit une page à partir de son adresse, avec ses liens, ou un dossier entier qui ne quitte pas l'ordinateur.
 
 [![Page d'accueil de la version en ligne : une copie corrigée au crayon rouge](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site-fr.vercel.app/)
 
-À lire aussi : [les 71 règles expliquées](https://controle-site-fr.vercel.app/regles.html), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site-fr.vercel.app/etude-sites-artisans.html), le [générateur de mentions légales](https://controle-site-fr.vercel.app/generateur-mentions-legales.html) et les [adresses d'hébergeurs](https://controle-site-fr.vercel.app/adresse-hebergeur-mentions-legales.html).
+À lire aussi : [les 71 règles expliquées](https://controle-site-fr.vercel.app/regles.html), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site-fr.vercel.app/etude-sites-artisans.html), le [générateur de mentions légales](https://controle-site-fr.vercel.app/generateur-mentions-legales.html) des [exemples de mentions légales](https://controle-site-fr.vercel.app/exemples-mentions-legales.html) et les [adresses d'hébergeurs](https://controle-site-fr.vercel.app/adresse-hebergeur-mentions-legales.html).
 
 Il est pensé pour les sites vitrines d'artisans, de commerçants et d'associations : des sites simples, en français, où chaque détail se voit.
 
@@ -27,6 +27,16 @@ npx controle-site-fr mon-site/
 ```
 
 `mon-site/` est le dossier qui contient vos fichiers `.html`.
+
+## Depuis Claude, ChatGPT ou Mistral
+
+L'outil se branche aussi à un assistant IA (protocole MCP). Adresse à coller, sans compte ni clé :
+
+```text
+https://controle-site-fr.vercel.app/mcp
+```
+
+Dans Claude Code : `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Pour les autres assistants : [le guide pas à pas](https://controle-site-fr.vercel.app/assistants-ia.html). Six outils, en lecture seule : contrôler une page en ligne ou du code HTML, écrire des mentions légales, trouver l'adresse d'un hébergeur, vérifier un SIRET, corriger la typographie.
 
 ## Exemple
 

@@ -4,7 +4,7 @@ import { imageSize } from 'image-size';
 import { cheminLocal } from '../chemins.js';
 import { estCache, nomAccessible } from '../nom.js';
 
-const POIDS_MAX = 500 * 1024;
+export const POIDS_MAX = 500 * 1024;
 
 /** Adresse d'une image à chargement différé : un script la recopie dans src quand l'image arrive à l'écran. */
 function adresseDifferee(img) {

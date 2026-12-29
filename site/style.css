@@ -26,6 +26,7 @@
   --ambre: #855000;
   --ambre-pale: #fff2d9;
   --bleu-pale: #e4ecfc;
+  --reglure: #f4f7fd;
   --vert: #0b6b46;
   --vert-pale: #e0f4ea;
   --crayon-clair: #ff9ba6;
@@ -52,6 +53,7 @@
     --ambre: #f3bf6b;
     --ambre-pale: #35270f;
     --bleu-pale: #1a2a4d;
+    --reglure: #16223d;
     --vert: #74d3a8;
     --vert-pale: #10301f;
     --ombre: 0 1px 2px rgb(0 0 0 / .4), 0 18px 40px -18px rgb(0 0 0 / .8);
@@ -161,6 +163,7 @@ pre { margin: 0 0 1.4rem; padding: 1.1rem 1.25rem; background: var(--bleu-nuit);
 :not(pre) > code { background: var(--bleu-pale); padding: .1em .35em; border-radius: 3px; }
 .commande { display: flex; align-items: stretch; margin: 0 0 1.4rem; border-radius: 4px; overflow: hidden; background: var(--bleu-nuit); }
 .commande pre { flex: 1; min-width: 0; margin: 0; border-radius: 0; }
+.commande.adresse pre, .commande.adresse code { white-space: normal; overflow-wrap: anywhere; }
 .commande button { border: 0; border-left: 1px solid rgb(255 255 255 / .2); background: transparent; color: #fff; font: 600 .95rem/1 var(--texte); padding: 0 1.1rem; cursor: pointer; min-width: 5.5rem; }
 .commande button:hover { background: rgb(255 255 255 / .12); }
 
@@ -263,7 +266,7 @@ textarea.code { font-family: var(--code); font-size: 1rem; }
 .outils-rapport { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin: 2rem 0 0; padding: 1rem 0; border-block: 1px solid var(--trait); }
 .filtres { display: flex; flex-wrap: wrap; gap: .5rem; }
 .filtres button { min-height: 2.75rem; padding: .4rem 1rem; border: 2px solid var(--trait); border-radius: 6px; background: transparent; color: var(--encre); font: 600 1rem/1 var(--texte); cursor: pointer; }
-@media (max-width: 30rem) { .recherche .filtres { flex-wrap: nowrap; } .recherche .filtres button { flex: 1; padding: .4rem .3rem; } }
+@media (max-width: 30rem) { .filtres { flex-wrap: nowrap; width: 100%; } .filtres button { flex: 1 1 auto; padding: .4rem .3rem; } }
 .filtres button[aria-pressed="true"] { border-color: currentcolor; }
 .filtres .f-alerte[aria-pressed="true"] { color: var(--rouge); background: var(--rouge-pale); }
 .filtres .f-avertissement[aria-pressed="true"] { color: var(--ambre); background: var(--ambre-pale); }
@@ -283,12 +286,32 @@ textarea.code { font-family: var(--code); font-size: 1rem; }
 .constat h3 code, .regle h3 code { background: none; padding: 0; font-size: .86em; }
 .constat p { margin: .5rem 0 0; max-width: 44em; }
 .constat .corriger { font-weight: 500; }
+.constat .corriger code { white-space: nowrap; }
 .constat .corriger b { color: var(--encre); }
-.occurrences { margin: .9rem 0 0; padding: 0; list-style: none; font-size: .98rem; }
-.occurrences li { display: grid; grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr); gap: 0 1rem; padding: .5rem 0; border-top: 1px dashed var(--trait); }
-.occurrences .ou { color: var(--encre-douce); font-variant-numeric: tabular-nums; }
-@media (max-width: 34rem) { .occurrences li { grid-template-columns: minmax(0, 1fr); } }
-.occurrences code { background: none; padding: 0; color: var(--encre-douce); display: block; }
+.constat .fois { margin-left: .35rem; font: 500 1rem/1 var(--texte); color: var(--encre-douce); letter-spacing: 0; white-space: nowrap; }
+/* L'épreuve : une page de cahier. Le numéro de ligne dans la marge, le passage recopié, la faute au crayon rouge, la correction. */
+.occurrences { margin: 1rem 0 .4rem; padding: 0; list-style: none; background: var(--reglure); border-radius: 3px; }
+.occurrences li { display: grid; grid-template-columns: 7.75rem minmax(0, 1fr); }
+.occurrences li + li > * { border-top: 1px solid var(--trait); }
+.occurrences li > * { padding: .7rem 1rem; }
+.occurrences .ou { color: var(--encre-douce); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; border-right: 1px solid var(--marge); }
+.occurrences.fichiers li { grid-template-columns: 12rem minmax(0, 1fr); }
+.occurrences p { margin: 0; }
+.occurrences p + .epreuve-ligne { margin-top: .35rem; }
+.epreuve-ligne { display: flex; gap: 0 .9rem; align-items: baseline; }
+.epreuve-nom { flex: none; width: 4.4rem; color: var(--encre-douce); }
+.epreuve-ligne code { background: none; padding: 0; color: var(--encre-douce); font-size: 1rem; line-height: 1.7; min-width: 0; white-space: pre-wrap; }
+.epreuve-ligne mark { background: none; color: var(--encre); font-weight: 700; }
+.epreuve-ligne.faute mark { text-decoration: underline wavy var(--rouge) .1em; text-underline-offset: .28em; text-decoration-skip-ink: none; }
+.epreuve-ligne.mieux mark { color: var(--vert); }
+.insecable { display: inline-block; width: .8em; height: .5em; margin: 0 .1em; border: solid var(--vert); border-width: 0 .12em .12em; overflow: hidden; }
+@media (max-width: 40rem) {
+  .occurrences li, .occurrences.fichiers li { grid-template-columns: minmax(0, 1fr); border-left: 1px solid var(--marge); margin-left: .6rem; }
+  .occurrences .ou { border-right: 0; padding-bottom: 0; }
+  .occurrences .ou + * { border-top: 0 !important; padding-top: .15rem; }
+  .epreuve-ligne:has(.epreuve-nom) { display: block; }
+  .epreuve-nom { display: block; }
+}
 .constat details summary { cursor: pointer; color: var(--lien); padding: .6rem 0; }
 @media (min-width: 52rem) { .constat { grid-template-columns: 8.5rem minmax(0, 1fr); } }
 .rapport .fin { margin-top: 2rem; }
@@ -328,7 +351,9 @@ textarea.code { font-family: var(--code); font-size: 1rem; }
 .apercu { border: 1px solid var(--trait); border-radius: 4px; padding: 1.5rem; background: var(--papier); }
 .apercu h2, .apercu h3 { font-size: 1.3rem !important; margin: 1.4rem 0 .4rem !important; }
 .apercu > :first-child { margin-top: 0 !important; }
-.apercu .manque { color: var(--rouge); font-weight: 600; }
+.apercu > :last-child { margin-bottom: 0; }
+.apercu .manque, .rouge { color: var(--rouge); font-weight: 600; }
+.article-corps .apercu + .boutons { margin-top: 1rem; }
 .appel { background: var(--bleu); color: #fff; border-radius: 4px; padding: clamp(1.4rem, 3vw, 2.2rem); margin-top: 3rem; }
 .appel h2 { margin: 0 0 .8rem !important; font-size: 1.9rem !important; }
 .appel p { color: var(--sur-bleu-doux); }
