@@ -1,6 +1,6 @@
 // Gabarit commun à toutes les pages du site : en-tête, menu, pied de page, données structurées.
 // Une correction ici vaut pour toutes les pages.
-import { SITE, adressePublique as adresse } from '../src/adresse.js';
+import { PREUVE_GOOGLE, SITE, adressePublique as adresse } from '../src/adresse.js';
 import { dessinDe, aLireEnsuite } from './guides.js';
 import { vignette } from './vignettes.js';
 
@@ -52,7 +52,7 @@ export function gabarit(page, infos) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${echapper(titre)}</title>
+${chemin === 'index.html' ? `<meta name="google-site-verification" content="${PREUVE_GOOGLE}">\n` : ''}<title>${echapper(titre)}</title>
 <meta name="description" content="${echapper(description)}">
 ${sansIndex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical" href="${url}">\n<meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1">\n`}${langues}<meta property="og:title" content="${echapper(titre)}">
 <meta property="og:description" content="${echapper(description)}">

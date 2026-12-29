@@ -7,3 +7,6 @@ export const SERVICE = 'https://controle-site-fr.vercel.app/';
 
 /** L'adresse publique d'une page du dossier web/ : « en/index.html » devient « …/en/ », « guides.html » devient « …/guides ». */
 export const adressePublique = (chemin) => SITE + chemin.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
+
+/** Preuve de propriété demandée par Google (Search Console) : même balise que sur dig16.fr, à garder sur l'accueil. Ce n'est pas un secret. */
+export const PREUVE_GOOGLE = 'edqgJcbEigUg7RfXFAloX1oYoESSOVm4AU5oP8hzPsc';
