@@ -2,9 +2,9 @@
 
 <!-- Fichier généré par scripts/doc-regles.js : ne pas modifier à la main. -->
 
-70 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
+71 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
 
-*70 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
+*71 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
 
 ## Page (`page`)
 
@@ -603,6 +603,15 @@ Mentions légales sans directeur de la publication.
 Mentions légales sans numéro de téléphone.
 
 *Legal notice has no phone number.*
+
+### legal/article-perime
+
+**Niveau · Level :** conseil · *note*  
+**Référence · Reference :** Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)
+
+Mentions légales qui citent l’ancien article 6 de la LCEN au lieu de l’article 1-1.
+
+*Legal notice cites the former LCEN article 6 instead of article 1-1.*
 
 ### legal/numero-invalide
 

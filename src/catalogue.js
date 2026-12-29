@@ -84,6 +84,7 @@ export const CATALOGUE = {
   'legal/hebergeur-absent': { niveau: 'avertissement', fr: 'Mentions légales sans hébergeur.', en: 'Legal notice does not name the hosting provider.', ref: 'Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)' },
   'legal/directeur-publication-absent': { niveau: 'avertissement', fr: 'Mentions légales sans directeur de la publication.', en: 'Legal notice does not name the publication director.', ref: 'Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)' },
   'legal/telephone-absent': { niveau: 'avertissement', fr: 'Mentions légales sans numéro de téléphone.', en: 'Legal notice has no phone number.', ref: 'Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)' },
+  'legal/article-perime': { niveau: 'info', fr: 'Mentions légales qui citent l’ancien article 6 de la LCEN au lieu de l’article 1-1.', en: 'Legal notice cites the former LCEN article 6 instead of article 1-1.', ref: 'Loi n° 2004-575 (LCEN), art. 1-1 (depuis la loi SREN du 21 mai 2024)' },
   'legal/numero-invalide': { niveau: 'alerte', fr: 'SIREN ou SIRET dont la clé de contrôle est fausse.', en: 'SIREN or SIRET with an invalid checksum.' },
 };
 

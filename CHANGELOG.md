@@ -16,6 +16,8 @@ Version testée sur la page d’accueil de 1 167 vrais sites d’artisans franç
 - `referencement/canonique-multiple` : la même adresse répétée n’est plus signalée ; seules des adresses différentes se contredisent.
 - `typo/espace-apres-guillemet` : seulement quand l’espace manque ; une espace ordinaire devient un conseil `typo/espace-insecable`, comme devant « ! ». Balise `<?xml ?>` et code collé dans le texte ignorés.
 - `brouillon/texte-oublie` : l’étiquette de formulaire « Nom de l’entreprise » et les codes « AB-XXXX » ne sont plus pris pour des oublis.
+- **Mentions légales relues sur 796 vraies pages** : « directeur de la rédaction/publication », « directeur/trice de publication », « direction de la publication », `R.C.S.`, « répertoire des métiers », « N° d’immatriculation », `0809 540 040`, `+33 (0)5…`, « stockage direct et permanent » et les mots coupés par une mise en forme (`<b>Héb</b>ergeur`) sont reconnus. Une page déclarée `lang="en"` par erreur est lue quand même. « Informations légales », « Mention légale », `/legal` et les adresses encodées comptent comme un lien vers les mentions légales. « Directeur de la publication absent » : 171 accusations à tort en moins sur 376.
+- Nouvelle règle `legal/article-perime` (conseil) : les mentions légales citent l’ancien article 6 de la loi du 21 juin 2004 (LCEN). Depuis le 23 mai 2024 (loi SREN), l’identification de l’éditeur est à l’article 1-1. Sur 240 pages qui citent cette loi, 183 citent l’ancien article et aucune le nouveau. 71 règles.
 - `formulaires/donnees-personnelles` : recherche reconnue par son champ ou son adresse ; politique nommée « privacy » ou « protection des données » acceptée. `telephone/non-cliquable` : les numéros de fax sont ignorés.
 
 ## 0.12.1 — 10 décembre 2026

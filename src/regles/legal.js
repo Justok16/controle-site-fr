@@ -1,5 +1,5 @@
 // Site professionnel français : mentions légales, numéro SIREN ou SIRET valide.
-import { extrait } from '../page.js';
+import { extrait, MENTIONS } from '../page.js';
 
 export function luhn(chiffres) {
   let somme = 0;
@@ -28,6 +28,16 @@ export function sirenValide(siren) {
 const SIRET = /\bSIRET\b[^\d]{0,20}((?:\d[ .\u00A0\u202F]?){13}\d)(?!\d)/giu;
 const SIREN = /\b(?:SIREN|RCS)\b[^\d]{0,40}((?:\d[ .\u00A0\u202F]?){8}\d)(?![ .\u00A0\u202F]?\d)/giu;
 
+// « Directeur de la publication », « Directrice de publication », « Directeur/trice de publication », « Direction de la publication »,
+// « Directeur de la rédaction/publication » (modèle Solocal), « Responsable rédaction et publication »…
+const DIRECTEUR = /(?:co)?direct(?:eur|rice|ion)[^.:;!?]{0,45}?publications?\b|responsable[^.:;!?]{0,45}?publications?\b|publication[^.:;!?]{0,12}(?:directeur|directrice|responsable)/i;
+// « Hébergeur », « hébergé par », ou les mots mêmes de la loi : « stockage direct et permanent ».
+const HEBERGEUR = /h[ée]berg|stockage direct et permanent|hosting provider|hosted by/i;
+// 05 45 00 00 00, 0809 540 040, +33 (0)5 45 00 00 00, 0033 5…, numéro étranger commençant par « + ».
+const TELEPHONE = /(?:(?:\+|\b00)\s?33[\s.()-]*(?:0\)?)?[\s.-]?|\b0)[1-9](?:[\s./-]?\d){8}\b|\+\d{1,3}[\s.-]?\d(?:[\s.-]?\d){6,12}/;
+// L'ancien « article 6, III » de la LCEN a été déplacé à l'article 1-1 par la loi SREN du 21 mai 2024.
+const ANCIEN_ARTICLE = /articles?\s*6\b(?!\s*[-.,]?\s*I\b)[^.;:]{0,60}?(?:2004|LCEN|confiance dans l)|(?:2004-575|LCEN|confiance dans l)[^;:]{0,140}?articles?\s*6\b(?!\s*[-.,]?\s*I\b)/i;
+
 export default {
   nom: 'legal',
   page(page, signaler) {
@@ -51,19 +61,23 @@ export default {
     // Contenu de la page « Mentions légales » (LCEN, art. 1-1, I).
     // La vraie page d'abord (nom ou titre exacts), puis une page dont le nom ou le titre en parle.
     const nomExact = (p) => /(?:^|\/)mentions[-_ ]?l[eé]gales\.html?$/i.test(p.fichier) || /^\s*mentions l[ée]gales\s*$/i.test(p.h1);
-    const pageMentions = pages.find(nomExact) || pages.find((p) => /mentions[-_ ]?l[eé]gales/i.test(p.fichier) || /mentions l[ée]gales/i.test(p.h1));
+    const pageMentions = pages.find(nomExact) || pages.find((p) => MENTIONS.test(p.fichier) || MENTIONS.test(p.h1));
     if (pageMentions) {
       const texte = pageMentions.texteComplet;
       const AIDE = 'Article 1-1 de la LCEN : https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614';
       // Obligatoire pour tous, même un particulier qui reste anonyme (art. 1-1, II).
-      if (!/h[ée]berg/i.test(texte)) {
+      if (!HEBERGEUR.test(texte)) {
         signaler({ regle: 'legal/hebergeur-absent', niveau: 'avertissement', fichier: pageMentions.fichier, ligne: 1, message: 'Les mentions légales ne citent pas l’hébergeur du site.', aide: `Nom, adresse et téléphone de l’hébergeur sont obligatoires, même pour un particulier. ${AIDE}` });
       }
+      const ancien = ANCIEN_ARTICLE.exec(texte);
+      if (ancien && !/article\s*1(?:er)?\s*[-–]\s*1\b/i.test(texte)) {
+        signaler({ regle: 'legal/article-perime', niveau: 'info', fichier: pageMentions.fichier, ligne: 1, message: 'Les mentions légales citent l’ancien article 6 de la LCEN.', aide: `Depuis le 23 mai 2024 (loi SREN), l’obligation d’identifier l’éditeur du site est à l’article 1-1. ${AIDE}`, extrait: extrait(texte, ancien.index) });
+      }
       if (professionnel) {
-        if (!/(?:directeur|directrice|responsable|codirecteur|codirectrice)\s+de\s+(?:la\s+)?publication/i.test(texte)) {
+        if (!DIRECTEUR.test(texte)) {
           signaler({ regle: 'legal/directeur-publication-absent', niveau: 'avertissement', fichier: pageMentions.fichier, ligne: 1, message: 'Les mentions légales ne nomment pas le directeur de la publication.', aide: `En général le gérant ou le président de l’entreprise. ${AIDE}` });
         }
-        const telephone = pageMentions.telephone || /(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}\b|\+\d{1,3}[\s.-]?\d(?:[\s.-]?\d){6,12}/.test(texte);
+        const telephone = pageMentions.telephone || TELEPHONE.test(texte);
         if (!telephone) {
           signaler({ regle: 'legal/telephone-absent', niveau: 'avertissement', fichier: pageMentions.fichier, ligne: 1, message: 'Aucun numéro de téléphone dans les mentions légales.', aide: `Le numéro de téléphone de l’éditeur est obligatoire depuis 2024. ${AIDE}` });
         }
@@ -72,7 +86,7 @@ export default {
     if (!professionnel) return;
     const accueil = pages.find((p) => /^index\.html?$/i.test(p.fichier)) || pages[0];
     const aMentions = pages.some(
-      (p) => /mentions[-_ ]?l[eé]gales/i.test(p.fichier) || p.lienMentions || /mentions l[ée]gales/i.test(p.h1h2),
+      (p) => MENTIONS.test(p.fichier) || p.lienMentions || MENTIONS.test(p.h1h2),
     );
     if (!aMentions) {
       signaler({ regle: 'legal/mentions-legales', niveau: 'avertissement', fichier: accueil.fichier, ligne: 1, message: 'Aucune page ni lien « Mentions légales » trouvé sur le site.', aide: 'Voir la fiche officielle « Mentions obligatoires sur le site internet d’une entreprise » : https://entreprendre.service-public.gouv.fr/vosdroits/F37351' });

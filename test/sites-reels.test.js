@@ -131,3 +131,43 @@ test('chemins : un dossier voisin au nom proche n’est pas dans le site', () =>
   assert.equal(cheminLocal('../site2/a.jpg', 'index.html', '/tmp/site'), null);
   assert.equal(cheminLocal('a.jpg', 'index.html', '/tmp/site'), path.resolve('/tmp/site/a.jpg'));
 });
+
+/** Contrôle un petit site : accueil avec le pied de page donné, et page de mentions légales. */
+const siteLegal = (mentions, { pied = '<a href="mentions-legales.html">Mentions légales</a>', langue = 'fr' } = {}) => {
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'controle-legal-'));
+  fs.writeFileSync(path.join(dossier, 'index.html'), page(pied));
+  fs.writeFileSync(path.join(dossier, 'mentions-legales.html'), page(mentions).replace('lang="fr"', `lang="${langue}"`).replace('<h1>Titre</h1>', '<h1>Mentions légales</h1>'));
+  return controlerDossier(dossier).problemes.map((p) => p.regle).filter((r) => r.startsWith('legal/'));
+};
+const COMPLET = '<p>Éditeur : Dupont, SIRET 732 829 320 00074. Tél. : 05 45 00 00 00. Hébergeur : OVH. Directeur de la publication : J. Dupont.</p>';
+
+test('mentions légales : les formules courantes sont reconnues', () => {
+  assert.deepEqual(siteLegal(COMPLET), []);
+  for (const directeur of [
+    'Nom du directeur de la rédaction/publication : J. Dupont', 'Directeur de rédaction et de publication : Dupont', 'Directeur/trice de publication : J. Dupont',
+    'Direction de la publication : J. Dupont', 'Responsable rédaction et publication : J. Dupont', 'Directrice de publication : J. Dupont',
+  ]) assert.deepEqual(siteLegal(COMPLET.replace('Directeur de la publication : J. Dupont', directeur)), [], directeur);
+  for (const numero of ['R.C.S. Angoulême 732 829 320', 'immatriculée au Registre du Commerce et des Sociétés', 'N° d’immatriculation : 732829320', 'inscrit au répertoire des métiers', 'immatriculée à la CMA d’Angoulême sous le numéro 732 829 320'])
+    assert.deepEqual(siteLegal(COMPLET.replace('SIRET 732 829 320 00074', numero)), [], numero);
+  for (const telephone of ['0809 540 040', '+33 (0)5 45 00 00 00', '0033 5 45 00 00 00', '05.45.00.00.00', '05 / 45 / 00 / 00 / 00'.replace(/ /g, '')])
+    assert.deepEqual(siteLegal(COMPLET.replace('05 45 00 00 00', telephone)), [], telephone);
+  for (const hebergeur of ['<b>Héb</b>ergement : OVH', 'He\u0301bergeur : OVH', 'Le prestataire assurant le stockage direct et permanent est OVH'])
+    assert.deepEqual(siteLegal(COMPLET.replace('Hébergeur : OVH', hebergeur)), [], hebergeur);
+});
+
+test('mentions légales : page déclarée en anglais par erreur, adresse encodée, autres intitulés', () => {
+  assert.deepEqual(siteLegal(COMPLET, { langue: 'en-US' }), []);
+  for (const pied of ['<a href="/mentions-l%C3%A9gales">Infos</a>', '<a href="mentions-legales.html">Mention l&eacute;gale</a>', '<a href="/legal">Voir</a>', '<a href="#">Informations légales</a>'])
+    assert.ok(!siteLegal(COMPLET, { pied }).includes('legal/mentions-legales'), pied);
+});
+
+test('mentions légales : ce qui manque vraiment est toujours signalé', () => {
+  assert.deepEqual(siteLegal('<p>Toute publication ou reproduction est interdite.</p>').sort(), ['legal/directeur-publication-absent', 'legal/hebergeur-absent', 'legal/numero-absent', 'legal/telephone-absent']);
+});
+
+test('legal/article-perime : l’article 6 de la LCEN a cédé la place à l’article 1-1', () => {
+  for (const ancien of ['En vertu de l’article 6 de la loi n° 2004-575 du 21 juin 2004', 'Conformément aux articles 6-III et 19 de la loi n° 2004-575', 'loi pour la confiance dans l’économie numérique, article 6, III'])
+    assert.deepEqual(siteLegal(`<p>${ancien}, voici l’éditeur.</p>${COMPLET}`), ['legal/article-perime'], ancien);
+  for (const juste of ['En vertu de l’article 1-1 de la loi n° 2004-575 du 21 juin 2004', 'L’hébergeur est responsable selon l’article 6-I-2 de la loi n° 2004-575', 'article 6 du RGPD'])
+    assert.deepEqual(siteLegal(`<p>${juste}, voici l’éditeur.</p>${COMPLET}`), [], juste);
+});

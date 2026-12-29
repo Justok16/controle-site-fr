@@ -81,10 +81,40 @@ export function lirePage(html, fichier = 'page.html') {
     textes,
     ligne,
     texteComplet: textes.map((t) => t.texte).join(' '),
+    texteSuivi: () => texteSuivi(racine),
     tous: (selecteur) => racine.querySelectorAll(selecteur),
     un: (selecteur) => racine.querySelector(selecteur),
   };
 }
+
+const BALISES_EN_LIGNE = new Set(['a', 'abbr', 'b', 'bdi', 'cite', 'em', 'font', 'i', 'mark', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'u', 'wbr']);
+
+/**
+ * Tout le texte de la page, dans toutes les langues, sans couper un mot mis en forme (« <b>Héb</b>ergeur »).
+ * Sert aux mentions légales : un site français dont la page est déclarée lang="en" par erreur a quand même un hébergeur.
+ */
+function texteSuivi(racine) {
+  const morceaux = [];
+  const parcourir = (noeud) => {
+    for (const enfant of noeud.childNodes) {
+      if (enfant.nodeType === 3) morceaux.push(he.decode(enfant.rawText));
+      else if (enfant.nodeType === 1) {
+        const nom = (enfant.rawTagName || '').toLowerCase();
+        if (BALISES_SANS_TEXTE.has(nom)) continue;
+        if (!BALISES_EN_LIGNE.has(nom)) morceaux.push(' ');
+        parcourir(enfant);
+        if (!BALISES_EN_LIGNE.has(nom)) morceaux.push(' ');
+      }
+    }
+  };
+  parcourir(racine);
+  return morceaux.join('').normalize('NFC').replace(/\u200B/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// « Mentions légales », « mention légale », « informations légales », « infos légales », « notice légale », « cadre légal », /legal, « legal notice ».
+export const MENTIONS = /(?:mentions?|informations?|infos?|notices?)[-_\s]*l[eé]gales?|\blegal[-_\s]?(?:notice|mentions?)\b|\/legal(?:\.html?|\/)?(?:[?#\s]|$)/i;
+// Un numéro d'immatriculation, quel que soit le nom donné au registre.
+const IMMATRICULATION = /\b(?:SIRET|SIREN|R\.?\s?C\.?\s?S|RNE)\b|r[ée]pertoire des m[ée]tiers|registre (?:du commerce|des m[ée]tiers|national des entreprises)|immatricul[^.;]{0,60}?\d{3}[ .]?\d{3}[ .]?\d{3}/i;
 
 export function extrait(texte, index, largeur = 28) {
   const debut = Math.max(0, index - largeur);
@@ -101,6 +131,14 @@ export function aPourAncetre(noeud, test) {
   return false;
 }
 
+function decoderAdresse(adresse) {
+  try {
+    return decodeURIComponent(adresse).normalize('NFC');
+  } catch {
+    return adresse;
+  }
+}
+
 /**
  * Résumé léger d'une page, gardé pour les règles qui regardent tout le site
  * (titres en double, pages orphelines, mentions légales, plan du site).
@@ -109,7 +147,8 @@ export function aPourAncetre(noeud, test) {
 export function resumerPage(page) {
   const h1 = page.un('h1')?.text || '';
   const liens = page.tous('a[href]');
-  const pageMentions = /mentions[-_ ]?l[eé]gales/i.test(page.fichier) || /mentions l[ée]gales/i.test(h1);
+  const pageMentions = MENTIONS.test(page.fichier) || MENTIONS.test(h1);
+  const texte = page.texteSuivi();
   return {
     fichier: page.fichier,
     directives: page.directives,
@@ -118,11 +157,11 @@ export function resumerPage(page) {
     h1h2: page.un('h1, h2')?.text || '',
     robots: page.un('meta[name="robots" i]')?.getAttribute('content') || '',
     liens: [...new Set(liens.map((a) => a.getAttribute('href').trim()))],
-    lienMentions: liens.some((a) => /mentions[-_ ]?l[eé]gales/i.test(`${a.getAttribute('href')} ${a.text}`)),
+    lienMentions: liens.some((a) => MENTIONS.test(decoderAdresse(a.getAttribute('href'))) || MENTIONS.test(he.decode(a.text).normalize('NFC'))),
     telephone: liens.some((a) => /^tel:/i.test(a.getAttribute('href').trim())),
-    numero: /\b(?:SIRET|SIREN|RCS|RNE)\b/i.test(page.texteComplet),
+    numero: IMMATRICULATION.test(texte),
     ids: new Set(page.tous('[id]').map((e) => e.getAttribute('id'))),
     // Texte complet seulement pour une page « Mentions légales » possible : lui seul est relu.
-    texteComplet: pageMentions ? page.texteComplet : '',
+    texteComplet: pageMentions ? texte : '',
   };
 }
