@@ -1,6 +1,6 @@
 // Lecture d'une page HTML : arbre, textes visibles, numéros de ligne.
 import { parse } from 'node-html-parser';
-import he from 'he';
+import { decode } from 'he';
 
 const BALISES_SANS_TEXTE = new Set(['script', 'style', 'code', 'pre', 'kbd', 'samp', 'textarea', 'noscript', 'svg', 'template']);
 
@@ -34,7 +34,7 @@ export function lirePage(html, fichier = 'page.html') {
       if (enfant.nodeType === 3) {
         if (ignore || /^\s*<!doctype\b[^>]*>\s*$/i.test(enfant.rawText)) continue; // la ligne <!doctype html> n'est pas du texte
         // Une balise « <?xml … ?> » égarée dans la page (image SVG collée, vieux gabarit) n'est pas affichée non plus.
-        const texte = he.decode(enfant.rawText.replace(/<\?[^>]*>/g, ' '));
+        const texte = decode(enfant.rawText.replace(/<\?[^>]*>/g, ' '));
         if (texte.trim()) textes.push({ texte, noeud: enfant, parent: noeud });
       } else if (enfant.nodeType === 1) {
         const nom = (enfant.rawTagName || '').toLowerCase();
@@ -104,7 +104,7 @@ function texteSuivi(racine) {
   const morceaux = [];
   const parcourir = (noeud) => {
     for (const enfant of noeud.childNodes) {
-      if (enfant.nodeType === 3) morceaux.push(he.decode(enfant.rawText));
+      if (enfant.nodeType === 3) morceaux.push(decode(enfant.rawText));
       else if (enfant.nodeType === 1) {
         const nom = (enfant.rawTagName || '').toLowerCase();
         if (BALISES_SANS_TEXTE.has(nom)) continue;
@@ -170,7 +170,7 @@ export function resumerPage(page) {
     h1h2: page.un('h1, h2')?.text || '',
     robots: page.un('meta[name="robots" i]')?.getAttribute('content') || '',
     liens: [...new Set(liens.map((a) => a.getAttribute('href').trim()))],
-    lienMentions: liens.some((a) => MENTIONS.test(decoderAdresse(a.getAttribute('href'))) || MENTIONS.test(he.decode(a.text).normalize('NFC'))),
+    lienMentions: liens.some((a) => MENTIONS.test(decoderAdresse(a.getAttribute('href'))) || MENTIONS.test(decode(a.text).normalize('NFC'))),
     telephone: liens.some((a) => /^tel:/i.test(a.getAttribute('href').trim())),
     numero: IMMATRICULATION.test(texte),
     ids: new Set(page.tous('[id]').map((e) => e.getAttribute('id'))),

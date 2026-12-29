@@ -1,18 +1,22 @@
+# Une seule proposition par mois et par famille : init et analyze de CodeQL, par exemple, doivent changer ensemble.
+# Une version attend 7 jours avant d'être proposée, le temps qu'une publication piégée soit repérée.
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: /
+    directories: [/, /interface]
     schedule:
       interval: monthly
-    ignore:
-      # he 2.x exige Node 22 ; l'outil promet Node 18 et plus.
-      - dependency-name: he
-        update-types: ["version-update:semver-major"]
-  - package-ecosystem: npm
-    directory: /interface
-    schedule:
-      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

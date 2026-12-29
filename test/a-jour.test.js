@@ -33,3 +33,17 @@ test('à jour : la version est la même dans package.json, server.json et le jou
   assert.equal(JSON.parse(lire('server.json')).version, version);
   assert.match(lire('CHANGELOG.md'), new RegExp(`^## ${version.replace(/\./g, '\\.')} `, 'm'));
 });
+
+test('à jour : la version de Node.js demandée est la même partout, et acceptée par chaque composant', () => {
+  const { engines } = JSON.parse(lire('package.json'));
+  const mini = Number(/^>=(\d+)$/.exec(engines.node)[1]);
+  assert.match(lire('README.md'), new RegExp(`${mini} ou plus récent`));
+  assert.match(lire('README.en.md'), new RegExp(`${mini} or later`));
+  assert.match(lire('site/pages/en/index.html'), new RegExp(`Node.js ${mini} or later`));
+  assert.match(lire('.github/workflows/ci.yml'), new RegExp(`node: \\[${mini},`));
+  // Yarn refuse d'installer un outil dont un composant demande une version plus récente que la nôtre.
+  for (const [nom, paquet] of Object.entries(JSON.parse(lire('package-lock.json')).packages)) {
+    if (!nom || paquet.dev || paquet.optional || !paquet.engines?.node) continue;
+    assert.ok(Number(/(\d+)/.exec(paquet.engines.node)[1]) <= mini, `${nom} ${paquet.version} demande Node ${paquet.engines.node}`);
+  }
+});

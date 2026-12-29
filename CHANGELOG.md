@@ -3,6 +3,7 @@
 ## Non publié
 
 - Nouvelle règle `referencement/entete-coupe` : une image, un cadre, du texte ou un caractère invisible égaré dans `<head>`, ou avant lui. Google [ignore alors tout ce qui suit](https://developers.google.com/search/docs/crawling-indexing/valid-page-metadata), titre et description compris. Comparée à un vrai navigateur sur 1 163 pages d’accueil d’artisans : 8 sites touchés trouvés sur 11, aucune fausse alerte. 72 règles.
+- **Node.js 22 ou plus récent** (Node 18 et 20 ne sont plus maintenus depuis avril 2025 et avril 2026). L’outil annonçait encore Node 18, mais ses composants ne l’acceptaient plus : l’installation échouait avec Yarn. `he` 2.0.0 et `image-size` 2.4.0 : résultats identiques sur 1 982 vraies pages.
 - **La ligne exacte de la faute**, même au milieu d’un long paragraphe : avant, l’outil donnait la ligne où le texte commence. `legal/article-perime` donne enfin la ligne de l’article cité, au lieu de la ligne 1.
 - `typo/espace-avant-ponctuation` : le guillemet fermant suivi d’une virgule ou d’un point (`« ici»,`) est vu et corrigé. Le chevron d’un fil d’Ariane n’est plus pris pour un guillemet.
 - **Rapport plus court** (version en ligne) : une ligne par correction, à déplier. Les alertes sont ouvertes, le reste se lit d’un coup d’œil, et tout s’ouvre à l’impression.

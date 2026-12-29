@@ -2,7 +2,7 @@
 // pour vérifier des garanties qui doivent tenir pour n'importe quelle page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { controlerHtml, corrigerHtml, corrigerTexte, rapportJunit, rapportGitlab, rapportSarif, rapportMarkdown } from '../src/index.js';
 import { siretValide, sirenValide } from '../src/regles/legal.js';
 import { robotsBloqueTout } from '../src/regles/referencement.js';

@@ -24,7 +24,7 @@ See also [all 72 rules with fixes](https://controle-site-fr.vercel.app/en/rules.
 
 ## Usage
 
-Requires [Node.js](https://nodejs.org/) 18 or later.
+Requires [Node.js](https://nodejs.org/) 22 or later.
 
 ```bash
 npx controle-site-fr my-site/
@@ -221,7 +221,7 @@ Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide
 
 ## Project quality
 
-More than 130 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 18 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
+More than 130 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 22 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
 
 ## Contributing
 

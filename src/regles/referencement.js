@@ -3,7 +3,7 @@
 // liens de llms.txt (fichier lu par les assistants IA) vers des pages qui n'existent pas.
 import fs from 'node:fs';
 import path from 'node:path';
-import he from 'he';
+import { decode } from 'he';
 
 /** Renvoie le numéro de ligne d'un « Disallow: / » qui s'applique à tous les robots, ou 0. */
 export function robotsBloqueTout(texte) {
@@ -34,7 +34,7 @@ export function lirePlan(xml) {
   const motif = /<loc>\s*([^<]*?)\s*<\/loc>/gi;
   let m;
   while ((m = motif.exec(xml))) {
-    adresses.push({ adresse: he.decode(m[1]), ligne: xml.slice(0, m.index).split('\n').length });
+    adresses.push({ adresse: decode(m[1]), ligne: xml.slice(0, m.index).split('\n').length });
   }
   return { index: /<sitemapindex[\s>]/i.test(xml), adresses };
 }

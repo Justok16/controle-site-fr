@@ -5,12 +5,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import he from 'he';
+import { decode } from 'he';
 import { controlerDossier, controlerLiensExternes } from '../src/index.js';
 import { construire } from '../site/construire.js';
 import { SITE } from '../site/gabarit.js';
 
-export const normaliser = (t) => he.decode(t.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ').toLowerCase();
+export const normaliser = (t) => decode(t.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ').toLowerCase();
 export const ageEnJours = (date, aujourdhui = new Date()) => Math.floor((aujourdhui - new Date(`${date}T00:00:00Z`)) / 864e5);
 
 const telecharger = (url) => fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; controle-site-fr/fraicheur; +https://controle-site-fr.vercel.app/)', 'accept-language': 'fr,en;q=0.5' } });

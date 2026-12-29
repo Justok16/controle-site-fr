@@ -3,8 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const [majeure] = process.versions.node.split('.').map(Number);
-const skip = majeure < 20 && 'le SDK officiel demande Node 20 (le site tourne sur une version plus récente)';
 const ADRESSE = 'https://controle-site-fr.vercel.app/mcp';
 const MENTIONS = '<!doctype html><html lang="fr"><head><title>Mentions légales</title></head><body><h1>Mentions légales</h1><p>Menuiserie Durand, SIRET 732 829 320 00075</p></body></html>';
 const PAGES = {
@@ -38,7 +36,7 @@ async function connecter(mode) {
 }
 
 for (const mode of ['legacy', 'auto']) {
-  test(`mcp (${mode}) : sept outils en lecture seule, décrits et bornés`, { skip }, async () => {
+  test(`mcp (${mode}) : sept outils en lecture seule, décrits et bornés`, async () => {
     const { client } = await connecter(mode);
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map((t) => t.name).sort(), ['adresse_hebergeur', 'controler_html', 'controler_page', 'controler_site', 'corriger_typographie', 'modele_mentions_legales', 'verifier_siret']);
@@ -51,7 +49,7 @@ for (const mode of ['legacy', 'auto']) {
     await client.close();
   });
 
-  test(`mcp (${mode}) : une page en ligne, son robots.txt et ses mentions légales`, { skip }, async () => {
+  test(`mcp (${mode}) : une page en ligne, son robots.txt et ses mentions légales`, async () => {
     const { client } = await connecter(mode);
     const { structuredContent: r, content, isError } = await client.callTool({ name: 'controler_page', arguments: { adresse: 'www.menuiserie-durand.fr' } });
     assert.ok(!isError);
@@ -71,7 +69,7 @@ for (const mode of ['legacy', 'auto']) {
   });
 }
 
-test('mcp : un site entier, une faute répétée comptée une fois, ce qui est en ordre', { skip }, async () => {
+test('mcp : un site entier, une faute répétée comptée une fois, ce qui est en ordre', async () => {
   const { client } = await connecter('auto');
   const { structuredContent: r, content } = await client.callTool({ name: 'controler_site', arguments: { adresse: 'www.menuiserie-durand.fr' } });
   assert.deepEqual(r.total, { alertes: 1, a_verifier: 1, conseils: 0 });
@@ -84,7 +82,7 @@ test('mcp : un site entier, une faute répétée comptée une fois, ce qui est e
   await client.close();
 });
 
-test('mcp : code HTML, SIRET, typographie, hébergeurs, modèle de mentions', { skip }, async () => {
+test('mcp : code HTML, SIRET, typographie, hébergeurs, modèle de mentions', async () => {
   const { client } = await connecter('auto');
   const appeler = async (name, args) => (await client.callTool({ name, arguments: args })).structuredContent;
   const code = await appeler('controler_html', { html: '<p>Lorem ipsum dolor sit amet</p>\n<img src="a.jpg">' });
@@ -113,7 +111,7 @@ test('mcp : code HTML, SIRET, typographie, hébergeurs, modèle de mentions', { 
   await client.close();
 });
 
-test('mcp : navigateur, autres sites, demandes mal faites', { skip }, async () => {
+test('mcp : navigateur, autres sites, demandes mal faites', async () => {
   const { creerGestionnaire } = await import('../serveur/mcp.js');
   const repondre = creerGestionnaire({ lirePage, liens });
   const navigateur = await repondre(new Request(ADRESSE, { headers: { accept: 'text/html,*/*' } }));
