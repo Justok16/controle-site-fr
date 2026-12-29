@@ -1,0 +1,12 @@
+{
+  "explication": "Pages officielles dont le site reprend des mots exacts. Chaque mois, scripts/fraicheur.mjs vérifie qu'ils y figurent encore.",
+  "liste": [
+    { "nom": "Claude, connecteur personnalisé", "page": "assistants-ia.html", "source": "https://support.claude.com/fr/articles/11175166", "temoins": ["Ajouter un connecteur personnalisé", "Méthode de connexion", "Pas de connexion"] },
+    { "nom": "ChatGPT, serveur MCP", "page": "assistants-ia.html", "source": "https://developers.openai.com/api/docs/guides/developer-mode", "temoins": ["Add custom MCP server", "I understand and want to continue", "Create as a plugin"] },
+    { "nom": "Mistral, connecteur MCP", "page": "assistants-ia.html", "source": "https://docs.mistral.ai/le-chat/knowledge-integrations/connectors/mcp-connectors", "temoins": ["Add Connector", "Custom MCP Connector"] },
+    { "nom": "Claude Code, serveur MCP", "page": "assistants-ia.html", "source": "https://code.claude.com/docs/en/mcp", "temoins": ["claude mcp add --transport http"] },
+    { "nom": "VS Code, serveur MCP", "page": "assistants-ia.html", "source": "https://code.visualstudio.com/docs/agent-customization/mcp-servers", "temoins": ["Open Customizations"] },
+    { "nom": "Service Public, mentions obligatoires", "page": "mentions-legales-obligatoires.html", "source": "https://entreprendre.service-public.gouv.fr/vosdroits/F37351", "temoins": ["entrepreneur individuel", "adresse mail", "numéro de téléphone", "375 000 €"] },
+    { "nom": "Vercel, durée du journal technique", "page": "mentions-legales.html", "source": "https://vercel.com/docs/logs/runtime", "temoins": ["1 hour of logs"] }
+  ]
+}

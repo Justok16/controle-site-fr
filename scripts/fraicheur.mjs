@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import he from 'he';
 import { controlerDossier, controlerLiensExternes } from '../src/index.js';
 import { construire } from '../site/construire.js';
+import { SITE } from '../site/gabarit.js';
 
 export const normaliser = (t) => he.decode(t.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ').toLowerCase();
 export const ageEnJours = (date, aujourdhui = new Date()) => Math.floor((aujourdhui - new Date(`${date}T00:00:00Z`)) / 864e5);
@@ -29,9 +30,32 @@ async function lireSource(h) {
   } catch (e) { return { h, etat: 'illisible', detail: e.cause?.code || e.name }; }
 }
 
+/** Les mots repris d'une page officielle (noms de boutons, montants, durées) y figurent-ils encore ? */
+export async function lireMots({ source, temoins }, lire = telecharger) {
+  try {
+    const r = await lire(source);
+    if (r.status === 404 || r.status === 410) return { etat: 'disparue', detail: `erreur ${r.status}` };
+    if (!r.ok) return { etat: 'illisible', detail: `erreur ${r.status}` };
+    const texte = normaliser(await r.text());
+    const absents = temoins.filter((t) => !texte.includes(normaliser(t)));
+    if (!absents.length) return { etat: 'juste' };
+    return { etat: texte.length < 1500 ? 'illisible' : 'changee', detail: `ne contient plus ${absents.map((t) => `« ${t} »`).join(', ')}` };
+  } catch (e) { return { etat: 'illisible', detail: e.cause?.code || e.name }; }
+}
+
+/** Le serveur pour assistants IA répond-il, avec tous ses outils ? */
+async function serveurVivant() {
+  try {
+    const r = await fetch(`${SITE}mcp`, { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }) });
+    const outils = new Set((await r.text()).match(/"name":"[a-z_]+"/g));
+    return outils.size >= 6 ? '' : `répond ${r.status} avec ${outils.size} outil(s)`;
+  } catch (e) { return `ne répond pas (${e.cause?.code || e.name})`; }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { liste, verifie } = JSON.parse(fs.readFileSync(new URL('../site/hebergeurs.json', import.meta.url), 'utf8'));
-  const resultats = await Promise.all(liste.map(lireSource));
+  const { liste: officielles } = JSON.parse(fs.readFileSync(new URL('../site/sources.json', import.meta.url), 'utf8'));
+  const [resultats, mots, serveur] = await Promise.all([Promise.all(liste.map(lireSource)), Promise.all(officielles.map(async (s) => ({ s, ...await lireMots(s) }))), serveurVivant()]);
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'fraicheur-'));
   const { infos } = await construire(dossier);
   const { problemes = [] } = await controlerLiensExternes(controlerDossier(dossier));
@@ -39,17 +63,21 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const casses = [...new Map(problemes.filter((p) => p.regle === 'liens/externe-introuvable').map((p) => [p.extrait || p.message, p])).values()];
 
   for (const r of resultats) console.log(`${r.etat.padEnd(10)} ${r.h.nom}${r.detail ? ` : ${r.detail}` : ''}`);
+  for (const r of mots) console.log(`${r.etat.padEnd(10)} ${r.s.nom}${r.detail ? ` : ${r.detail}` : ''}`);
+  console.log(`serveur MCP : ${serveur || 'répond'}`);
   console.log(`${casses.length} lien(s) externe(s) cassé(s).`);
 
   const lignes = [];
   const partie = (titre, elements) => { if (elements.length) lignes.push(`### ${titre}`, '', ...elements.map((e) => `- ${e}`), ''); };
   partie('Adresses d’hébergeurs à revoir', resultats.filter((r) => ['disparue', 'changee'].includes(r.etat)).map((r) => `**${r.h.nom}** : ${r.detail}. Source : ${r.h.source}`));
+  partie('Pages officielles qui ont changé', mots.filter((r) => ['disparue', 'changee'].includes(r.etat)).map((r) => `**${r.s.nom}** : ${r.detail}. Revoir \`${r.s.page}\`. Source : ${r.s.source}`));
+  partie('Serveur pour assistants IA', serveur ? [`${SITE}mcp ${serveur}`] : []);
   partie('Liens cassés du site', casses.map((p) => `\`${p.fichier}\` : ${p.message} ${p.extrait || ''}`));
   const vieux = [];
   if (ageEnJours(verifie) > 180) vieux.push(`Les coordonnées des hébergeurs datent du ${verifie} : les relire une par une.`);
   if (ageEnJours(infos.etude.date) > 365) vieux.push(`L’étude date du ${infos.etude.date} : la refaire, ou dire son âge.`);
   partie('Données qui vieillissent', vieux);
-  if (lignes.length) partie('Pages que le contrôle n’a pas pu lire (à ouvrir à la main)', resultats.filter((r) => r.etat === 'illisible').map((r) => `${r.h.nom} (${r.detail}) : ${r.h.source}`));
+  if (lignes.length) partie('Pages que le contrôle n’a pas pu lire (à ouvrir à la main)', [...resultats, ...mots].filter((r) => r.etat === 'illisible').map((r) => `${(r.h || r.s).nom} (${r.detail}) : ${(r.h || r.s).source}`));
 
   const i = process.argv.indexOf('--sortie');
   if (i > 0) fs.writeFileSync(process.argv[i + 1], lignes.join('\n'));

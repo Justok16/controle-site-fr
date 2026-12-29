@@ -1,0 +1,23 @@
+// Contrôle mensuel des sources : ce qui a changé est signalé, ce qui est illisible n'accuse personne.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { lireMots } from '../scripts/fraicheur.mjs';
+
+const page = (corps, status = 200) => async () => new Response(corps, { status });
+const source = { source: 'https://exemple.fr/', temoins: ['Méthode de connexion', 'Pas de connexion'] };
+const long = 'x '.repeat(1000);
+
+test('sources officielles : mot présent, mot disparu, page supprimée, page illisible', async () => {
+  assert.equal((await lireMots(source, page(`<p>Méthode de&nbsp;<b>connexion</b> : pas de connexion</p>${long}`))).etat, 'juste');
+  const change = await lireMots(source, page(`<p>Méthode de connexion</p>${long}`));
+  assert.deepEqual([change.etat, change.detail], ['changee', 'ne contient plus « Pas de connexion »']);
+  assert.equal((await lireMots(source, page('', 404))).etat, 'disparue');
+  assert.equal((await lireMots(source, page('', 403))).etat, 'illisible');
+  assert.equal((await lireMots(source, page('<p>Activez JavaScript</p>'))).etat, 'illisible');
+});
+
+test('sources officielles : chaque page du site qui en dépend existe et cite la source', () => {
+  const { liste } = JSON.parse(fs.readFileSync(new URL('../site/sources.json', import.meta.url), 'utf8'));
+  for (const s of liste) assert.ok(fs.readFileSync(new URL(`../site/pages/${s.page}`, import.meta.url), 'utf8').includes(s.source), s.nom);
+});

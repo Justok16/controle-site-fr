@@ -25,7 +25,7 @@ Version testée sur la page d’accueil de 1 167 vrais sites d’artisans franç
 - **Contrôle d’une adresse** : les liens et les images de la page sont maintenant vérifiés aussi (même site seulement, 30 liens au plus, et « cassé » seulement après deux réponses « introuvable »). Le rapport montre la ligne en faute, soulignée au crayon rouge, et la correction à écrire.
 - **Serveur MCP public** (`https://controle-site-fr.vercel.app/mcp`) : Claude, ChatGPT, Mistral, Claude Code ou VS Code appellent l’outil eux-mêmes. Six outils en lecture seule, sans compte ni clé. Fiche pour l’annuaire officiel dans `server.json`.
 - **Mentions légales** : page d’exemples déjà remplis (auto-entrepreneur, société, association, particulier) avec leur modèle à copier. Le générateur ajoute la mention « EI », l’e-mail et le numéro de TVA demandés par la fiche officielle, et accepte les associations.
-- Dépôt : le site est construit et relu par l’outil à chaque modification (`test/site.test.js`) ; chaque mois, `scripts/fraicheur.mjs` relit les sources citées et ouvre une demande si l’une d’elles a changé.
+- Dépôt : le site est construit et relu par l’outil à chaque modification (`test/site.test.js`) ; chaque mois, `scripts/fraicheur.mjs` relit les sources citées (adresses d’hébergeurs, noms de boutons des aides officielles, durées, montants), vérifie que le serveur MCP répond, et ouvre une demande si quelque chose a changé.
 - `formulaires/donnees-personnelles` : recherche reconnue par son champ ou son adresse ; politique nommée « privacy » ou « protection des données » acceptée. `telephone/non-cliquable` : les numéros de fax sont ignorés.
 
 ## 0.12.1 — 10 décembre 2026

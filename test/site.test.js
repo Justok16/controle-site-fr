@@ -136,7 +136,7 @@ test('hébergeurs : fiches complètes, sources en https', () => {
 test('générateur : la page produite passe nos propres contrôles', () => {
   const outils = { siretValide, sirenValide };
   const hebergeur = { hSociete: 'OVH SAS', hAdresse: '2 rue Kellermann, 59100 Roubaix, France', hTelephone: '09 72 10 10 07' };
-  const commun = { adresse: '12 rue des Artisans, 16700 Ruffec', telephone: '05 45 23 17 86', courriel: 'contact@durand-menuiserie.fr', siret: '732 829 320 00074', registre: 'RCS Angoulême' };
+  const commun = { adresse: '12 rue des Artisans, 16700 Ruffec', telephone: '05 45 23 17 86', courriel: 'contact@dig16.fr', siret: '732 829 320 00074', registre: 'RCS Angoulême' };
   const controler = (champs) => {
     const contenu = mentions(champs, outils);
     assert.deepEqual(contenu.manques, []);
