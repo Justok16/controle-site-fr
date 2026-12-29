@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { lireMots } from '../scripts/fraicheur.mjs';
+import { lireAnnuaire, lireMots } from '../scripts/fraicheur.mjs';
 
 const page = (corps, status = 200) => async () => new Response(corps, { status });
 const source = { source: 'https://exemple.fr/', temoins: ['Méthode de connexion', 'Pas de connexion'] };
@@ -20,4 +20,14 @@ test('sources officielles : mot présent, mot disparu, page supprimée, page ill
 test('sources officielles : chaque page du site qui en dépend existe et cite la source', () => {
   const { liste } = JSON.parse(fs.readFileSync(new URL('../site/sources.json', import.meta.url), 'utf8'));
   for (const s of liste) assert.ok(fs.readFileSync(new URL(`../site/pages/${s.page}`, import.meta.url), 'utf8').includes(s.source), s.nom);
+});
+
+test('annuaire MCP : fiche à jour, en retard, retirée, absente, annuaire en panne', async () => {
+  const fiche = { name: 'io.github.exemple/outil', version: '1.1.0' };
+  const reponse = (version, status) => page(JSON.stringify({ server: { version }, _meta: { 'io.modelcontextprotocol.registry/official': { status } } }));
+  assert.equal(await lireAnnuaire(fiche, reponse('1.1.0', 'active')), '');
+  assert.match(await lireAnnuaire(fiche, reponse('1.0.0', 'active')), /version 1\.0\.0, dépôt en 1\.1\.0/);
+  assert.match(await lireAnnuaire(fiche, reponse('1.1.0', 'deprecated')), /deprecated/);
+  assert.match(await lireAnnuaire(fiche, page('', 404)), /absente/);
+  assert.equal(await lireAnnuaire(fiche, page('', 503)), '');
 });

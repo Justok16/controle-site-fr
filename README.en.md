@@ -30,7 +30,7 @@ npx controle-site-fr my-site/
 
 ## From Claude, ChatGPT, Mistral or your editor (MCP)
 
-A public MCP server exposes the same checks to AI assistants. Read-only, no account, no key:
+A public MCP server exposes the same checks to AI assistants. It is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.Justok16%2Fcontrole-site-fr) as `io.github.Justok16/controle-site-fr`. Read-only, no account, no key:
 
 ```text
 https://controle-site-fr.vercel.app/mcp

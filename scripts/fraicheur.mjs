@@ -52,10 +52,24 @@ async function serveurVivant() {
   } catch (e) { return `ne répond pas (${e.cause?.code || e.name})`; }
 }
 
+/** La fiche de l'annuaire officiel MCP est-elle active, et celle de server.json ? */
+export async function lireAnnuaire({ name, version }, lire = telecharger) {
+  try {
+    const r = await lire(`https://registry.modelcontextprotocol.io/v0.1/servers/${encodeURIComponent(name)}/versions/latest`);
+    if (r.status === 404) return 'fiche absente de l’annuaire officiel : relancer « Inscription à l’annuaire MCP »';
+    if (!r.ok) return '';
+    const { server, _meta } = await r.json();
+    const etat = _meta?.['io.modelcontextprotocol.registry/official']?.status;
+    if (etat !== 'active') return `fiche de l’annuaire officiel : état « ${etat} »`;
+    return server.version === version ? '' : `annuaire officiel en version ${server.version}, dépôt en ${version} : relancer « Inscription à l’annuaire MCP »`;
+  } catch { return ''; }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { liste, verifie } = JSON.parse(fs.readFileSync(new URL('../site/hebergeurs.json', import.meta.url), 'utf8'));
   const { liste: officielles } = JSON.parse(fs.readFileSync(new URL('../site/sources.json', import.meta.url), 'utf8'));
-  const [resultats, mots, serveur] = await Promise.all([Promise.all(liste.map(lireSource)), Promise.all(officielles.map(async (s) => ({ s, ...await lireMots(s) }))), serveurVivant()]);
+  const fiche = JSON.parse(fs.readFileSync(new URL('../server.json', import.meta.url), 'utf8'));
+  const [resultats, mots, serveur, annuaire] = await Promise.all([Promise.all(liste.map(lireSource)), Promise.all(officielles.map(async (s) => ({ s, ...await lireMots(s) }))), serveurVivant(), lireAnnuaire(fiche)]);
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'fraicheur-'));
   const { infos } = await construire(dossier);
   const { problemes = [] } = await controlerLiensExternes(controlerDossier(dossier));
@@ -65,13 +79,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const r of resultats) console.log(`${r.etat.padEnd(10)} ${r.h.nom}${r.detail ? ` : ${r.detail}` : ''}`);
   for (const r of mots) console.log(`${r.etat.padEnd(10)} ${r.s.nom}${r.detail ? ` : ${r.detail}` : ''}`);
   console.log(`serveur MCP : ${serveur || 'répond'}`);
+  console.log(`annuaire MCP : ${annuaire || 'rien à signaler'}`);
   console.log(`${casses.length} lien(s) externe(s) cassé(s).`);
 
   const lignes = [];
   const partie = (titre, elements) => { if (elements.length) lignes.push(`### ${titre}`, '', ...elements.map((e) => `- ${e}`), ''); };
   partie('Adresses d’hébergeurs à revoir', resultats.filter((r) => ['disparue', 'changee'].includes(r.etat)).map((r) => `**${r.h.nom}** : ${r.detail}. Source : ${r.h.source}`));
   partie('Pages officielles qui ont changé', mots.filter((r) => ['disparue', 'changee'].includes(r.etat)).map((r) => `**${r.s.nom}** : ${r.detail}. Revoir \`${r.s.page}\`. Source : ${r.s.source}`));
-  partie('Serveur pour assistants IA', serveur ? [`${SITE}mcp ${serveur}`] : []);
+  partie('Serveur pour assistants IA', [serveur && `${SITE}mcp ${serveur}`, annuaire].filter(Boolean));
   partie('Liens cassés du site', casses.map((p) => `\`${p.fichier}\` : ${p.message} ${p.extrait || ''}`));
   const vieux = [];
   if (ageEnJours(verifie) > 180) vieux.push(`Les coordonnées des hébergeurs datent du ${verifie} : les relire une par une.`);

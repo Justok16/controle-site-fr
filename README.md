@@ -30,7 +30,7 @@ npx controle-site-fr mon-site/
 
 ## Depuis Claude, ChatGPT ou Mistral
 
-L'outil se branche aussi à un assistant IA (protocole MCP). Adresse à coller, sans compte ni clé :
+L'outil se branche aussi à un assistant IA (protocole MCP). Il est inscrit dans l'[annuaire officiel MCP](https://registry.modelcontextprotocol.io/?q=io.github.Justok16%2Fcontrole-site-fr) sous le nom `io.github.Justok16/controle-site-fr`. Adresse à coller, sans compte ni clé :
 
 ```text
 https://controle-site-fr.vercel.app/mcp
