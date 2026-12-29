@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { SITE, SERVICE } from '../src/adresse.js';
+import { SITE, SERVICE, adressePublique } from '../src/adresse.js';
 import { CATALOGUE } from '../src/index.js';
 import { EN_LIGNE } from '../site/regles-en-ligne.js';
 import { infosDuProjet } from '../site/construire.js';
@@ -54,4 +54,20 @@ test('à jour : la version en ligne n’a qu’une adresse, celle de src/adresse
   for (const fichier of ['README.md', 'README.en.md', 'package.json', 'server.json', '.github/ISSUE_TEMPLATE/config.yml', 'site/pages/assistants-ia.html', 'site/pages/en/index.html']) {
     for (const [adresse] of lire(fichier).matchAll(connues)) assert.ok(adresse === `${SERVICE}mcp` || (adresse.startsWith(SITE) && !/\/mcp$|\.html/.test(adresse)), `${fichier} : ${adresse}`);
   }
+});
+
+test('à jour : l’ancienne adresse renvoie chaque page à la nouvelle, sans toucher au moteur', () => {
+  const { redirects } = JSON.parse(lire('vercel.json'));
+  const aller = (chemin) => {
+    for (const { source, destination } of redirects) {
+      const m = new RegExp(`^${source}$`).exec(chemin);
+      if (m) return destination.replace('$1', m[1]);
+    }
+    return null;
+  };
+  for (const page of ['guides.html', 'en/rules.html', 'etude-sites-artisans.html']) assert.equal(aller(`/${page}`), adressePublique(page));
+  assert.equal(aller('/'), SITE);
+  assert.equal(aller('/en/'), `${SITE}en/`);
+  assert.equal(aller('/apercus/index.png'), `${SITE}apercus/index.png`);
+  for (const reste of ['/mcp', '/api/site', '/api/mcp', '/google360237d9edfa9282.html', '/28e3d5a18c004ed9b507f2ebdeb7fc45.txt']) assert.equal(aller(reste), null, reste);
 });

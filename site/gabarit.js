@@ -46,6 +46,7 @@ export function gabarit(page, infos) {
   const dessin = dessinDe(chemin);
   const actif = (cible) => adresse(cible === './' ? 'index.html' : cible) === url;
 
+  // email_off : sinon Cloudflare remplace les adresses e-mail des modèles à recopier par « [email protected] ».
   return `<!doctype html>
 <html lang="${langue}">
 <head>
@@ -72,6 +73,7 @@ ${sansIndex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical
 <link rel="stylesheet" href="${racine}style.css?v=${infos.empreintes['style.css']}">
 ${graphe.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graphe }).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
 <body class="${bandeau ? 'accueil' : 'interieure'}${classe ? ` ${classe}` : ''}">
+<!--email_off-->
 <a class="evitement" href="#contenu">${fr ? 'Aller au contenu' : 'Skip to content'}</a>
 <header class="bandeau">
   <div class="cadre barre">
@@ -114,6 +116,7 @@ ${fr ? aLireEnsuite(chemin) : ''}
   </div>
 </footer>
 ${['site.js', ...scripts].map((s) => `<script src="${racine}${s}?v=${infos.empreintes[s]}"${page.moteur && s !== 'site.js' ? ` data-moteur="${racine}${page.moteur}?v=${infos.empreintes[page.moteur]}"` : ''} defer></script>`).join('\n')}
+<!--/email_off-->
 </body>
 </html>
 `;
