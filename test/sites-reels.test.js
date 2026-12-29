@@ -172,6 +172,14 @@ test('mentions légales : ce qui manque vraiment est toujours signalé', () => {
   assert.deepEqual(siteLegal('<p>Toute publication ou reproduction est interdite.</p>').sort(), ['legal/directeur-publication-absent', 'legal/hebergeur-absent', 'legal/numero-absent', 'legal/telephone-absent']);
 });
 
+test('legal/article-perime : la ligne est celle qui cite la loi', () => {
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'controle-legal-'));
+  const mentions = page(`${COMPLET}\n<p>L’article 6 du RGPD.</p>\n<p>Selon l’article 6 de la loi n° 2004-575.</p>`);
+  fs.writeFileSync(path.join(dossier, 'mentions-legales.html'), mentions);
+  const p = controlerDossier(dossier).problemes.find((x) => x.regle === 'legal/article-perime');
+  assert.equal(p.ligne, mentions.split('\n').findIndex((l) => l.includes('2004-575')) + 1);
+});
+
 test('legal/article-perime : l’article 6 de la LCEN a cédé la place à l’article 1-1', () => {
   for (const ancien of ['En vertu de l’article 6 de la loi n° 2004-575 du 21 juin 2004', 'Conformément aux articles 6-III et 19 de la loi n° 2004-575', 'loi pour la confiance dans l’économie numérique, article 6, III'])
     assert.deepEqual(siteLegal(`<p>${ancien}, voici l’éditeur.</p>${COMPLET}`), ['legal/article-perime'], ancien);

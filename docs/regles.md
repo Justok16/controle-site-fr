@@ -2,9 +2,9 @@
 
 <!-- Fichier généré par scripts/doc-regles.js : ne pas modifier à la main. -->
 
-71 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
+72 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
 
-*71 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
+*72 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
 
 ## Page (`page`)
 
@@ -532,6 +532,14 @@ llms.txt cite une page inexistante.
 Plusieurs balises rel="canonical" dans la page.
 
 *Several rel="canonical" tags in the page.*
+
+### referencement/entete-coupe
+
+**Niveau · Level :** attention · *warning*
+
+Image, cadre ou texte égaré dans `&lt;head&gt;` : Google ignore ce qui suit.
+
+*Stray image, iframe or text in `&lt;head&gt;`: Google ignores the metadata after it.*
 
 ### referencement/canonique-invalide
 

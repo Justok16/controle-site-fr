@@ -1,5 +1,5 @@
 {
-  "explication": "Pages officielles dont le site reprend des mots exacts. Chaque mois, scripts/fraicheur.mjs vérifie qu'ils y figurent encore.",
+  "explication": "Pages officielles dont le site reprend des mots exacts. Chaque lundi, scripts/fraicheur.mjs vérifie qu'ils y figurent encore.",
   "liste": [
     { "nom": "Claude, connecteur personnalisé", "page": "assistants-ia.html", "source": "https://support.claude.com/fr/articles/11175166", "temoins": ["Ajouter un connecteur personnalisé", "Méthode de connexion", "Pas de connexion"] },
     { "nom": "ChatGPT, serveur MCP", "page": "assistants-ia.html", "source": "https://developers.openai.com/api/docs/guides/developer-mode", "temoins": ["Add custom MCP server", "I understand and want to continue", "Create as a plugin"] },
@@ -11,6 +11,12 @@
     { "nom": "Annuaire des entreprises, règles d’accès", "page": "serveur/annuaire.js", "source": "https://recherche-entreprises.api.gouv.fr/openapi.json", "temoins": ["non-diffusibles", "7 requêtes par seconde"] },
     { "nom": "Google, erreurs 404", "page": "site/dynamiques/liens-casses.js", "source": "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors?hl=fr", "temoins": ["est attendu", "à l'indexation ou au classement général de votre site"] },
     { "nom": "PHP, versions encore corrigées", "page": "serveur/hebergement.js", "source": "https://www.php.net/supported-versions.php", "temoins": ["8.3", "8.4", "8.5"] },
-    { "nom": "Vercel, durée du journal technique", "page": "mentions-legales.html", "source": "https://vercel.com/docs/logs/runtime", "temoins": ["1 hour of logs"] }
+    { "nom": "Vercel, durée du journal technique", "page": "mentions-legales.html", "source": "https://vercel.com/docs/logs/runtime", "temoins": ["1 hour of logs"] },
+    { "nom": "W3C, validateurs encore suspendus ?", "page": "verifier-code-html.html", "source": "https://www.w3.org/developers/tools/", "temoins": ["offline"] },
+    { "nom": "Google, en-tête coupé par un élément interdit", "page": "verifier-code-html.html", "source": "https://developers.google.com/search/docs/crawling-indexing/valid-page-metadata?hl=fr", "temoins": ["iframe", "img", "noscript"] },
+    { "nom": "PageSpeed Insights, mobile et ordinateur", "page": "outils-gratuits-tester-site.html", "source": "https://developers.google.com/speed/docs/insights/v5/about?hl=fr", "temoins": ["sur mobile et sur ordinateur"] },
+    { "nom": "WAVE, ce qu’il ne peut pas dire", "page": "outils-gratuits-tester-site.html", "source": "https://wave.webaim.org/help", "temoins": ["Only humans can determine whether a web page is accessible"] },
+    { "nom": "HTTP Observatory, résultats publics", "page": "outils-gratuits-tester-site.html", "source": "https://developer.mozilla.org/en-US/observatory/docs/faq", "temoins": ["the scan history for each domain is public"] },
+    { "nom": "CookieViz, plus maintenu", "page": "outils-gratuits-tester-site.html", "source": "https://linc.cnil.fr/cookieviz-une-dataviz-en-temps-reel-du-tracking-de-votre-navigation", "temoins": ["Ce projet n'est plus maintenu"] }
   ]
 }

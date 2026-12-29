@@ -1,6 +1,6 @@
 // Relit les sources citées par le site : node scripts/fraicheur.mjs [--sortie rapport.md]
 // Une adresse d'hébergeur qui change, un lien officiel cassé, une étude qui vieillit : tout est signalé, rien n'est corrigé tout seul.
-// Lancé chaque mois par .github/workflows/fraicheur.yml, qui ouvre une demande si le rapport n'est pas vide.
+// Lancé chaque lundi par .github/workflows/fraicheur.yml, qui ouvre une demande si le rapport n'est pas vide.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

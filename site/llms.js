@@ -39,7 +39,7 @@ ${groupe((p) => outils.includes(p.chemin))}
 ## Appel direct par un assistant / Direct access for AI agents (MCP)
 
 - Serveur MCP public, lecture seule, sans clé / Public read-only MCP server, no key: ${SITE}mcp (Streamable HTTP)
-- Outils / Tools: controler_page (URL), controler_html (code), modele_mentions_legales, adresse_hebergeur, verifier_siret, corriger_typographie
+- Outils / Tools (${infos.outilsMcp.length}): ${infos.outilsMcp.join(', ')}
 
 ## Référence et étude (français)
 

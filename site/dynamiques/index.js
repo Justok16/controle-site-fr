@@ -1,8 +1,14 @@
-import { SITE, DEPOT, EDITEUR, pourCent, nombre } from '../gabarit.js';
+import { SITE, DEPOT, EDITEUR, echapper, pourCent, nombre } from '../gabarit.js';
 import { EPREUVE } from './epreuve.js';
 import { FAMILLES } from '../familles.js';
+import { morceaux } from '../scripts/communs/texte.js';
+import { vitrine } from '../vitrine.js';
+
+const enHtml = (t) => morceaux(t).map((m) => (m.code ? `<code>${echapper(m.texte)}</code>` : echapper(m.texte))).join('');
+const enCode = (t) => echapper(t).replace(/&nbsp;/g, '&amp;nbsp;');
 
 const FAQ = [
+  ['Qu’est-ce que controle-site-fr ?', 'controle-site-fr est un outil gratuit et libre qui relit un site internet en français. Vous donnez l’adresse : il lit jusqu’à 25 pages, ouvre 220 liens et vérifie {{nbControles}} points, des liens cassés aux mentions légales, du SIRET à l’accessibilité et au référencement. Il montre chaque faute à sa ligne, avec la correction à écrire.'],
   ['Est-ce vraiment gratuit ?', 'Oui. L’outil est un logiciel libre sous licence MIT : aucun compte, aucun essai limité, aucune publicité. Le code est public, vous pouvez le lire, le copier et le modifier.'],
   ['Mes fichiers sont-ils envoyés quelque part ?', 'Non. Quand vous choisissez un dossier ou collez du code, tout se passe dans votre navigateur. Quand vous donnez une adresse, notre serveur va lire les pages publiques de ce site et ouvre leurs liens. Il ne garde aucune page. L’adresse reste une heure dans le journal technique de l’hébergeur, puis elle est effacée.'],
   ['Pour quels sites ?', 'Tous les sites en français, quel que soit l’outil de création : WordPress, Wix, Jimdo, Webflow ou un site écrit à la main. L’adresse du site suffit : l’outil trouve les pages tout seul, en suivant les liens et le plan du site. Un site pas encore en ligne se relit avec son dossier.'],
@@ -12,7 +18,9 @@ const FAQ = [
   ['Ce contrôle remplace-t-il un avis juridique ?', 'Non. Il repère une mention légale absente ou un cookie sans accord. Il ne dit pas si votre site est conforme à toutes les lois qui s’appliquent à votre métier.'],
 ];
 
-export default ({ etude, version, nbControles, regles, compteFamille }) => {
+export default ({ etude, version, nbControles, regles, compteFamille, explications }) => {
+  const faq = FAQ.map(([q, r]) => [q, r.replace('{{nbControles}}', nbControles)]);
+  const v = vitrine(explications);
   const { mentions: m, telephone: t, images: i, analyses: n, sitesParRegle: s } = etude;
   const mesures = [
     [pourCent(m.citentArticle6, m.citentLaLoi), 'des pages qui citent la loi sur les mentions légales renvoient à un article remplacé en 2024', `${m.citentArticle6} pages sur ${m.citentLaLoi}. Aucune ne cite le nouveau.`, true],
@@ -25,12 +33,12 @@ export default ({ etude, version, nbControles, regles, compteFamille }) => {
   return {
     chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2026-12-29', nomCourt: 'Accueil',
     traductions: { fr: 'index.html', en: 'en/index.html' }, scripts: ['controle.js', 'accueil.js'],
-    titre: 'Tester son site internet gratuitement, en français',
+    titre: 'Tester son site internet gratuitement | controle-site-fr',
     description: 'Audit gratuit et sans compte : collez l’adresse, corrigez liens cassés, textes oubliés, mentions légales, accessibilité et référencement.',
     h1: 'Vérifiez votre site avant vos clients.',
     schemas: [
       { '@type': ['SoftwareApplication', 'WebApplication'], '@id': `${SITE}#outil`, name: 'controle-site-fr', alternateName: 'Contrôle site FR', url: SITE, description: `Outil libre et gratuit qui contrôle ${nbControles} points d’un site en français : liens cassés, textes de brouillon, mentions légales, SIRET, typographie, accessibilité, référencement.`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Navigateur, Windows, macOS, Linux', softwareVersion: version, inLanguage: 'fr', isAccessibleForFree: true, license: 'https://opensource.org/licenses/MIT', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: EDITEUR, sameAs: [DEPOT, 'https://www.npmjs.com/package/controle-site-fr'], featureList: FAMILLES.map((f) => f.nom) },
-      { '@type': 'FAQPage', '@id': `${SITE}#questions`, mainEntity: FAQ.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r } })) },
+      { '@type': 'FAQPage', '@id': `${SITE}#questions`, mainEntity: faq.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r } })) },
     ],
     bandeau: `  <div class="cadre une" id="zone">
     <div>
@@ -50,11 +58,11 @@ export default ({ etude, version, nbControles, regles, compteFamille }) => {
         <button type="button" id="montrer-code">Coller du code HTML</button>
       </div>
       <p class="garantie">Gratuit, sans compte et sans cookie.</p>
-      <input type="file" id="dossier" webkitdirectory multiple hidden aria-label="Dossier du site à relire">
+      <input type="file" id="dossier" multiple hidden aria-label="Dossier du site à relire">
     </div>
     ${EPREUVE}
   </div>`,
-    corps: `<section class="rapport" id="zone-code" hidden>
+    corps: `<section class="rapport" id="zone-code" aria-label="Relire du code HTML" hidden>
   <div class="cadre"><div class="feuille">
     <label for="html">Code HTML de la page</label>
     <textarea id="html" class="code" spellcheck="false"></textarea>
@@ -68,6 +76,24 @@ export default ({ etude, version, nbControles, regles, compteFamille }) => {
 </section>
 <p class="hors-vue" id="annonce" role="status"></p>
 <section class="rapport" id="resultat" aria-label="Rapport" hidden></section>
+
+<section class="partie vitrine">
+  <div class="cadre vitrine-tete">
+    <h2>Tout votre site, étalé sur la table</h2>
+    <div>
+      <p class="intro">Chaque page devient un feuillet, dessiné d’après ses vrais titres et ses vraies images. Le crayon passe à la hauteur de chaque faute. Ici, le site d’essai d’une menuiserie : ${v.alertes} alertes, ${v.attention} points à vérifier, ${v.conseils} conseils.</p>
+      <p><button type="button" class="bouton plein" data-exemple>Ouvrir ce rapport</button></p>
+    </div>
+  </div>
+  <ul class="etal" tabindex="0" aria-label="Les ${v.pages} pages du site d’essai">
+    ${v.feuillets.join('\n    ')}
+  </ul>
+  <div class="cadre">
+    <ul class="corrections">
+      ${v.corrections.join('\n      ')}
+    </ul>
+  </div>
+</section>
 
 <section class="partie blanche">
   <div class="cadre deux">
@@ -86,9 +112,24 @@ export default ({ etude, version, nbControles, regles, compteFamille }) => {
   <div class="cadre">
     <h2>${nbControles} points relus, de la virgule à la loi</h2>
     <p class="intro">Chaque signalement dit pourquoi il compte et comment corriger. Les règles d’accessibilité citent le critère WCAG, les règles légales citent l’article.</p>
-    <ul class="familles">
-      ${FAMILLES.filter((f) => f.accueil).map((f) => `<li><a href="regles.html#${f.id}">${f.nom}</a><p>${f.accueil}</p><span class="n">${compteFamille(f.id)} ${compteFamille(f.id) > 1 ? 'points' : 'point'}</span></li>`).join('\n      ')}
-    </ul>
+    <div class="familles">
+      ${FAMILLES.filter((f) => f.accueil).map((f, i) => {
+    const [pourquoi, corriger, exemple] = explications[f.vedette];
+    const n = compteFamille(f.id);
+    return `<details name="familles"${i ? '' : ' open'}>
+        <summary><h3>${f.nom}</h3><span class="quoi">${f.accueil}</span><span class="n">${n} ${n > 1 ? 'points' : 'point'}</span></summary>
+        <div class="famille-corps">
+          <div>
+            <p class="vedette"${f.id === 'brouillon' ? ' data-controle="ignorer"' : ''}>${enHtml(regles[f.vedette].fr.replace(/\.$/, ''))}</p>
+            <p>${enHtml(pourquoi)}</p>
+            <p><strong>Corriger.</strong> ${enHtml(corriger)}</p>
+            <p><a href="regles.html#${f.id}">${n > 1 ? `Les ${n} contrôles : ${f.nom.toLowerCase()}` : 'Le contrôle en détail'}</a></p>
+          </div>
+          ${exemple ? `<div class="exemple" data-controle="ignorer">${exemple[0] ? `<div><span>Avant</span><pre class="avant"><code>${enCode(exemple[0])}</code></pre></div>` : ''}<div><span>Après</span><pre><code>${enCode(exemple[1])}</code></pre></div></div>` : ''}
+        </div>
+      </details>`;
+  }).join('\n      ')}
+    </div>
   </div>
 </section>
 
@@ -155,6 +196,8 @@ export default ({ etude, version, nbControles, regles, compteFamille }) => {
       <li><a href="adresse-hebergeur-mentions-legales.html">L’adresse de votre hébergeur</a><p>OVH, IONOS, Wix, Hostinger, Shopify et quinze autres.</p></li>
       <li><a href="texte-alternatif-image.html">Écrire le texte alternatif d’une image</a><p>Bons et mauvais exemples.</p></li>
       <li><a href="espace-insecable.html">L’espace insécable</a><p>La copier, la taper, savoir où la mettre.</p></li>
+      <li><a href="outils-gratuits-tester-site.html">Quel outil gratuit pour tester quoi</a><p>Dix outils, et ce que chacun ne voit pas.</p></li>
+      <li><a href="verifier-code-html.html">Le validateur W3C est arrêté</a><p>Comment vérifier son code HTML en attendant.</p></li>
     </ul>
   </div>
 </section>
@@ -163,7 +206,7 @@ export default ({ etude, version, nbControles, regles, compteFamille }) => {
   <div class="cadre deux">
     <h2>Questions fréquentes</h2>
     <div>
-      ${FAQ.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('\n      ')}
+      ${faq.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('\n      ')}
     </div>
   </div>
 </section>`,

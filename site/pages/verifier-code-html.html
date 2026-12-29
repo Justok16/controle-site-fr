@@ -1,0 +1,59 @@
+<!--meta
+{
+ "titre": "Validateur W3C hors service : vérifier son code HTML",
+ "description": "validator.w3.org est fermé depuis le 20 décembre 2026. Ce qui est arrêté, et comment vérifier son HTML, son CSS et ses liens en attendant, gratuitement.",
+ "h1": "Le validateur du W3C est hors service : comment vérifier son code HTML",
+ "chapo": "Depuis le 20 décembre 2026, validator.w3.org n’affiche plus qu’un avis d’incident. Le même moteur fonctionne pourtant sur votre ordinateur. Voici les commandes, essayées une par une.",
+ "publie": "2026-12-29",
+ "modifie": "2026-12-29",
+ "nomCourt": "Vérifier son code HTML"
+}
+-->
+<div class="reponse"><p>Le validateur HTML du W3C est arrêté depuis une intrusion informatique découverte le 20 décembre 2026. Le W3C n’annonce pas de date de retour. En attendant, son moteur, le Nu Html Checker, s’utilise sur votre ordinateur : <code>npx vnu-jar ma-page.html</code>. Prenez la version 26.12.22 ou une plus récente.</p></div>
+<p class="discret">État relevé le 29 décembre 2026. Pour savoir si le service est revenu : <a href="https://status.w3.org/">page d’état du W3C</a>.</p>
+
+<h2>Ce qui est arrêté, et par quoi le remplacer</h2>
+<p>Le validateur HTML était la porte d’entrée de l’attaque. Par précaution, le W3C a aussi suspendu ses autres validateurs.</p>
+<div class="defile"><table>
+    <thead><tr><th scope="col">Service arrêté</th><th scope="col">En attendant</th></tr></thead>
+    <tbody>
+      <tr><td>Validateur HTML</td><td><a href="#le-moteur-du-w3c-sur-votre-ordinateur">Le même moteur, sur votre ordinateur</a>, ou <a href="#html-validate-sans-java">html-validate</a></td></tr>
+      <tr><td>Validateur CSS</td><td>Le même moteur, avec l’option <code>--css</code></td></tr>
+      <tr><td>Vérificateur de liens</td><td><a href="verifier-liens-casses.html">Notre page Liens cassés</a> : tout le site, sans rien installer</td></tr>
+      <tr><td>Vérificateur d’internationalisation</td><td><a href="./">controle-site-fr</a> pour la langue et l’encodage de la page</td></tr>
+      <tr><td>Validateurs RSS et RDF</td><td>Nous n’avons pas essayé de remplaçant</td></tr>
+    </tbody>
+</table></div>
+
+<h2>Le moteur du W3C sur votre ordinateur</h2>
+<p>Il faut <a href="https://nodejs.org/fr">Node.js</a> et Java 17 ou plus récent. La première fois, <code>npx</code> demande s’il peut télécharger l’outil : répondez <kbd>y</kbd>. Pour une page :</p>
+<div class="commande"><pre><code>npx vnu-jar@latest ma-page.html</code></pre><button type="button" data-copier="npx vnu-jar@latest ma-page.html">Copier</button></div>
+<p>Pour toutes les pages d’un dossier :</p>
+<div class="commande"><pre><code>npx vnu-jar@latest --skip-non-html mon-site/</code></pre><button type="button" data-copier="npx vnu-jar@latest --skip-non-html mon-site/">Copier</button></div>
+<p>Pour une page déjà en ligne, donnez son adresse à la place du fichier. L’outil ne dit rien quand tout va bien. Sinon, il donne la ligne et l’erreur, en anglais :</p>
+<pre class="sortie" data-controle="ignorer"><code>ma-page.html:6.5-6.7: error: Element “p” not allowed as child of element “ul” in this context.
+ma-page.html:7.1-7.23: error: An “img” element must have an “alt” attribute, except under certain conditions.</code></pre>
+
+<h2>html-validate, sans Java</h2>
+<p><a href="https://html-validate.org/">html-validate</a> est un autre validateur libre. Il ne demande que Node.js, et rien ne quitte votre ordinateur. Il est plus strict : il signale aussi des questions de style, comme une espace en fin de ligne.</p>
+<div class="commande"><pre><code>npx html-validate ma-page.html</code></pre><button type="button" data-copier="npx html-validate ma-page.html">Copier</button></div>
+
+<h2>Est-ce dangereux d’utiliser le moteur du W3C ?</h2>
+<p>La faille touche le moteur quand il est installé comme service en ligne, ouvert à tous. D’après <a href="https://github.com/validator/validator/security/advisories/GHSA-h42g-x9f9-rgvr">l’avis de sécurité du projet</a>, la commande lancée sur votre ordinateur n’est pas touchée par elle-même. Tout a été corrigé dans la version 26.12.22, sortie le 22 décembre.</p>
+<ul>
+    <li><strong>Vous hébergez votre propre validateur</strong> (<code>vnu.war</code>, image Docker) : mettez-le à jour tout de suite, ou fermez-le au public.</li>
+    <li><strong>Vous avez un compte W3C</strong> : changez son mot de passe, et tout mot de passe identique ailleurs. C’est <a href="https://www.w3.org/blog/2026/security-incident-of-19-20-december-2026/">la recommandation du W3C</a>.</li>
+    <li><strong>Vous avez seulement testé votre site</strong> : le validateur lisait une page publique, comme un visiteur. Il n’avait aucun accès à votre site.</li>
+</ul>
+
+<h2>Un code HTML valide est-il obligatoire ?</h2>
+<p>Non. Les navigateurs réparent beaucoup d’erreurs, et Google essaie de lire même un code faux. Mais certaines fautes coûtent cher. La plus discrète : une image, un cadre ou un texte égaré dans l’en-tête <code>&lt;head&gt;</code>. Google considère alors que l’en-tête s’arrête là, et <a href="https://developers.google.com/search/docs/crawling-indexing/valid-page-metadata?hl=fr">ignore ce qui suit</a>, y compris le titre et la description de la page.</p>
+<p>Cette erreur-là, <a href="./">controle-site-fr</a> la cherche pour vous, avec {{nbControles}} contrôles au total : liens, images, mentions légales, accessibilité, référencement, typographie. Il ne remplace pas un validateur HTML complet. Les deux se complètent.</p>
+
+<h2>Sources</h2>
+<ul>
+    <li><a href="https://www.w3.org/blog/2026/security-incident-of-19-20-december-2026/">W3C, récit de l’incident</a>, publié le 21 décembre 2026, mis à jour le 26.</li>
+    <li><a href="https://www.w3.org/developers/tools/">W3C, liste des validateurs suspendus</a>, lue le 29 décembre 2026.</li>
+    <li><a href="https://github.com/validator/validator/security/advisories/GHSA-h42g-x9f9-rgvr">Avis de sécurité GHSA-h42g-x9f9-rgvr</a>, 22 décembre 2026.</li>
+</ul>
+<p>Pour choisir selon ce que vous voulez vérifier, voyez aussi <a href="outils-gratuits-tester-site.html">les outils gratuits pour tester un site</a>.</p>

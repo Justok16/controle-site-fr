@@ -16,7 +16,7 @@ export default {
         const cliquable = aPourAncetre(noeud, (e) => e.rawTagName?.toLowerCase() === 'a' && /^tel:/i.test(e.getAttribute('href') || ''));
         const avant = `${m.index < 20 ? (page.textes[i - 1]?.texte || '').slice(-20) : ''}${texte.slice(0, m.index)}`;
         if (!cliquable && !FAX.test(avant.slice(-40))) {
-          signaler({ regle: 'telephone/non-cliquable', niveau: 'info', ligne: page.ligne(noeud), message: 'Numéro de téléphone non cliquable : sur téléphone, le client ne peut pas appeler d’un geste.', extrait: extrait(texte, m.index), aide: 'L’entourer d’un lien <a href="tel:+33…">.' });
+          signaler({ regle: 'telephone/non-cliquable', niveau: 'info', ...page.ou(noeud, texte, m.index), message: 'Numéro de téléphone non cliquable : sur téléphone, le client ne peut pas appeler d’un geste.', extrait: extrait(texte, m.index), aide: 'L’entourer d’un lien <a href="tel:+33…">.' });
         }
       }
     }

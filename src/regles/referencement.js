@@ -113,9 +113,51 @@ function controlerLlms(racine, xmlPlan, signaler) {
 
 const rels = (element) => (element.getAttribute('rel') || '').toLowerCase().split(/\s+/);
 
+// Ce que l'en-tête <head> a le droit de contenir. Tout autre élément le referme : la suite n'est plus lue comme un en-tête.
+// https://developers.google.com/search/docs/crawling-indexing/valid-page-metadata
+const DANS_HEAD = new Set(['title', 'meta', 'link', 'script', 'style', 'base', 'noscript', 'template', 'noframes', 'basefont', 'bgsound']);
+
+const HORS_BLANCS = /[^\t\n\f\r ]/; // l'espace insécable et la marque d'ordre des octets (BOM) comptent comme du texte
+
+/** Ce que Google aurait lu dans cette balise d'en-tête, ou rien si elle ne change pas ses résultats. */
+function utileAGoogle(e) {
+  const nom = e.rawTagName.toLowerCase();
+  if (nom === 'title') return 'le titre';
+  if (nom === 'meta') return { description: 'la description', robots: 'la consigne robots', googlebot: 'la consigne robots' }[(e.getAttribute('name') || '').trim().toLowerCase()];
+  if (nom === 'link') return rels(e).includes('canonical') ? 'l’adresse canonique' : rels(e).includes('alternate') && e.getAttribute('hreflang') ? 'les versions dans d’autres langues' : undefined;
+  return undefined;
+}
+
+/** Une image, un cadre ou du texte égaré avant les balises utiles à Google. */
+function enteteCoupe(page, signaler) {
+  // Une image, un cadre ou du texte égaré dans <head> : le navigateur et Google considèrent que l'en-tête s'arrête là.
+  const noeuds = page.un('head')?.childNodes || [];
+  const corps = noeuds.findIndex((n) => n.nodeType === 1 && n.rawTagName.toLowerCase() === 'body');
+  const entete = corps < 0 ? noeuds : noeuds.slice(0, corps);
+  const intrus = entete.findIndex((n) => (n.nodeType === 1 ? !DANS_HEAD.has(n.rawTagName.toLowerCase()) : n.nodeType === 3 && HORS_BLANCS.test(n.rawText)));
+  // Du texte avant même <head> : l'en-tête entier est perdu. La marque d'ordre des octets (BOM) est permise au tout début du fichier.
+  const debut = page.html.search(/<head[\s>]/i);
+  const avant = debut < 0 || debut > 5000 ? '' : page.html.slice(0, debut).replace(/^\uFEFF/, '').replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<[^>]*>/gi, '');
+  const perduAvant = HORS_BLANCS.test(avant) ? [...new Set(entete.filter((n) => n.nodeType === 1).map(utileAGoogle).filter(Boolean))] : [];
+  if (perduAvant.length) {
+    const visible = avant.replace(/[\s\u200B\uFEFF]+/g, ' ').trim();
+    signaler({ regle: 'referencement/entete-coupe', niveau: 'avertissement', ligne: 1, message: `${visible ? 'Du texte' : 'Un caractère invisible'} se trouve avant <head> : Google ignore ce qui suit, dont ${perduAvant.join(', ')}.`, extrait: visible.slice(0, 60), aide: visible ? 'Le retirer. https://developers.google.com/search/docs/crawling-indexing/valid-page-metadata' : 'Souvent une marque d’ordre des octets (BOM) ajoutée par l’éditeur de texte : enregistrer les fichiers en « UTF-8 sans BOM ».' });
+    return;
+  }
+  const perdu = intrus < 0 ? [] : [...new Set(entete.slice(intrus + 1).filter((n) => n.nodeType === 1).map(utileAGoogle).filter(Boolean))];
+  if (perdu.length) {
+    const noeud = entete[intrus];
+    const texte = noeud.nodeType === 3 ? noeud.rawText : '';
+    const visible = texte.replace(/[\s\u200B\uFEFF]+/g, ' ').trim();
+    const quoi = !texte ? `La balise <${noeud.rawTagName.toLowerCase()}> n’a` : visible ? 'Ce texte n’a' : 'Un caractère invisible n’a';
+    signaler({ regle: 'referencement/entete-coupe', niveau: 'avertissement', ...(texte ? page.ou(noeud, texte, texte.search(HORS_BLANCS)) : { ligne: page.ligne(noeud) }), message: `${quoi} pas sa place dans <head> : Google ignore ce qui suit, dont ${perdu.join(', ')}.`, extrait: texte ? visible.slice(0, 60) : `<${noeud.rawTagName.toLowerCase()}>`, aide: 'Le déplacer dans <body>, ou le retirer. https://developers.google.com/search/docs/crawling-indexing/valid-page-metadata' });
+  }
+}
+
 export default {
   nom: 'referencement',
   page(page, signaler) {
+    enteteCoupe(page, signaler);
     // Adresse canonique : une seule, complète (https://…). Plusieurs adresses différentes : Google les ignore toutes.
     // La même adresse écrite deux fois (thème + extension WordPress) ne se contredit pas : rien à signaler, comme dans Lighthouse.
     const toutes = page.tous('link[rel]').filter((l) => rels(l).includes('canonical'));

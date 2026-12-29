@@ -66,7 +66,7 @@ export function dessinerFeuillet(blocs, problemes) {
   for (const [cran, niveau] of marques) {
     const y = cran * 5;
     const w = 20 + ((cran * 13) % 26);
-    dessin.append(svg('path', { class: `s-crayon ${niveau}`, d: `M${GAUCHE - 1} ${y}${Array.from({ length: Math.round(w / 5) }, (_, i) => `q1.25 ${i % 2 ? 1.6 : -1.6} 2.5 0t2.5 0`).join('')}` }), svg('path', { class: `s-coche ${niveau}`, d: `M3 ${y - 1.4}h4.6` }));
+    dessin.append(svg('path', { class: `s-crayon ${niveau}`, pathLength: 1, d: `M${GAUCHE - 1} ${y}${Array.from({ length: Math.round(w / 5) }, (_, i) => `q1.25 ${i % 2 ? 1.6 : -1.6} 2.5 0t2.5 0`).join('')}` }), svg('path', { class: `s-coche ${niveau}`, d: `M3 ${y - 1.4}h4.6` }));
   }
   return dessin;
 }

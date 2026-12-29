@@ -18,7 +18,7 @@ The report shows every page as a thumbnail, with a pencil mark at the height of 
 
 ![Report on a sample site: seven page thumbnails, then a summary by topic](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
 
-See also [all 71 rules with fixes](https://controle-site-fr.vercel.app/en/rules.html) and [what we found on 1,076 real French trade websites](https://controle-site-fr.vercel.app/en/study.html).
+See also [all 72 rules with fixes](https://controle-site-fr.vercel.app/en/rules.html) and [what we found on 1,076 real French trade websites](https://controle-site-fr.vercel.app/en/study.html).
 
 ![Terminal report example](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.png)
 
@@ -58,7 +58,7 @@ Three levels: **alerte** (error — fix before going live), **attention** (warni
 | `telephone` | French phone number shown as plain text instead of a tappable link. |
 | `formulaires` | Field without a label, form without a link to the privacy policy (GDPR). |
 | `vie-privee` | Tracker (Google Analytics, Meta Pixel, Hotjar, YouTube embed…) loaded without a cookie consent tool (ePrivacy, art. 5(3)). |
-| `referencement` | `robots.txt` blocking the whole site (`Disallow: /` left over after development); missing `sitemap.xml`, sitemap pointing to a missing page or forgetting a page. |
+| `referencement` | `robots.txt` blocking the whole site (`Disallow: /` left over after development); missing `sitemap.xml`, sitemap pointing to a missing page or forgetting a page; broken canonical, hreflang or structured data; an image or iframe inside `<head>`, after which Google stops reading the title and description. |
 | `accessibilite` | Accessibility: zoom disabled on mobile, invalid language code, button without a name, `<iframe>` without a title, duplicate `id`, skipped heading level. Each message cites the relevant [WCAG 2.2](https://www.w3.org/TR/WCAG22/) success criterion. |
 | `legal` | French legal requirements: no "Mentions légales" page; legal notice without hosting provider, publication director or phone number (article 1-1 of the LCEN); no company registration number; SIREN or SIRET whose checksum is wrong. |
 
@@ -85,7 +85,7 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 | `--orthographe` | Also checks spelling against the French Hunspell dictionary. Hints only: proper nouns, acronyms and capitalised words are skipped; building-trade words missing from the dictionary (démoussage, remaniage…) are accepted. Needs two extra packages: `npm install --save-dev dictionary-fr nspell` (or `npx -p controle-site-fr -p dictionary-fr -p nspell controle-site-fr site --orthographe`). About 600 MB of memory and a few seconds to load. |
 | `--particulier` | Personal (non-business) site: only the hosting provider is required in the legal notice. |
 | `--sans-couleur` | No colors. |
-| `--regles` | List all 71 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
+| `--regles` | List all 72 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
 
 ### Automatic fixes (`--corriger`)
 
@@ -221,7 +221,7 @@ Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide
 
 ## Project quality
 
-More than 90 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 18 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
+More than 130 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 18 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
 
 ## Contributing
 

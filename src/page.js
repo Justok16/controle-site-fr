@@ -80,6 +80,13 @@ export function lirePage(html, fichier = 'page.html') {
     langue,
     textes,
     ligne,
+    /** La ligne exacte d'un mot dans un texte qui en occupe plusieurs. depuis : la ligne où le texte commence. */
+    ou: (noeud, texte, index) => {
+      const depuis = ligne(noeud);
+      let sauts = 0;
+      for (let i = texte.indexOf('\n'); i >= 0 && i < index; i = texte.indexOf('\n', i + 1)) sauts++;
+      return { ligne: depuis + sauts, depuis };
+    },
     texteComplet: textes.map((t) => t.texte).join(' '),
     texteSuivi: () => texteSuivi(racine),
     tous: (selecteur) => racine.querySelectorAll(selecteur),
@@ -144,6 +151,12 @@ function decoderAdresse(adresse) {
  * (titres en double, pages orphelines, mentions légales, plan du site).
  * L'arbre de la page n'est pas gardé : sur un gros site, il prendrait des gigaoctets.
  */
+function ligneDuPassage(page, motif, contexte) {
+  const candidats = page.textes.filter((t) => motif.test(t.texte));
+  const t = candidats.find((c) => contexte.test(c.texte)) || candidats[0];
+  return t && page.ou(t.noeud, t.texte, motif.exec(t.texte).index).ligne;
+}
+
 export function resumerPage(page) {
   const h1 = page.un('h1')?.text || '';
   const liens = page.tous('a[href]');
@@ -163,5 +176,7 @@ export function resumerPage(page) {
     ids: new Set(page.tous('[id]').map((e) => e.getAttribute('id'))),
     // Texte complet seulement pour une page « Mentions légales » possible : lui seul est relu.
     texteComplet: pageMentions ? texte : '',
+    // Où chercher « article 6 » : le passage qui cite aussi la loi d'abord.
+    ligneArticle6: pageMentions ? ligneDuPassage(page, /articles?\s*6\b/i, /2004-575|LCEN|confiance dans l/i) : undefined,
   };
 }

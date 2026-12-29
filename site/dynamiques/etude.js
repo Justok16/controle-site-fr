@@ -117,12 +117,12 @@ ${barre(p(s['liens/http'], n), 'Un lien non sécurisé, en http://')}
 
 <h2>Tous les chiffres</h2>
 <p><a href="etude-sites-artisans.csv" download>Télécharger les totaux en CSV</a>. Aucun site n’est nommé. Vous pouvez reprendre ces chiffres sous <a href="${LICENCE}">Licence Ouverte</a>, en citant « controle-site-fr, étude de décembre 2026 » avec un lien vers cette page.</p>
-<div class="defile" tabindex="0" role="region" aria-label="Tableau des mesures"><table data-controle="ignorer">
+<table class="fiches chiffrees" data-controle="ignorer">
 <thead><tr><th scope="col">Mesure</th><th scope="col" class="n">Nombre</th><th scope="col" class="n">Sur</th><th scope="col" class="n">Part</th></tr></thead>
 <tbody>
-${mesures(e).map((x) => `<tr><td>${x.mesure}</td><td class="n">${nombre(x.nb)}</td><td class="n">${nombre(x.total)} ${x.base === 'sites' ? 'sites' : x.base === 'images' ? 'images' : 'pages'}</td><td class="n">${String(x.part).replace('.', ',')} %</td></tr>`).join('\n').replace(/(jamais cliquable<\/td><td class="n">[^<]+<\/td><td class="n">\S+) pages/, '$1 sites')}
+${mesures(e).map((x) => `<tr><th scope="row">${x.mesure}</th><td class="n">${nombre(x.nb)}</td><td class="n sur">${nombre(x.total)} ${x.base === 'sites' ? 'sites' : x.base === 'images' ? 'images' : 'pages'}</td><td class="n">${String(x.part).replace('.', ',')} %</td></tr>`).join('\n').replace(/(jamais cliquable<\/th><td class="n">[^<]+<\/td><td class="n sur">\S+) pages/, '$1 sites')}
 </tbody>
-</table></div>`;
+</table>`;
   const { html, titres } = avecSommaire(contenu);
   return {
     chemin: 'etude-sites-artisans.html', langue: 'fr', type: 'Article', publie: '2026-12-29', modifie: '2026-12-29', nomCourt: 'L’étude 2026',

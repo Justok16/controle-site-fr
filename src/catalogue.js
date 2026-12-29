@@ -75,6 +75,7 @@ export const CATALOGUE = {
   'referencement/plan-date-future': { niveau: 'avertissement', fr: 'Date <lastmod> dans le futur dans sitemap.xml.', en: 'Future <lastmod> date in sitemap.xml.' },
   'referencement/llms-lien-introuvable': { niveau: 'avertissement', fr: 'llms.txt cite une page inexistante.', en: 'llms.txt links to a missing page.' },
   'referencement/canonique-multiple': { niveau: 'avertissement', fr: 'Plusieurs balises rel="canonical" dans la page.', en: 'Several rel="canonical" tags in the page.' },
+  'referencement/entete-coupe': { niveau: 'avertissement', fr: 'Image, cadre ou texte égaré dans `<head>` : Google ignore ce qui suit.', en: 'Stray image, iframe or text in `<head>`: Google ignores the metadata after it.' },
   'referencement/canonique-invalide': { niveau: 'avertissement', fr: 'Adresse canonique vide ou incomplète (pas en https://…).', en: 'Empty or relative canonical URL.' },
   'referencement/donnees-structurees-illisibles': { niveau: 'avertissement', fr: 'Données structurées JSON-LD illisibles (JSON mal écrit).', en: 'Unparseable JSON-LD structured data.' },
   'referencement/hreflang-invalide': { niveau: 'avertissement', fr: 'Code de langue hreflang invalide (en_GB, uk…).', en: 'Invalid hreflang language code.' },

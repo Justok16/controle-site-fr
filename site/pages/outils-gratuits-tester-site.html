@@ -1,0 +1,58 @@
+<!--meta
+{
+ "titre": "Tester un site internet gratuitement : quel outil pour quoi",
+ "description": "Vitesse, accessibilité, sécurité, liens cassés, mentions légales : dix outils gratuits pour tester un site, ce que chacun voit et ce qu’il ne voit pas.",
+ "h1": "Tester un site gratuitement : quel outil voit quoi",
+ "chapo": "Aucun outil ne voit tout. Chacun répond à une question précise, et se tait sur le reste. Voici ceux que nous avons gardés, d’après leur documentation officielle, avec leurs limites.",
+ "publie": "2026-12-29",
+ "modifie": "2026-12-29",
+ "nomCourt": "Outils gratuits de test"
+}
+-->
+<div class="reponse"><p>Pour un site vitrine en français, trois outils gratuits suffisent d’abord. <a href="./">controle-site-fr</a> relit le texte, les liens et les mentions légales. <a href="https://pagespeed.web.dev/">PageSpeed Insights</a> mesure la vitesse sur téléphone. <a href="https://search.google.com/search-console/about?hl=fr">La Search Console</a> dit ce que Google voit vraiment. Les autres servent à creuser un point.</p></div>
+<p class="discret">Pages officielles lues le 29 décembre 2026. Nous publions controle-site-fr : ses limites sont indiquées comme celles des autres.</p>
+
+<h2>Une question, un outil</h2>
+<table class="fiches">
+    <thead><tr><th scope="col">Votre question</th><th scope="col">L’outil</th><th scope="col">Ce qu’il ne dit pas</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Reste-t-il des fautes avant de publier ?</th><td><a href="./">controle-site-fr</a> : {{nbControles}} contrôles sur 25 pages, ou tout un dossier</td><td data-nom="Ne dit pas">La vitesse réelle, la beauté, le contenu ajouté par des scripts</td></tr>
+      <tr><th scope="row">Mon site est-il rapide ?</th><td><a href="https://pagespeed.web.dev/">PageSpeed Insights</a>, de Google : une page, sur téléphone et sur ordinateur</td><td data-nom="Ne dit pas">Le texte, les mentions légales, les autres pages</td></tr>
+      <tr><th scope="row">Google montre-t-il mon site ?</th><td><a href="https://search.google.com/search-console/about?hl=fr">Search Console</a> : pages connues de Google, recherches, clics</td><td data-nom="Ne dit pas">Rien tant que vous n’avez pas prouvé que le site est à vous</td></tr>
+      <tr><th scope="row">Un lien mène-t-il à une erreur ?</th><td><a href="verifier-liens-casses.html">Liens cassés</a> : 60 pages, 500 liens, liste pour Excel</td><td data-nom="Ne dit pas">Si la page ouverte est bien la bonne</td></tr>
+      <tr><th scope="row">Une personne aveugle peut-elle l’utiliser ?</th><td><a href="https://wave.webaim.org/">WAVE</a> : une page, les problèmes montrés à leur place</td><td data-nom="Ne dit pas">Si le site est vraiment accessible. WAVE le précise : seul un humain peut le dire</td></tr>
+      <tr><th scope="row">Où en suis-je face au RGAA ?</th><td><a href="https://ara.numerique.gouv.fr/">Ara</a>, de l’État : guide l’audit et rédige la déclaration</td><td data-nom="Ne dit pas">Ara ne teste rien tout seul : il faut connaître la méthode</td></tr>
+      <tr><th scope="row">Mon certificat est-il bien réglé ?</th><td><a href="https://www.ssllabs.com/ssltest/">SSL Labs</a> : une note pour le chiffrement du serveur</td><td data-nom="Ne dit pas">Le reste de la sécurité</td></tr>
+      <tr><th scope="row">Mon serveur donne-t-il les bonnes consignes ?</th><td><a href="https://developer.mozilla.org/en-US/observatory">HTTP Observatory</a>, de MDN</td><td data-nom="Ne dit pas">Les logiciels périmés et les extensions trouées. Les résultats sont publics</td></tr>
+      <tr><th scope="row">Mes étoiles ou mes horaires s’afficheront-ils ?</th><td><a href="https://search.google.com/test/rich-results?hl=fr">Test des résultats enrichis</a>, de Google</td><td data-nom="Ne dit pas">Si Google choisira de les montrer</td></tr>
+      <tr><th scope="row">Ma page est-elle lourde pour la planète ?</th><td><a href="https://www.ecoindex.fr/">EcoIndex</a> : une note de A à G, 10 tests par jour et par site</td><td data-nom="Ne dit pas">Vos efforts : il donne un ordre de grandeur</td></tr>
+    </tbody>
+</table>
+
+<h2>Ceux qui ne marchent plus</h2>
+<ul>
+    <li><strong>Les validateurs du W3C</strong> (HTML, CSS, liens) sont hors service depuis le 20 décembre 2026. <a href="verifier-code-html.html">Comment les remplacer</a>.</li>
+    <li><strong>CookieViz</strong>, l’outil de la CNIL pour voir les cookies, <a href="https://linc.cnil.fr/cookieviz-une-dataviz-en-temps-reel-du-tracking-de-votre-navigation">n’est plus maintenu</a>. Pour savoir si votre site demande l’accord du visiteur, voyez <a href="bandeau-cookies-obligatoire.html">notre guide sur le bandeau de cookies</a>.</li>
+</ul>
+
+<h2>Dans quel ordre s’en servir</h2>
+<ol>
+    <li><strong>Avant la mise en ligne</strong> : relisez le dossier avec <a href="./">controle-site-fr</a>. Rien ne quitte votre ordinateur. Corrigez les alertes.</li>
+    <li><strong>Le jour même</strong> : relisez l’adresse en ligne, pour le serveur, le certificat et les liens. Puis passez l’accueil dans PageSpeed Insights, côté téléphone.</li>
+    <li><strong>La première semaine</strong> : ouvrez la Search Console, prouvez que le site est à vous et donnez-lui le plan du site.</li>
+    <li><strong>Ensuite, une fois par trimestre</strong> : les liens cassés, et les mentions légales si l’entreprise a changé.</li>
+</ol>
+<p>Aucun de ces outils ne remplace un essai à la main. Ouvrez le site sur un vrai téléphone, appelez le numéro affiché et envoyez-vous un message par le formulaire. <a href="checklist-mise-en-ligne.html">La liste complète en 20 points</a>.</p>
+
+<h2>Que valent les notes sur 100 ?</h2>
+<p>Une note résume la question que l’outil pose, pas la qualité du site. Le score de PageSpeed vient d’un essai en laboratoire. Google prévient qu’un bon score n’assure pas une bonne expérience aux vrais visiteurs, et qu’il change d’un essai à l’autre. MDN écrit la même chose de son A+ : il ne prouve pas qu’un site est sûr. C’est pour cela que controle-site-fr ne donne pas de note, seulement des fautes à corriger.</p>
+<p>Sur <a href="etude-sites-artisans.html">{{analyses}} sites d’artisans relus en décembre 2026</a>, {{partAlerte}} % avaient au moins une alerte dès la page d’accueil.</p>
+
+<h2>Sources</h2>
+<ul>
+    <li><a href="https://developers.google.com/speed/docs/insights/v5/about?hl=fr">Google, à propos de PageSpeed Insights</a></li>
+    <li><a href="https://support.google.com/webmasters/answer/9128668?hl=fr">Google, à propos de la Search Console</a></li>
+    <li><a href="https://wave.webaim.org/help">WebAIM, aide de WAVE</a></li>
+    <li><a href="https://developer.mozilla.org/en-US/observatory/docs/faq">MDN, questions sur HTTP Observatory</a></li>
+    <li><a href="https://www.ecoindex.fr/comment-ca-marche/">EcoIndex, comment ça marche</a></li>
+</ul>

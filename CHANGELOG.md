@@ -1,5 +1,16 @@
 # Journal des versions
 
+## Non publié
+
+- Nouvelle règle `referencement/entete-coupe` : une image, un cadre, du texte ou un caractère invisible égaré dans `<head>`, ou avant lui. Google [ignore alors tout ce qui suit](https://developers.google.com/search/docs/crawling-indexing/valid-page-metadata), titre et description compris. Comparée à un vrai navigateur sur 1 163 pages d’accueil d’artisans : 8 sites touchés trouvés sur 11, aucune fausse alerte. 72 règles.
+- **La ligne exacte de la faute**, même au milieu d’un long paragraphe : avant, l’outil donnait la ligne où le texte commence. `legal/article-perime` donne enfin la ligne de l’article cité, au lieu de la ligne 1.
+- `typo/espace-avant-ponctuation` : le guillemet fermant suivi d’une virgule ou d’un point (`« ici»,`) est vu et corrigé. Le chevron d’un fil d’Ariane n’est plus pris pour un guillemet.
+- **Rapport plus court** (version en ligne) : une ligne par correction, à déplier. Les alertes sont ouvertes, le reste se lit d’un coup d’œil, et tout s’ouvre à l’impression.
+- Page d’accueil : le rapport d’un site entier, fabriqué par l’outil lui-même, et un vrai exemple corrigé pour chaque famille de contrôles.
+- Deux guides : [vérifier son code HTML pendant la panne du validateur W3C](https://controle-site-fr.vercel.app/verifier-code-html.html) et [quel outil gratuit teste quoi](https://controle-site-fr.vercel.app/outils-gratuits-tester-site.html), avec les limites de chacun, les nôtres comprises.
+- Sur téléphone, les tableaux larges deviennent des fiches et plus aucune commande n’est coupée.
+- Dépôt : toutes les pages du site sont ouvertes dans un vrai navigateur à chaque modification (`interface/`), puis passées au validateur HTML du W3C et à axe-core. Les sources citées sont relues chaque lundi au lieu de chaque mois. Le nombre de règles, de tests et d’outils annoncé est comparé au vrai par un test.
+
 ## 0.13.0 — 29 décembre 2026
 
 Version testée sur la page d’accueil de 1 167 vrais sites d’artisans français (tirés au hasard dans la liste publique RGE de l’ADEME, robots.txt respecté). Chaque fausse alerte trouvée est devenue un test (`test/sites-reels.test.js`).

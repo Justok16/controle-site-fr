@@ -39,6 +39,12 @@ function desactive(page, probleme) {
   });
 }
 
+/** Range les problèmes d'une page, sauf ceux qu'on a demandé d'ignorer. depuis : la ligne où commence le texte en faute. */
+const creerSignaler = (page, ignorer, sortie) => ({ depuis, ...p }) => {
+  if (estIgnoree(p.regle, ignorer) || desactive(page, p) || (depuis && desactive(page, { ...p, ligne: depuis }))) return;
+  sortie.push({ fichier: page.fichier, ...p });
+};
+
 function listerPages(dossier, exclure, relatif = '') {
   const pages = [];
   for (const entree of fs.readdirSync(path.join(dossier, relatif), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -88,9 +94,7 @@ export function controlerHtml(html, options = {}) {
   const ignorer = options.ignorer || [];
   const page = lirePage(html, options.fichier || 'page.html');
   const problemes = [];
-  const signaler = (p) => {
-    if (!estIgnoree(p.regle, ignorer) && !desactive(page, p)) problemes.push({ fichier: page.fichier, ...p });
-  };
+  const signaler = creerSignaler(page, ignorer, problemes);
   for (const regle of REGLES) regle.page?.(page, signaler, { racine: null, options });
   return trier(problemes);
 }
@@ -110,9 +114,7 @@ export function controlerDossier(dossier, options = {}) {
   const pages = [];
   for (const fichier of fichiers) {
     const page = lirePage(fs.readFileSync(path.join(racine, fichier), 'utf8'), fichier);
-    const signaler = (p) => {
-      if (!estIgnoree(p.regle, ignorer) && !desactive(page, p)) problemes.push({ fichier: page.fichier, ...p });
-    };
+    const signaler = creerSignaler(page, ignorer, problemes);
     for (const regle of REGLES) regle.page?.(page, signaler, contexte);
     pages.push(resumerPage(page));
   }

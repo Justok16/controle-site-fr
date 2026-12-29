@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { controlerHtml, controlerDossier, rapportTexte, rapportGithub } from '../src/index.js';
+import { controlerHtml, controlerDossier, corrigerTexte, rapportTexte, rapportGithub } from '../src/index.js';
 import { siretValide, sirenValide } from '../src/regles/legal.js';
 import { robotsBloqueTout, lirePlan } from '../src/regles/referencement.js';
 
@@ -34,6 +34,27 @@ test('typographie : espace manquante avant un signe double', () => {
 
 test('typographie : espace ordinaire avant un signe double', () => {
   assert.deepEqual(regles(page('<p>Bonjour ! Horaires : 9 h</p>')), ['typo/espace-insecable', 'typo/espace-insecable']);
+});
+
+test('typographie : un guillemet fermant suivi d’une virgule ou d’un point est relu aussi', () => {
+  for (const suite of [',', '.', '…', ')', '</p><p>'])
+    assert.deepEqual(regles(page(`<p>Dites «&nbsp;oui »${suite}</p>`)), ['typo/espace-insecable'], suite);
+  assert.deepEqual(regles(page('<p>Dites «&nbsp;<strong>oui</strong> », merci</p>')), ['typo/espace-insecable']);
+  assert.equal(corrigerTexte('Dites «\u00a0oui », puis «\u00a0non ».'), 'Dites «\u00a0oui\u00a0», puis «\u00a0non\u00a0».');
+});
+
+test('la ligne annoncée est celle de la faute, pas celle du début du paragraphe', () => {
+  const html = page('<p>\n  Un premier mot,\n  un deuxième,\n  Bonjour!\n  Tél. 05 45 38 12 34\n</p>');
+  const debut = html.split('\n').findIndex((l) => l.includes('<p>')) + 1;
+  const lignes = Object.fromEntries(controlerHtml(html).map((p) => [p.regle, p.ligne - debut]));
+  assert.deepEqual(lignes, { 'typo/espace-avant-ponctuation': 3, 'telephone/non-cliquable': 4 });
+  assert.ok(controlerHtml(html).every((p) => !('depuis' in p)));
+  // Un commentaire placé avant le paragraphe désactive toujours tout le paragraphe.
+  assert.deepEqual(regles(html.replace('<p>', '<!-- controle-site-fr ignorer-ligne-suivante -->\n<p>')), []);
+});
+
+test('typographie : un chevron de fil d’Ariane n’est pas un guillemet', () => {
+  assert.deepEqual(regles(page('<p><a href="#a">Accueil</a> » <a href="#a">Services</a> » <strong>Toiture</strong></p><p>Lire la suite »</p><p id="a">Suivant»</p>')), []);
 });
 
 test('typographie : espaces fines et insécables acceptées', () => {
@@ -367,7 +388,7 @@ test('catalogue : chaque règle du code y figure avec le bon niveau, docs/regles
   }
   for (const id of Object.keys(CATALOGUE)) assert.ok(trouvees.has(id), `règle du catalogue inconnue du code : ${id}`);
   assert.equal(fs.readFileSync(path.join(ici, '..', 'docs', 'regles.md'), 'utf8').replace(/\r\n/g, '\n'), documentRegles(), 'lancer : node scripts/doc-regles.js');
-  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, /71 règles/);
+  assert.match(spawnSync(process.execPath, [cli, '--regles'], { encoding: 'utf8' }).stdout, new RegExp(`${Object.keys(CATALOGUE).length} règles`));
 });
 
 test('rapports JUnit et GitLab Code Quality, écriture dans un fichier avec --sortie', async () => {
@@ -512,6 +533,27 @@ test('orthographe : vrai dictionnaire français quand il est installé', async (
   }
   const r = controlerHtml(page('<p>Notre entreprise s’est installée en Charente : appelez-nous, nous développons des sites. Une fautte de frappe.</p>'), { orthographe: correcteur });
   assert.deepEqual(r.filter((p) => p.regle === 'orthographe/mot-inconnu').map((p) => p.message.match(/« (.*?) »/)[1]), ['fautte']);
+});
+
+test('référencement : un élément interdit dans <head> fait perdre à Google ce qui le suit', () => {
+  const p = (tete) => controlerHtml(`<!DOCTYPE html><html lang="fr"><head>\n${tete}\n</head><body><h1>Titre</h1></body></html>`).filter((x) => x.regle === 'referencement/entete-coupe');
+  const META = '<title>Menuiserie Durand</title>\n<meta name="description" content="…">\n<link rel="canonical" href="https://www.durand.fr/">';
+  const [coupe] = p(`<meta charset="utf-8">\n<IMG src="pixel.gif" alt="">\n${META}`);
+  assert.equal(coupe.ligne, 3);
+  assert.match(coupe.message, /<img>.*dont le titre, la description, l’adresse canonique\.$/);
+  assert.match(p(`<title>T</title><iframe src="x"></iframe><meta name="robots" content="noindex">`)[0].message, /dont la consigne robots\./);
+  // Du texte collé en clair, ou un caractère invisible : même effet.
+  const [texte] = p(`<meta charset="utf-8">\n\ngoogle-site-verification=abc123\n${META}`);
+  assert.deepEqual([texte.ligne, texte.extrait], [4, 'google-site-verification=abc123']);
+  assert.match(p(`\uFEFF${META}`)[0].message, /^Un caractère invisible/);
+  // Avant <head> : même les fichiers « UTF-8 avec BOM » mis bout à bout par PHP.
+  const avant = (debut) => controlerHtml(`${debut}<head>${META}<link rel="canonical" href="/x"></head><body><h1>T</h1></body></html>`).map((x) => x.regle).filter((x) => x.startsWith('referencement/'));
+  for (const debut of ['<!DOCTYPE html>\uFEFF<html lang="fr">', '\uFEFF\uFEFF<!DOCTYPE html><html lang="fr">', 'Bonjour<html lang="fr">']) assert.deepEqual(avant(debut), ['referencement/entete-coupe', 'referencement/canonique-multiple'], debut);
+  for (const debut of ['\uFEFF<!DOCTYPE html>\n<html lang="fr">', '<?xml version="1.0"?><!DOCTYPE html><!--[if IE]><html class="ie"><![endif]--><html lang="fr">\n']) assert.deepEqual(avant(debut), ['referencement/canonique-multiple'], debut);
+  // Après les balises utiles, ou dans <noscript> et <template> : rien n'est perdu.
+  for (const tete of [`${META}\n<img src="pixel.gif" alt="">`, `<noscript><img src="pixel.gif" alt=""></noscript>${META}`, `<template><div></div></template>${META}`, `<!-- note -->\n${META}`, META, '']) assert.deepEqual(p(tete), [], tete);
+  // </head> oublié : le corps de la page n'est pas l'en-tête.
+  assert.deepEqual(controlerHtml(`<html lang="fr"><head>${META}<body><div>Bonjour</div><title>x</title></body></html>`).filter((x) => x.regle === 'referencement/entete-coupe'), []);
 });
 
 test('référencement : canonique, JSON-LD, hreflang (contrôles Lighthouse)', () => {

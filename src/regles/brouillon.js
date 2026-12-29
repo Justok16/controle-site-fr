@@ -24,7 +24,7 @@ export default {
         motif.lastIndex = 0;
         let m;
         while ((m = motif.exec(texte))) {
-          signaler({ regle: 'brouillon/texte-oublie', niveau: 'alerte', ligne: page.ligne(noeud), message, extrait: extrait(texte, m.index) });
+          signaler({ regle: 'brouillon/texte-oublie', niveau: 'alerte', ...page.ou(noeud, texte, m.index), message, extrait: extrait(texte, m.index) });
         }
       }
     }

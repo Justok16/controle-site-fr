@@ -24,10 +24,14 @@ export function infosDuProjet() {
   const compteFamille = (f) => Object.keys(regles).filter((id) => id.startsWith(`${f}/`)).length;
   const part = (n, total) => Math.round((100 * n) / total);
   const { mentions, telephone, images, analyses, ecartes, alertes, sitesParRegle } = etude;
+  // Comptés dans le projet lui-même : un outil ajouté au serveur MCP, un test écrit, et toutes les pages suivent.
+  const outilsMcp = [...fs.readFileSync(chemin('../serveur/mcp.js'), 'utf8').matchAll(/registerTool\('(\w+)'/g)].map((m) => m[1]);
+  const tests = fs.readdirSync(chemin('../test')).filter((f) => f.endsWith('.test.js')).reduce((n, f) => n + fs.readFileSync(chemin('../test', f), 'utf8').split(/^test\(/m).length - 1, 0);
+  const enLettres = { 7: ['sept', 'seven'], 8: ['huit', 'eight'], 9: ['neuf', 'nine'], 10: ['dix', 'ten'] }[outilsMcp.length] || [outilsMcp.length, outilsMcp.length];
   const chiffres = {
     analyses: nombre(analyses), partAlerte: part(analyses - alertes.sansAlerte, analyses), partSansMentions: part(mentions.sansTrace, analyses), partIncompletes: part(mentions.incompletes, mentions.pagesLues), partArticle6: part(mentions.citentArticle6, mentions.citentLaLoi), partSansDirecteur: part(mentions.sansDirecteur, mentions.pagesLues), partSansNumero: part(mentions.sansNumero, mentions.pagesLues), partTelephone: part(telephone.nonCliquable, telephone.avecNumero), partSansAlt: part(images.sitesConcernes, analyses), partAltVide: part(sitesParRegle['images/alt-vide-dans-lien'], analyses), partTraceurs: part(sitesParRegle['vie-privee/traceur-sans-consentement'], analyses), partEspace: part(sitesParRegle['typo/espace-insecable'], analyses), partPonctuation: part(sitesParRegle['typo/espace-avant-ponctuation'], analyses), nbCasino: ecartes.casino, brouillons: sitesParRegle['brouillon/texte-oublie'],
   };
-  return { ...chiffres, etude, version, regles, explications: { ...EXPLICATIONS, ...EXPLICATIONS_EN_LIGNE }, nbRegles: Object.keys(CATALOGUE).length, nbEnLigne: Object.keys(EN_LIGNE).length, nbControles: Object.keys(regles).length, compteFamille };
+  return { ...chiffres, outilsMcp, nbOutilsMcp: enLettres[0], nbToolsMcp: enLettres[1], nbTests: Math.floor(tests / 10) * 10, etude, version, regles, explications: { ...EXPLICATIONS, ...EXPLICATIONS_EN_LIGNE }, nbRegles: Object.keys(CATALOGUE).length, nbEnLigne: Object.keys(EN_LIGNE).length, nbControles: Object.keys(regles).length, compteFamille };
 }
 
 /** Page écrite en HTML : un bloc <!--meta {…} --> puis le contenu. Les {{valeurs}} viennent du projet. */

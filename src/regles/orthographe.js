@@ -43,7 +43,7 @@ export default {
         signaler({
           regle: 'orthographe/mot-inconnu',
           niveau: 'info',
-          ligne: page.ligne(noeud),
+          ...page.ou(noeud, texte, m.index),
           message: `Mot inconnu du dictionnaire : « ${mot} »${suggestions.length ? ` (peut-être : ${suggestions.join(', ')})` : ''}.`,
           extrait: extrait(texte.replace(/’/g, "'"), m.index),
           aide: 'Si le mot est juste (nom propre, terme du métier), l’ajouter à « motsAcceptes » dans .controle-site-fr.json.',

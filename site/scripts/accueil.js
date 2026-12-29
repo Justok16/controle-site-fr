@@ -163,6 +163,8 @@ async function relireDossier(entrees) {
     erreur(`Le contrôle a échoué : ${e.message}`);
   }
 }
+// Attribut absent de la norme HTML : posé ici, la page reste valide pour le validateur du W3C.
+$('dossier').webkitdirectory = true;
 $('choisir').addEventListener('click', () => $('dossier').click());
 $('dossier').addEventListener('change', (ev) => {
   relireDossier([...ev.target.files].map((f) => ({ chemin: f.webkitRelativePath || f.name, fichier: f })));
@@ -215,7 +217,7 @@ $('copier').addEventListener('click', async () => {
 });
 
 // --- L'exemple : le petit site de la Menuiserie Durand, relu pour de vrai ---
-$('exemple').addEventListener('click', () => {
+for (const b of [$('exemple'), ...document.querySelectorAll('[data-exemple]')]) b.addEventListener('click', () => {
   const encodeur = new TextEncoder();
   rapportDeDossier(Object.entries(EXEMPLE).map(([chemin, texte]) => ({ chemin, octets: encodeur.encode(texte) })), { titre: 'Exemple : le site de la Menuiserie Durand' });
 });
@@ -229,8 +231,8 @@ if (parametres.get('url')) {
 }
 
 // Le crayon attend que la feuille soit à l'écran : sur téléphone, elle est plus bas que le formulaire.
-const epreuve = document.querySelector('.epreuve');
-if ('IntersectionObserver' in window) {
-  const guet = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { epreuve.classList.add('vue'); guet.disconnect(); } }, { threshold: 0.35 });
-  guet.observe(epreuve);
-} else epreuve.classList.add('vue');
+for (const scene of document.querySelectorAll('.epreuve, .etal')) {
+  if (!('IntersectionObserver' in window)) { scene.classList.add('vue'); continue; }
+  const guet = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { scene.classList.add('vue'); guet.disconnect(); } }, { threshold: 0.35 });
+  guet.observe(scene);
+}

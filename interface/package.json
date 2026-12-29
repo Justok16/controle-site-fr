@@ -1,0 +1,14 @@
+{
+  "name": "controle-site-fr-interface",
+  "private": true,
+  "description": "Relit le site construit dans un vrai navigateur : accessibilité, débordements, erreurs, HTML valide.",
+  "type": "module",
+  "scripts": {
+    "test": "node controle.mjs"
+  },
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.63.0",
+    "vnu-jar": "26.12.22"
+  }
+}

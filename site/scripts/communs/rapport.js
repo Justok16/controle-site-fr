@@ -58,12 +58,18 @@ function occurrence(p, source, plusieurs, sansMessage) {
   return el('li', '', ou(p, plusieurs), quoi);
 }
 
-function constat({ regle, niveau, liste }, source, plusieurs) {
+/** Combien de fois : sur plusieurs pages, c'est leur nombre qui dit l'ampleur. */
+function ampleur(liste, plusieurs) {
+  const pages = plusieurs ? new Set(liste.flatMap(pagesDe)).size : 1;
+  return pages > 1 ? `${pages} pages` : liste.length > 1 ? `${liste.length} fois` : '';
+}
+
+/** Une correction : une ligne à déplier. Les alertes sont déjà ouvertes, le reste attend qu'on le demande. */
+function constat({ regle, niveau, liste }, source, plusieurs, ouvert) {
   const fiche = ControleSiteFr.CATALOGUE[regle];
   const [pourquoi, corriger] = ControleSiteFr.EXPLICATIONS[regle] || [];
   const titre = prose('h3', '', (fiche?.fr || liste[0].message).replace(/ — avec --externe/, '').replace(/\.$/, ''), typo);
-  if (liste.length > 1) titre.append(' ', el('span', 'fois', `${liste.length} fois`));
-  const corps = el('div', '', titre, pourquoi && prose('p', '', pourquoi, typo), corriger && prose('p', 'corriger', corriger, typo));
+  const corps = el('div', 'constat-corps', pourquoi && prose('p', '', pourquoi, typo), corriger && prose('p', 'corriger', corriger, typo));
   // Le même message répété à chaque ligne n'apprend rien : on montre alors seulement l'endroit et le passage.
   // Une faute de typographie montre déjà sa correction : son message n'ajoute rien non plus.
   const classe = `occurrences${plusieurs ? ' fichiers' : ''}`;
@@ -83,7 +89,9 @@ function constat({ regle, niveau, liste }, source, plusieurs) {
   lien.target = '_blank'; // le rapport reste ouvert
   lien.rel = 'noopener';
   corps.append(el('p', 'discret', lien, fiche?.ref && `. ${fiche.ref.replace(' — ', ', critère ')}.`));
-  return el('li', `constat ${niveau}`, el('span', 'niveau', NOMS[niveau]), corps);
+  const pli = el('details', 'pli', el('summary', '', el('span', 'niveau', NOMS[niveau]), titre, el('span', 'fois', ampleur(liste, plusieurs))), corps);
+  pli.open = ouvert;
+  return el('li', `constat ${niveau}`, pli);
 }
 
 /** Une ligne par famille : ce qui ne va pas, et ce qui va. */
@@ -125,14 +133,23 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
   const tete = el('div', 'rapport-tete', el('div', '', h2, el('p', 'discret', adresse, titre && ', ', `le ${date}. `, note && typo(note)), conseil && el('p', 'conseil', typo(conseil))), mot);
 
   const texte = () => rapportEnTexte({ verdict, titre, groupes: regrouper(problemes), noms: NOMS, catalogue: ControleSiteFr.CATALOGUE, explications: ControleSiteFr.EXPLICATIONS, nommer: nomDePage });
+  const liste = el('ul', 'constats');
+  const plis = () => [...liste.querySelectorAll('.pli')];
+  const toutOuvrir = bouton('Tout ouvrir', () => { const ouvrir = plis().some((d) => !d.open); for (const d of plis()) d.open = ouvrir; });
+  const nommerLeBouton = () => { toutOuvrir.textContent = plis().some((d) => !d.open) ? 'Tout ouvrir' : 'Tout fermer'; };
+  liste.addEventListener('toggle', nommerLeBouton, true); // « toggle » ne remonte pas : on l'écoute à la descente
+  // Sur papier, rien ne se déplie : tout est ouvert pour l'impression, puis remis comme avant.
+  let fermes = [];
+  addEventListener('beforeprint', () => { fermes = plis().filter((d) => !d.open); for (const d of fermes) d.open = true; });
+  addEventListener('afterprint', () => { for (const d of fermes) d.open = false; fermes = []; });
   const actions = el('div', 'actions',
+    problemes.length > 0 && toutOuvrir,
     bouton('Copier', (b) => copier(b, texte())),
     bouton('Télécharger', () => telecharger('rapport-controle-site-fr.md', texte(), 'text/markdown;charset=utf-8')),
     bouton('Imprimer ou PDF', () => window.print()),
     partage && bouton('Copier le lien', (b) => copier(b, partage, 'Lien copié')),
     ...apres);
 
-  const liste = el('ul', 'constats');
   const filtres = el('div', 'filtres');
   filtres.setAttribute('role', 'group');
   filtres.setAttribute('aria-label', 'Afficher ou masquer');
@@ -145,7 +162,11 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
     const n = compteDe(gardes);
     // Sur une seule page, l'endroit montré est celui de cette page.
     const vusIci = filtre.page ? gardes.map((p) => { const ici = endroitsDe(p).filter((e) => e.fichier === filtre.page.url); return { ...p, fichier: ici[0].fichier, ligne: ici[0].ligne, endroits: ici }; }) : gardes;
-    liste.replaceChildren(...regrouper(vusIci.filter((p) => !filtre.caches.has(p.niveau))).map((g) => constat(g, source, plusieurs && !filtre.page)));
+    const groupes = regrouper(vusIci.filter((p) => !filtre.caches.has(p.niveau)));
+    // Peu de corrections, ou aucune alerte : autant tout montrer. Sinon, l'essentiel d'abord.
+    const court = groupes.length <= 3;
+    liste.replaceChildren(...groupes.map((g) => constat(g, source, plusieurs && !filtre.page, court || g.niveau === 'alerte')));
+    nommerLeBouton();
     filtres.replaceChildren(...NIVEAUX.map((niveau) => {
       const b = bouton(accord(n[niveau], ...PLURIELS[niveau]), () => { if (!filtre.caches.delete(niveau)) filtre.caches.add(niveau); afficher(); filtres.children[NIVEAUX.indexOf(niveau)].focus(); }, `f-${niveau}`);
       b.disabled = !n[niveau];

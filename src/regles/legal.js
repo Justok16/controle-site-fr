@@ -51,7 +51,7 @@ export default {
         while ((m = motif.exec(texte))) {
           const numero = m[1].replace(/\D/g, '');
           if (!valide(numero)) {
-            signaler({ regle: 'legal/numero-invalide', niveau: 'alerte', ligne: page.ligne(noeud), message: `Numéro ${nom} invalide (la clé de contrôle ne correspond pas) : sans doute une faute de frappe.`, extrait: extrait(texte, m.index) });
+            signaler({ regle: 'legal/numero-invalide', niveau: 'alerte', ...page.ou(noeud, texte, m.index), message: `Numéro ${nom} invalide (la clé de contrôle ne correspond pas) : sans doute une faute de frappe.`, extrait: extrait(texte, m.index) });
           }
         }
       }
@@ -74,7 +74,7 @@ export default {
       }
       const ancien = ANCIEN_ARTICLE.exec(texte);
       if (ancien && !/article\s*1(?:er)?\s*[-–]\s*1\b/i.test(texte)) {
-        signaler({ regle: 'legal/article-perime', niveau: 'info', fichier: pageMentions.fichier, ligne: 1, message: 'Les mentions légales citent l’ancien article 6 de la LCEN.', aide: `Depuis le 23 mai 2024 (loi SREN), l’obligation d’identifier l’éditeur du site est à l’article 1-1. ${AIDE}`, extrait: extrait(texte, ancien.index) });
+        signaler({ regle: 'legal/article-perime', niveau: 'info', fichier: pageMentions.fichier, ligne: pageMentions.ligneArticle6 || 1, message: 'Les mentions légales citent l’ancien article 6 de la LCEN.', aide: `Depuis le 23 mai 2024 (loi SREN), l’obligation d’identifier l’éditeur du site est à l’article 1-1. ${AIDE}`, extrait: extrait(texte, ancien.index) });
       }
       if (professionnel) {
         if (!DIRECTEUR.test(texte)) {

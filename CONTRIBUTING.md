@@ -37,7 +37,8 @@ Le site public est fabriqué par `npm run web` : les sources sont dans `site/`, 
 - `site/explications.js` : pourquoi et comment, pour chaque règle. Une règle nouvelle doit y figurer.
 - `site/hebergeurs.json` : coordonnées des hébergeurs. Chaque ligne vient d'une page officielle, citée dans `source`.
 - `node scripts/apercus.mjs` refait les images de partage quand un titre change ; un test le rappelle.
-- `node scripts/fraicheur.mjs` relit les sources. Il tourne tout seul chaque mois.
+- `interface/` ouvre toutes les pages dans un vrai navigateur (ordinateur, téléphone, clair, sombre) et les passe au validateur HTML du W3C : `npm run web`, puis `npm ci && npx playwright install chromium && npm test` dans ce dossier. Il faut Java 17.
+- `node scripts/fraicheur.mjs` relit les sources. Il tourne tout seul chaque lundi.
 
 ## Idées bienvenues
 

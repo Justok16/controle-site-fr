@@ -1,9 +1,9 @@
 name: Fraîcheur du site
 
-# Chaque mois : relit les sources citées (adresses des hébergeurs, liens officiels) et ouvre une demande si quelque chose a changé.
+# Chaque lundi matin : relit les sources citées (adresses des hébergeurs, liens officiels) et ouvre une demande si quelque chose a changé.
 on:
   schedule:
-    - cron: '23 4 3 * *'
+    - cron: '23 4 * * 1'
   workflow_dispatch:
 
 permissions:

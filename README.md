@@ -4,6 +4,8 @@
 
 **Le contrôle qualité d'un site en français, avant sa mise en ligne.**
 
+controle-site-fr est un logiciel libre et gratuit qui relit un site internet en français et montre chaque erreur à sa ligne, avec la correction : liens cassés, mentions légales incomplètes, images sans description, référencement, accessibilité, typographie. Il s'utilise en ligne, en ligne de commande, dans GitHub Actions ou depuis un assistant IA.
+
 Une commande, zéro réglage : l'outil lit toutes les pages HTML d'un dossier et signale ce qu'un relecteur pressé laisse passer — le « lorem ipsum » oublié, le lien cassé, la photo floue, le numéro de téléphone qu'on ne peut pas toucher du doigt, l'espace qui manque avant le point d'interrogation, le SIRET avec une faute de frappe.
 
 **Sans rien installer :** la [version en ligne](https://controle-site-fr.vercel.app/) relit un site entier à partir de son adresse (pages, liens, serveur, SIRET), ou un dossier qui ne quitte pas l'ordinateur. Elle sait aussi [trouver les liens cassés](https://controle-site-fr.vercel.app/verifier-liens-casses.html) de tout un site.
@@ -14,7 +16,7 @@ Le rapport montre chaque page en miniature, avec un trait de crayon à la hauteu
 
 ![Rapport d'un site d'essai : sept pages en miniature, puis le bilan point par point](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
 
-À lire aussi : [les 71 règles expliquées](https://controle-site-fr.vercel.app/regles.html), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site-fr.vercel.app/etude-sites-artisans.html), le [générateur de mentions légales](https://controle-site-fr.vercel.app/generateur-mentions-legales.html), des [exemples de mentions légales](https://controle-site-fr.vercel.app/exemples-mentions-legales.html) et les [adresses d'hébergeurs](https://controle-site-fr.vercel.app/adresse-hebergeur-mentions-legales.html).
+À lire aussi : [les 72 règles expliquées](https://controle-site-fr.vercel.app/regles.html), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site-fr.vercel.app/etude-sites-artisans.html), le [générateur de mentions légales](https://controle-site-fr.vercel.app/generateur-mentions-legales.html), des [exemples de mentions légales](https://controle-site-fr.vercel.app/exemples-mentions-legales.html) les [adresses d'hébergeurs](https://controle-site-fr.vercel.app/adresse-hebergeur-mentions-legales.html), [comment vérifier son code HTML sans le validateur du W3C](https://controle-site-fr.vercel.app/verifier-code-html.html) et [quel outil gratuit teste quoi](https://controle-site-fr.vercel.app/outils-gratuits-tester-site.html).
 
 Il est pensé pour les sites vitrines d'artisans, de commerçants et d'associations : des sites simples, en français, où chaque détail se voit.
 
@@ -40,7 +42,7 @@ L'outil se branche aussi à un assistant IA (protocole MCP). Il est inscrit dans
 https://controle-site-fr.vercel.app/mcp
 ```
 
-Dans Claude Code : `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Pour les autres assistants : [le guide pas à pas](https://controle-site-fr.vercel.app/assistants-ia.html). Sept outils, en lecture seule : contrôler un site entier, une page en ligne ou du code HTML, écrire des mentions légales, trouver l'adresse d'un hébergeur, vérifier un SIRET, corriger la typographie.
+Dans Claude Code : `claude mcp add --transport http controle-site-fr https://controle-site-fr.vercel.app/mcp`. Pour les autres assistants : [le guide pas à pas](https://controle-site-fr.vercel.app/assistants-ia.html). Sept outils, en lecture seule : `controler_site` (un site entier), `controler_page` (une page en ligne et ses liens), `controler_html` (du code pas encore publié), `modele_mentions_legales`, `adresse_hebergeur`, `verifier_siret` et `corriger_typographie`.
 
 ## Exemple
 
@@ -81,7 +83,7 @@ Trois niveaux : **alerte** (à corriger avant la mise en ligne), **attention** (
 | `telephone` | Numéro français affiché mais non cliquable. |
 | `formulaires` | Champ sans étiquette, formulaire sans lien vers la politique de confidentialité. |
 | `vie-privee` | Traceur (Google Analytics, pixel Meta, Hotjar, vidéo YouTube…) chargé sans outil de consentement aux cookies (loi Informatique et Libertés, art. 82). |
-| `referencement` | Fichier `robots.txt` qui interdit tout le site aux moteurs de recherche (`Disallow: /` oublié après la construction). Plan du site (`sitemap.xml`) absent, qui cite une page inexistante ou qui oublie une page. |
+| `referencement` | Fichier `robots.txt` qui interdit tout le site aux moteurs de recherche (`Disallow: /` oublié après la construction). Plan du site (`sitemap.xml`) absent, qui cite une page inexistante ou qui oublie une page. Adresse canonique, hreflang ou données structurées mal écrits. Image ou cadre égaré dans `<head>`, après lequel Google ne lit plus ni titre ni description. |
 | `accessibilite` | Zoom bloqué sur téléphone, code de langue invalide, bouton sans texte, cadre (`<iframe>`) sans titre, identifiant en double, niveau de titre sauté. Chaque message cite le critère [WCAG 2.2](https://www.w3.org/TR/WCAG22/) concerné (le [RGAA](https://accessibilite.numerique.gouv.fr/) français s'appuie sur les mêmes critères). |
 | `legal` | Pas de page « Mentions légales » ; page sans hébergeur, sans directeur de la publication ou sans téléphone (article 1-1 de la LCEN) ; pas de numéro d'immatriculation ; numéro SIREN ou SIRET dont la clé de contrôle est fausse. |
 
@@ -110,7 +112,7 @@ Les règles légales sont une aide à la relecture, pas un avis juridique. La li
 | `--orthographe` | Vérifie aussi l'orthographe avec le dictionnaire français (Hunspell). Simples conseils : les noms propres, sigles et mots en majuscule sont laissés de côté, les mots du bâtiment que le dictionnaire ignore (démoussage, remaniage…) sont reconnus. Demande deux paquets en plus : `npm install --save-dev dictionary-fr nspell` (sans installation : `npx -p controle-site-fr -p dictionary-fr -p nspell controle-site-fr site --orthographe`). Environ 600 Mo de mémoire et quelques secondes de chargement. |
 | `--particulier` | Site non professionnel : seul l'hébergeur est exigé dans les mentions légales (un particulier peut rester anonyme). |
 | `--sans-couleur` | Rapport sans couleurs. |
-| `--regles` | Liste les 71 règles (détails dans [docs/regles.md](docs/regles.md)). |
+| `--regles` | Liste les 72 règles (détails dans [docs/regles.md](docs/regles.md)). |
 
 La commande renvoie le code `0` s'il n'y a aucune alerte, `1` s'il y en a, `2` en cas d'erreur d'utilisation.
 
@@ -277,7 +279,7 @@ Les types TypeScript sont fournis : l'éditeur complète les noms et signale les
 
 ## Qualité du projet
 
-Plus de 90 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 18 à 26. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard.
+Plus de 130 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 18 à 26. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard. Le site public est relu par l'outil lui-même, par le validateur HTML du W3C et par [axe-core](https://github.com/dequelabs/axe-core), page par page, dans un vrai navigateur (`interface/`).
 
 ## Contribuer
 

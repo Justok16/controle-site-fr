@@ -1,0 +1,87 @@
+// Relit web/ comme un visiteur : npm run web && npm test --prefix interface
+// Chaque page est ouverte sur ordinateur et sur téléphone, en clair et en sombre, avec et sans animations.
+// Un défaut d'accessibilité (axe-core), un débordement, une erreur de script ou une faute de HTML (Nu Html Checker du W3C) arrête la publication.
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const requerir = createRequire(import.meta.url);
+const { chromium } = requerir('playwright');
+const AXE = requerir('axe-core').source;
+const VNU = requerir('vnu-jar');
+const racine = fileURLToPath(new URL('../', import.meta.url));
+const web = path.join(racine, 'web');
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', json: 'application/json' };
+const ECRANS = [
+  { nom: 'ordinateur, clair', viewport: { width: 1440, height: 900 }, colorScheme: 'light' },
+  { nom: 'ordinateur, sombre', viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' },
+  { nom: 'téléphone, clair', viewport: { width: 390, height: 844 }, colorScheme: 'light', hasTouch: true },
+  { nom: 'petit téléphone, sombre', viewport: { width: 320, height: 640 }, colorScheme: 'dark', reducedMotion: 'reduce', hasTouch: true },
+];
+
+// Les mêmes en-têtes de sécurité qu'en ligne : un script que la politique bloquerait est vu ici.
+const entetes = JSON.parse(fs.readFileSync(path.join(racine, 'vercel.json'), 'utf8')).headers[0].headers;
+const serveur = http.createServer((q, r) => {
+  let fichier = path.join(web, decodeURIComponent(new URL(q.url, 'http://x').pathname));
+  if (fichier.endsWith(path.sep)) fichier += 'index.html';
+  for (const { key, value } of entetes) r.setHeader(key, value);
+  if (!fichier.startsWith(web) || !fs.existsSync(fichier)) { r.statusCode = 404; r.end(); return; }
+  r.setHeader('content-type', TYPES[fichier.split('.').pop()] || 'application/octet-stream');
+  r.end(fs.readFileSync(fichier));
+});
+await new Promise((pret) => serveur.listen(0, '127.0.0.1', pret));
+const base = `http://localhost:${serveur.address().port}/`;
+
+const defauts = [];
+const pages = fs.readdirSync(web, { recursive: true }).map((f) => String(f).split(path.sep).join('/')).filter((f) => f.endsWith('.html') && !/^google\w+\.html$/.test(f));
+
+async function relire(navigateur, ecran) {
+  const contexte = await navigateur.newContext({ ...ecran, bypassCSP: false });
+  const onglet = await contexte.newPage();
+  let ou = '';
+  onglet.on('pageerror', (e) => defauts.push(`${ou} : erreur de script, ${e.message}`));
+  onglet.on('console', (m) => { if (m.type() === 'error') defauts.push(`${ou} : console, ${m.text().slice(0, 200)}`); });
+  const verifier = async (quoi) => {
+    ou = `${quoi} (${ecran.nom})`;
+    // Une couleur mesurée au milieu d'un fondu est fausse : on attend la fin des animations.
+    await onglet.evaluate(() => { for (const a of document.getAnimations()) { try { a.finish(); } catch { a.cancel(); } } });
+    const { violations, largeur } = await onglet.evaluate(async (axe) => {
+      if (!window.axe) (0, eval)(axe);
+      const r = await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] });
+      return { largeur: document.documentElement.scrollWidth - document.documentElement.clientWidth, violations: r.violations.map((v) => `${v.id} : ${v.nodes.length} fois, ${v.nodes[0].target.join(' ')}`) };
+    }, AXE);
+    for (const v of violations) defauts.push(`${ou} : accessibilité, ${v}`);
+    if (largeur > 0) defauts.push(`${ou} : déborde de ${largeur} pixels`);
+  };
+  for (const page of pages) {
+    ou = `${page} (${ecran.nom})`;
+    await onglet.goto(base + page, { waitUntil: 'load' });
+    await verifier(page);
+    if (page !== 'index.html') continue;
+    // Le rapport d'exemple : la partie la plus riche du site, fabriquée par le vrai outil.
+    await onglet.click('#exemple');
+    await onglet.waitForSelector('#resultat .constats');
+    await verifier('rapport d’exemple');
+  }
+  await contexte.close();
+}
+
+/** Le validateur du W3C, sur cet ordinateur : le service en ligne est arrêté depuis le 20 décembre 2026. */
+const valider = () => new Promise((fini) => {
+  execFile('java', ['-jar', VNU.vnuJar || VNU, '--format', 'json', '--errors-only', '--skip-non-html', '--stdout', web], { maxBuffer: 1e8 }, (erreur, sortie) => {
+    if (erreur && !sortie) { defauts.push(`validateur HTML : ${erreur.message}`); fini(); return; }
+    for (const m of JSON.parse(sortie).messages) if (!/google\w+\.html$/.test(m.url)) defauts.push(`${m.url.replace(/^.*\/web\//, '')}:${m.lastLine} : HTML, ${m.message}`);
+    fini();
+  });
+});
+
+const navigateur = await chromium.launch();
+await Promise.all([valider(), ...ECRANS.map((e) => relire(navigateur, e))]);
+await navigateur.close();
+serveur.close();
+for (const d of defauts) console.log(`✗ ${d}`);
+console.log(`${pages.length} pages sur ${ECRANS.length} écrans : ${defauts.length} défaut(s).`);
+process.exitCode = defauts.length ? 1 : 0;

@@ -23,7 +23,7 @@ export function corrigerTexte(texte) {
   // « texte : espace insécable après le guillemet ouvrant (remplace une espace ordinaire éventuelle).
   t = t.replace(new RegExp(`«[ \\t]?(?![${INSECABLES}])`, 'gu'), `«${NBSP}`);
   // Espace ordinaire avant ; : ! ? » → insécable.
-  t = t.replace(/[ \t]([;:!?»])(?=\s|$|[»)"'’;:!?])/gu, `${NBSP}$1`);
+  t = t.replace(/[ \t]([;:!?](?=\s|$|[»)"'’;:!?])|»)/gu, `${NBSP}$1`);
   // Aucune espace avant ; : ! ? » → insécable ajoutée (mêmes exceptions que la règle typo).
   t = t.replace(new RegExp(`([^\\s!?:;<>=${INSECABLES}])([;!?»]|:(?!\\/\\/))(?=\\s|$|[»)"'’.,])`, 'gu'), (tout, avant, signe, index, chaine) => {
     if (signe === ':' && /\d/.test(avant) && /^\d/.test(chaine.slice(index + 2))) return tout; // 9:30
