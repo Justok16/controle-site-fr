@@ -1,12 +1,10 @@
 // Génère docs/regles.md à partir du catalogue : node scripts/doc-regles.js
 import fs from 'node:fs';
 import { CATALOGUE } from '../src/catalogue.js';
+import { FAMILLES } from '../site/familles.js';
 
 const NIVEAUX = { alerte: 'alerte · *error*', avertissement: 'attention · *warning*', info: 'conseil · *note*' };
-const FAMILLES = {
-  page: 'Page', typo: 'Typographie française', brouillon: 'Brouillon', images: 'Images', liens: 'Liens', telephone: 'Téléphone',
-  formulaires: 'Formulaires', accessibilite: 'Accessibilité', referencement: 'Référencement', legal: 'Mentions légales',
-};
+const NOMS = Object.fromEntries(FAMILLES.map((f) => [f.id, f.nom]));
 const echapper = (t) => t.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function documentRegles() {
@@ -24,7 +22,7 @@ export function documentRegles() {
     const f = id.split('/')[0];
     if (f !== famille) {
       famille = f;
-      lignes.push('', `## ${FAMILLES[f] || f} (\`${f}\`)`);
+      lignes.push('', `## ${NOMS[f]} (\`${f}\`)`);
     }
     lignes.push('', `### ${id}`, '', `**Niveau · Level :** ${NIVEAUX[r.niveau]}${r.ref ? `  \n**Référence · Reference :** ${r.ref}` : ''}`, '', echapper(r.fr), '', `*${echapper(r.en)}*`);
   }

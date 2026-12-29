@@ -1,0 +1,119 @@
+// Fabrique le site public dans web/ : npm run web
+// Une seule source pour l'en-tête, le menu, le pied de page, le nombre de règles, la version, le plan du site et llms.txt.
+import { build } from 'esbuild';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { CATALOGUE } from '../src/catalogue.js';
+import { corrigerHtml } from '../src/corriger.js';
+import { gabarit, avecSommaire, sommaire, enClair, nombre, SITE } from './gabarit.js';
+import { csv } from './dynamiques/etude.js';
+import { llms, llmsComplet } from './llms.js';
+
+const ici = path.dirname(fileURLToPath(import.meta.url));
+const chemin = (...p) => path.join(ici, ...p);
+const lister = (dossier, base = '') => fs.readdirSync(path.join(dossier, base), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? lister(dossier, path.posix.join(base, e.name)) : [path.posix.join(base, e.name)]));
+
+export function infosDuProjet() {
+  const etude = JSON.parse(fs.readFileSync(chemin('etude.json'), 'utf8'));
+  const { version } = JSON.parse(fs.readFileSync(chemin('../package.json'), 'utf8'));
+  const compteFamille = (f) => Object.keys(CATALOGUE).filter((id) => id.startsWith(`${f}/`)).length;
+  const part = (n, total) => Math.round((100 * n) / total);
+  const { mentions, telephone, images, analyses, ecartes, alertes, sitesParRegle } = etude;
+  const chiffres = {
+    analyses: nombre(analyses), partAlerte: part(analyses - alertes.sansAlerte, analyses), partSansMentions: part(mentions.sansTrace, analyses), partIncompletes: part(mentions.incompletes, mentions.pagesLues), partArticle6: part(mentions.citentArticle6, mentions.citentLaLoi), partSansDirecteur: part(mentions.sansDirecteur, mentions.pagesLues), partSansNumero: part(mentions.sansNumero, mentions.pagesLues), partTelephone: part(telephone.nonCliquable, telephone.avecNumero), partSansAlt: part(images.sitesConcernes, analyses), partAltVide: part(sitesParRegle['images/alt-vide-dans-lien'], analyses), partTraceurs: part(sitesParRegle['vie-privee/traceur-sans-consentement'], analyses), partEspace: part(sitesParRegle['typo/espace-insecable'], analyses), partPonctuation: part(sitesParRegle['typo/espace-avant-ponctuation'], analyses), nbCasino: ecartes.casino, brouillons: sitesParRegle['brouillon/texte-oublie'],
+  };
+  return { ...chiffres, etude, version, regles: CATALOGUE, nbRegles: Object.keys(CATALOGUE).length, compteFamille };
+}
+
+/** Page écrite en HTML : un bloc <!--meta {…} --> puis le contenu. Les {{valeurs}} viennent du projet. */
+function pageStatique(fichier, infos) {
+  const brut = fs.readFileSync(chemin('pages', fichier), 'utf8').replace(/\r\n/g, '\n');
+  const [, meta, contenu] = /^<!--meta\n([\s\S]*?)\n-->\n([\s\S]*)$/.exec(brut);
+  const m = JSON.parse(remplacer(meta, infos));
+  const langue = fichier.startsWith('en/') ? 'en' : 'fr';
+  let corps = remplacer(contenu, infos);
+  if (m.gabarit !== 'libre') {
+    const { html, titres } = avecSommaire(corps);
+    const dates = m.sansIndex ? '' : `<p class="dates">${langue === 'fr' ? `Mis à jour le ${enClair(m.modifie)}, par` : `Updated ${enClair(m.modifie, 'en')} by`} <a href="https://dig16.fr/">DIG16</a>.</p>`;
+    corps = `<div class="cadre feuille article">
+${sommaire(titres, langue)}
+<article class="article-corps">
+${dates}
+${html}
+${m.sansIndex || langue !== 'fr' ? '' : appel(fichier)}
+</article>
+</div>`;
+  }
+  return { chemin: fichier, langue, ...m, corps };
+}
+
+const remplacer = (texte, infos) => texte.replace(/\{\{(\w+)\}\}/g, (tout, cle) => (cle in infos ? infos[cle] : tout));
+
+const appel = (fichier) => `<aside class="appel" aria-label="Relire votre site"><h2>Et sur votre site ?</h2><p>Donnez son adresse : l’outil relit la page et les mentions légales en quelques secondes.</p><form action="${'../'.repeat(fichier.split('/').length - 1) || './'}" method="get"><label for="appel-url">Adresse de la page à relire</label><div class="rang"><input type="text" id="appel-url" name="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="www.mon-site.fr"><button type="submit">Relire la page</button></div></form></aside>`;
+
+/** Styles « style="…" » interdits par la politique de sécurité : les largeurs et délais deviennent des classes. */
+function sansStyleEnLigne(html, classes) {
+  return html
+    .replace(/<svg class="crayon"([^>]*?) style="--quand:([\d.]+)s" data-style="(\w+)">/g, (_, reste, quand, sorte) => `<svg class="crayon c-${sorte}"${reste}>`)
+    .replace(/<i data-l="(\d+)"><\/i>/g, (_, l) => {
+      classes.add(Number(l));
+      return `<i class="l${l}"></i>`;
+    });
+}
+
+const compacter = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}');
+
+export async function construire(sortie = chemin('../web')) {
+  fs.rmSync(sortie, { recursive: true, force: true });
+  fs.cpSync(chemin('public'), sortie, { recursive: true });
+  const infos = infosDuProjet();
+
+  // Scripts : l'outil complet pour le navigateur, puis les petits scripts de page.
+  await build({
+    entryPoints: [chemin('scripts/entree.js')], outfile: path.join(sortie, 'controle.js'), bundle: true, format: 'iife', globalName: 'ControleSiteFr', platform: 'browser', target: 'es2019', minify: true,
+    alias: { 'node:fs': chemin('scripts/fs-navigateur.js'), 'node:path': 'path-browserify', fs: chemin('scripts/fs-navigateur.js'), path: 'path-browserify' },
+    external: ['dictionary-fr', 'nspell'], // orthographe : seulement en ligne de commande
+    define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'warning',
+  });
+  const petits = fs.readdirSync(chemin('scripts')).filter((f) => f.endsWith('.js') && !['entree.js', 'fs-navigateur.js'].includes(f));
+  await build({ entryPoints: petits.map((f) => chemin('scripts', f)), outdir: sortie, bundle: true, format: 'iife', platform: 'browser', target: 'es2020', minify: true, logLevel: 'warning' });
+
+  // Pages.
+  const pages = lister(chemin('pages')).filter((f) => f.endsWith('.html')).map((f) => pageStatique(f, infos));
+  for (const f of lister(chemin('dynamiques')).filter((x) => x.endsWith('.js') && x !== 'epreuve.js')) {
+    const { default: fabrique } = await import(pathToFileURL(chemin('dynamiques', f)).href);
+    const page = fabrique(infos);
+    pages.push({ ...page, corps: remplacer(page.corps, infos) });
+  }
+  pages.sort((a, b) => a.chemin.localeCompare(b.chemin));
+
+  const classes = new Set();
+  const corps = new Map(pages.map((p) => [p.chemin, { ...p, corps: sansStyleEnLigne(p.corps, classes), bandeau: p.bandeau && sansStyleEnLigne(p.bandeau, classes) }]));
+  const css = compacter(`${fs.readFileSync(chemin('style.css'), 'utf8')}\n${[...classes].sort((a, b) => a - b).map((l) => `.barres .l${l}{width:${l}%}`).join('\n')}`);
+  fs.writeFileSync(path.join(sortie, 'style.css'), css);
+  const empreinte = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(sortie, f))).digest('hex').slice(0, 10);
+  infos.empreintes = Object.fromEntries(['style.css', 'controle.js', ...petits].map((f) => [f, empreinte(f)]));
+
+  for (const page of corps.values()) {
+    const cible = path.join(sortie, page.chemin);
+    fs.mkdirSync(path.dirname(cible), { recursive: true });
+    const html = gabarit(page, infos);
+    fs.writeFileSync(cible, page.langue === 'fr' ? corrigerHtml(html).html : html);
+  }
+
+  // Plan du site, llms.txt, chiffres de l'étude : fabriqués, donc jamais en retard.
+  const publiques = pages.filter((p) => !p.sansIndex);
+  const url = (p) => SITE + p.chemin.replace(/index\.html$/, '');
+  fs.writeFileSync(path.join(sortie, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${publiques.map((p) => `<url><loc>${url(p)}</loc><lastmod>${p.modifie}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  fs.writeFileSync(path.join(sortie, 'etude-sites-artisans.csv'), `\ufeff${csv(infos.etude)}`); // BOM : Excel lit alors les accents
+  fs.writeFileSync(path.join(sortie, 'llms.txt'), llms(publiques, infos));
+  fs.writeFileSync(path.join(sortie, 'llms-full.txt'), llmsComplet(publiques, infos));
+  return { pages: publiques.map((p) => ({ chemin: p.chemin, url: url(p), titre: p.titre, h1: p.h1 })), sortie, infos };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { pages, sortie } = await construire();
+  console.log(`${pages.length} pages écrites dans ${path.relative(process.cwd(), sortie) || '.'}/`);
+}

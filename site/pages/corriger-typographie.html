@@ -1,0 +1,60 @@
+<!--meta
+{
+ "classe": "outil",
+ "titre": "Correcteur typographique gratuit en ligne",
+ "description": "Collez votre texte : espaces insécables, guillemets français et points de suspension corrigés en un clic. Gratuit, sans inscription.",
+ "h1": "Correcteur typographique gratuit",
+ "chapo": "Collez votre texte : les espaces insécables, les guillemets français et les points de suspension sont corrigés en un clic. Le reste du texte n’est pas touché.",
+ "publie": "2026-12-09",
+ "modifie": "2026-12-29",
+ "scripts": [
+  "controle.js",
+  "typographie.js"
+ ],
+ "nomCourt": "Typographie"
+}
+-->
+<label for="texte">Votre texte</label>
+<textarea id="texte" spellcheck="false" placeholder="Bonjour! Il a dit &quot;oui&quot;... Rendez-vous à 9:30 : venez nombreux!"></textarea>
+<div class="boutons">
+    <button type="button" class="bouton plein" id="corriger">Corriger la typographie</button>
+    <button type="button" class="bouton" id="copier" hidden>Copier le texte corrigé</button>
+</div>
+<p class="verdict" id="verdict" aria-live="polite" hidden></p>
+<p class="discret">Le texte reste dans votre navigateur : rien n’est envoyé sur internet.</p>
+
+<h2>Les règles appliquées</h2>
+<p>{{partEspace}} % des sites de <a href="etude-sites-artisans.html">notre étude</a> ont au moins une espace ordinaire là où il faut une espace insécable. C’est l’erreur la plus répandue de toutes.</p>
+<ul data-controle="ignorer">
+    <li><strong>Avant « : », « ; », « ! » et « ? »</strong>, une espace insécable : le signe ne part jamais seul à la ligne suivante. « Bonjour! » devient « Bonjour ! ».</li>
+    <li><strong>Les guillemets droits "…"</strong> deviennent des guillemets français « … », avec une espace insécable à l’intérieur.</li>
+    <li><strong>Trois points</strong> « ... » deviennent le caractère unique « … ».</li>
+    <li><strong>Les exceptions sont respectées</strong> : les heures (9:30), les adresses web (https://), les frimousses :-) et les suites de signes comme « ?! ».</li>
+</ul>
+<p>Ces règles suivent l’usage de l’Imprimerie nationale, la référence de la typographie française. L’espace fine insécable, plus étroite, est aussi correcte avant « ; », « ! » et « ? » ; le correcteur ne la remplace pas si elle est déjà là.</p>
+
+<h2>Copier-coller les caractères</h2>
+<p>Cliquez sur un caractère pour le copier.</p>
+<div class="boutons" id="caracteres" data-controle="ignorer">
+    <button type="button" class="bouton" data-car="«" aria-label="Copier le guillemet ouvrant">«</button>
+    <button type="button" class="bouton" data-car="»" aria-label="Copier le guillemet fermant">»</button>
+    <button type="button" class="bouton" data-car="&#160;" aria-label="Copier une espace insécable">espace insécable</button>
+    <button type="button" class="bouton" data-car="&#8239;" aria-label="Copier une espace fine insécable">espace fine</button>
+    <button type="button" class="bouton" data-car="…" aria-label="Copier les points de suspension">…</button>
+    <button type="button" class="bouton" data-car="’" aria-label="Copier l’apostrophe typographique">’</button>
+</div>
+
+<h2>Au clavier</h2>
+<div class="defile"><table data-controle="ignorer">
+    <thead><tr><th scope="col">Caractère</th><th scope="col">Windows</th><th scope="col">Mac (clavier français)</th><th scope="col">Word, LibreOffice</th></tr></thead>
+    <tbody>
+      <tr><td>«</td><td>Alt + 0171</td><td>Option + 7</td><td>Automatique en tapant "</td></tr>
+      <tr><td>»</td><td>Alt + 0187</td><td>Option + Maj + 7</td><td>Automatique en tapant "</td></tr>
+      <tr><td>Espace insécable</td><td>Alt + 0160</td><td>Option + Espace</td><td>Ctrl + Maj + Espace</td></tr>
+      <tr><td>…</td><td>Alt + 0133</td><td>Menu Édition › Emoji et symboles</td><td>Automatique en tapant ...</td></tr>
+    </tbody>
+</table></div>
+<p>Les codes Alt se tapent avec le pavé numérique. En HTML, l’espace insécable s’écrit <code>&amp;nbsp;</code> et l’espace fine <code>&amp;#8239;</code>. Tout sur l’<a href="espace-insecable.html">espace insécable</a> : Excel, Google Docs, quand l’utiliser.</p>
+
+<h2>Corriger tout un site d’un coup</h2>
+<p>Pour un site entier, <a href="./">controle-site-fr</a> trouve les fautes de typographie de toutes les pages, avec la ligne exacte, en plus des liens cassés, des mentions légales et du SIRET. En ligne de commande, <code>npx controle-site-fr mon-site --corriger</code> corrige directement les fichiers HTML. </p>

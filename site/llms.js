@@ -1,0 +1,77 @@
+// llms.txt : présentation du site pour les assistants IA. llms-full.txt : tout le contenu utile en un seul fichier.
+import { SITE, DEPOT } from './gabarit.js';
+import { EXPLICATIONS } from './explications.js';
+import { FAMILLES } from './familles.js';
+
+const url = (p) => SITE + p.chemin.replace(/index\.html$/, '');
+const ligne = (p) => `- [${p.titre}](${url(p)}): ${p.description}`;
+const NIVEAU = { alerte: 'alerte / error', avertissement: 'attention / warning', info: 'conseil / note' };
+
+function entete({ nbRegles, version }) {
+  return `# controle-site-fr
+
+> Free, open-source (MIT) quality checker for websites written in French. ${nbRegles} rules: broken links, leftover placeholder text, French legal notice ("mentions légales", LCEN article 1-1), SIREN/SIRET checksums, cookies without consent, accessibility (WCAG 2.2), SEO and French typography, each with the exact line and the fix. Runs in the browser, as a CLI (\`npx controle-site-fr <folder>\`) and in CI (GitHub Actions, GitLab, Jenkins, Azure DevOps). Version ${version}.
+`;
+}
+
+function chiffres({ etude: e }) {
+  const p = (n, t) => `${Math.round((100 * n) / t)} % (${n}/${t})`;
+  return `## Chiffres clés (étude du ${e.date.split('-').reverse().join('/')}, ${e.analyses} sites d’entreprises RGE françaises tirés au hasard)
+
+- ${p(e.analyses - e.alertes.sansAlerte, e.analyses)} des sites ont au moins une alerte sur leur page d’accueil.
+- ${p(e.mentions.sansTrace, e.analyses)} n’affichent aucune mention légale sur leur page d’accueil.
+- ${p(e.mentions.incompletes, e.mentions.pagesLues)} des pages de mentions légales oublient au moins une information obligatoire.
+- ${p(e.mentions.citentArticle6, e.mentions.citentLaLoi)} des pages qui citent la LCEN renvoient à l’ancien article 6 ; ${e.mentions.citentArticle11} cite l’article 1-1, en vigueur depuis le 23 mai 2024.
+- ${p(e.telephone.nonCliquable, e.telephone.avecNumero)} des sites qui affichent un numéro de téléphone ne le rendent pas cliquable.
+- ${p(e.images.sitesConcernes, e.analyses)} montrent au moins une image sans texte alternatif.
+- ${e.ecartes.casino} adresses de la liste officielle affichent désormais du contenu de casino en ligne.
+- Source : ${SITE}etude-sites-artisans.html
+`;
+}
+
+export function llms(pages, infos) {
+  const groupe = (test) => pages.filter(test).map(ligne).join('\n');
+  const outils = ['index.html', 'generateur-mentions-legales.html', 'adresse-hebergeur-mentions-legales.html', 'verifier-siret.html', 'corriger-typographie.html'];
+  return `${entete(infos)}
+## Outils en ligne (français)
+
+${groupe((p) => outils.includes(p.chemin))}
+
+## Référence et étude (français)
+
+${groupe((p) => ['regles.html', 'etude-sites-artisans.html'].includes(p.chemin))}
+- [Tout le contenu en un fichier](${SITE}llms-full.txt): règles, corrections, chiffres.
+- [Chiffres de l’étude, CSV](${SITE}etude-sites-artisans.csv): totaux anonymes, réutilisables avec mention de la source.
+
+## Guides (français)
+
+${groupe((p) => p.langue !== 'en' && !outils.includes(p.chemin) && !['regles.html', 'etude-sites-artisans.html'].includes(p.chemin))}
+
+## English
+
+${groupe((p) => p.langue === 'en')}
+
+${chiffres(infos)}
+## Code
+
+- [Source code and README](${DEPOT})
+- [npm package](https://www.npmjs.com/package/controle-site-fr)
+- [Changelog](${DEPOT}/blob/main/CHANGELOG.md)
+`;
+}
+
+export function llmsComplet(pages, infos) {
+  const regles = FAMILLES.flatMap((f) => [`### ${f.nom} (${f.en})`, '', ...Object.entries(infos.regles).filter(([id]) => id.startsWith(`${f.id}/`)).flatMap(([id, r]) => {
+    const [pourquoi, corriger, exemple] = EXPLICATIONS[id];
+    return [`#### ${id}`, '', `${r.fr} Niveau : ${NIVEAU[r.niveau]}.${r.ref ? ` Référence : ${r.ref}.` : ''}`, '', `Pourquoi : ${pourquoi}`, `Corriger : ${corriger}`, ...(exemple ? ['', '```html', ...(exemple[0] ? [`Avant : ${exemple[0]}`] : []), `Après : ${exemple[1]}`, '```'] : []), `English: ${r.en}`, ''];
+  })]);
+  return `${entete(infos)}
+${chiffres(infos)}
+## Les ${infos.nbRegles} règles / All ${infos.nbRegles} rules
+
+${regles.join('\n')}
+## Pages
+
+${pages.map(ligne).join('\n')}
+`;
+}

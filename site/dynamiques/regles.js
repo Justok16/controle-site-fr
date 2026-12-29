@@ -1,0 +1,59 @@
+import { echapper, nombre, pourCent } from '../gabarit.js';
+import { ancre } from '../../src/catalogue.js';
+import { EXPLICATIONS } from '../explications.js';
+import { FAMILLES } from '../familles.js';
+import { morceaux } from '../scripts/communs/texte.js';
+
+const NIVEAUX = { alerte: 'Alerte', avertissement: 'Attention', info: 'Conseil' };
+const enHtml = (t) => morceaux(t).map((m) => (m.code ? `<code>${echapper(m.texte)}</code>` : echapper(m.texte))).join('');
+const enCode = (t) => echapper(t).replace(/&nbsp;/g, '&amp;nbsp;');
+
+/** Part des vrais sites où la règle s'est déclenchée, avec son vrai dénominateur. */
+export function frequence(id, etude) {
+  const { mentions: m, analyses, sitesParRegle } = etude;
+  const juridique = { 'legal/mentions-legales': [m.sansTrace, analyses], 'legal/directeur-publication-absent': [m.sansDirecteur, m.pagesLues], 'legal/numero-absent': [m.sansNumero, m.pagesLues], 'legal/hebergeur-absent': [m.sansHebergeur, m.pagesLues], 'legal/telephone-absent': [m.sansTelephone, m.pagesLues], 'legal/article-perime': [m.citentArticle6, m.citentLaLoi] };
+  if (juridique[id]) return { n: juridique[id][0], total: juridique[id][1], quoi: id === 'legal/mentions-legales' ? 'sites' : id === 'legal/article-perime' ? 'pages qui citent la loi' : 'pages de mentions légales' };
+  return sitesParRegle[id] ? { n: sitesParRegle[id], total: analyses, quoi: 'sites' } : null;
+}
+
+export default ({ regles, nbRegles, etude }) => {
+  const fiche = ([id, r]) => {
+    const [pourquoi, corriger, exemple] = EXPLICATIONS[id];
+    const f = frequence(id, etude);
+    return `<article class="regle ${r.niveau}" id="${ancre(id)}" data-niveau="${r.niveau}">
+<div>
+<h3${id === 'brouillon/texte-oublie' ? ' data-controle="ignorer"' : ''}>${enHtml(r.fr.replace(/\.$/, ''))}</h3>
+<p>${enHtml(pourquoi)}</p>
+<p><strong>Corriger.</strong> ${enHtml(corriger)}</p>
+${exemple ? `<div class="exemple" data-controle="ignorer">${exemple[0] ? `<div><span>Avant</span><pre class="avant"><code>${enCode(exemple[0])}</code></pre></div>` : ''}<div><span>Après</span><pre><code>${enCode(exemple[1])}</code></pre></div></div>` : ''}
+</div>
+<div class="cote">
+<span class="niveau">${NIVEAUX[r.niveau]}</span>
+<p class="cle">${id}</p>
+${f ? `<p>Vu sur ${pourCent(f.n, f.total) || 'moins de 1'} % des ${nombre(f.total)} ${f.quoi} de <a href="etude-sites-artisans.html">notre étude</a>.</p>` : ''}
+${r.ref ? `<p>${/^WCAG/.test(r.ref) ? `<a href="https://www.w3.org/Translations/WCAG22-fr/">${r.ref.replace(' — ', ', critère ')}</a>` : r.ref}</p>` : ''}
+</div>
+</article>`;
+  };
+  return {
+    chemin: 'regles.html', langue: 'fr', type: 'Article', publie: '2026-12-29', modifie: '2026-12-29', nomCourt: 'Les règles',
+    traductions: { fr: 'regles.html', en: 'en/rules.html' }, scripts: ['regles.js'],
+    titre: `Les ${nbRegles} erreurs à chercher sur un site, et leur correction`,
+    description: `Accessibilité, mentions légales, liens, images, référencement, typographie : ${nbRegles} erreurs de site expliquées, avec le code corrigé et leur fréquence réelle.`,
+    h1: `Les ${nbRegles} règles, expliquées`,
+    chapo: `Pour chaque erreur : pourquoi elle compte, comment la corriger, et combien de vrais sites la font. L’outil les vérifie toutes, <a href="./">en ligne</a> ou en ligne de commande.`,
+    corps: `<div class="cadre feuille">
+<div class="recherche" id="recherche" hidden>
+  <div><label for="filtre">Chercher une règle</label><input type="text" id="filtre" autocomplete="off" placeholder="téléphone, alt, SIRET…"></div>
+  <div class="filtres" role="group" aria-label="Afficher ou masquer">
+    ${[['alerte', 'Alertes'], ['avertissement', 'Attention'], ['info', 'Conseils']].map(([n, t]) => `<button type="button" class="f-${n}" data-filtre="${n}" aria-pressed="true">${t}</button>`).join('')}
+  </div>
+</div>
+<p class="discret" id="compte" aria-live="polite">${Object.values(regles).filter((r) => r.niveau === 'alerte').length} alertes à corriger avant la mise en ligne, ${Object.values(regles).filter((r) => r.niveau === 'avertissement').length} points d’attention, ${Object.values(regles).filter((r) => r.niveau === 'info').length} conseils.</p>
+${FAMILLES.map((f) => `<section class="famille" id="${f.id}">
+<h2>${f.nom}</h2>
+${Object.entries(regles).filter(([id]) => id.startsWith(`${f.id}/`)).map(fiche).join('\n')}
+</section>`).join('\n')}
+</div>`,
+  };
+};

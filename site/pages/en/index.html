@@ -1,0 +1,46 @@
+<!--meta
+{
+ "titre": "QA checker for French websites, free and open source",
+ "description": "Check a French website for broken links, missing legal notice, wrong SIRET, accessibility and typography errors. CLI, CI and browser. MIT licence.",
+ "h1": "Ship French websites without embarrassing mistakes",
+ "chapo": "A free, open-source checker for websites written in French. {{nbRegles}} rules find broken links, leftover placeholder text, missing legal notices, mistyped SIRET numbers and French typography errors, with the exact line and the fix.",
+ "publie": "2026-12-09",
+ "modifie": "2026-12-29",
+ "type": "WebPage",
+ "nomCourt": "Overview",
+ "traductions": {
+  "fr": "index.html",
+  "en": "en/index.html"
+ }
+}
+-->
+<h2>Run it</h2>
+<div class="commande"><pre><code>npx controle-site-fr public/</code></pre><button type="button" data-copier="npx controle-site-fr public/">Copy</button></div>
+<p>Node.js 18 or later. No configuration needed. Exit code <code>1</code> when an error remains, so it can block a deployment.</p>
+<p>Prefer a browser? The <a href="../" hreflang="fr">online checker</a> (in French) checks a public address, or a folder that never leaves your computer.</p>
+
+<h2>What it checks</h2>
+<ul>
+    <li><strong>Links and images</strong>: missing pages and files, broken anchors, images without alt text, blurry or oversized images. With <code>--externe</code>, links to other websites too.</li>
+    <li><strong>Leftovers</strong>: lorem ipsum, TODO notes, sample phone numbers and e-mail addresses.</li>
+    <li><strong>French legal requirements</strong>: legal notice page (« Mentions légales ») with hosting provider, publication director and phone number, as required by article 1-1 of the LCEN; SIREN and SIRET checksums; privacy policy link on forms (GDPR); trackers such as Google Analytics, Meta Pixel or YouTube embeds loaded without a cookie consent tool (ePrivacy).</li>
+    <li><strong>Accessibility</strong>: page language, buttons without a name, untitled iframes, duplicate ids, blocked zoom, skipped heading levels (WCAG 2.2).</li>
+    <li><strong>SEO</strong>: titles and descriptions, a robots.txt that blocks everything, sitemap errors.</li>
+    <li><strong>French typography</strong>: non-breaking spaces before <span lang="fr">: ; ! ?</span>, French quotes, ellipsis. <code>--corriger</code> fixes them in place, without touching tags or code.</li>
+</ul>
+<p>See <a href="rules.html">all {{nbRegles}} rules</a>, with WCAG and legal references.</p>
+
+<h2>What it finds in the wild</h2>
+<p>We ran it on {{analyses}} randomly drawn French trade websites: {{partAlerte}}% had at least one blocking error on the home page, {{partSansMentions}}% showed no legal notice, and {{partTelephone}}% of those with a phone number did not make it clickable. <a href="study.html">Read the 2026 study</a>.</p>
+
+<h2>In your pipeline</h2>
+<ul>
+    <li><strong>GitHub Actions</strong>: <code>uses: Justok16/controle-site-fr@main</code>, with annotations on the affected lines and a job summary. SARIF output for Code scanning.</li>
+    <li><strong>GitLab</strong>: <code>--gitlab</code> (Code Quality in merge requests) and <code>--junit</code> (Tests tab).</li>
+    <li><strong>Jenkins, Azure DevOps, CircleCI, Bitbucket</strong>: <code>--junit --sortie report.xml</code>.</li>
+    <li><strong>pre-commit</strong> hook, JSON and Markdown reports, and a typed JavaScript API.</li>
+</ul>
+
+<h2>Why trust it</h2>
+<p>MIT licence. More than 80 automated tests, property-based tests that throw thousands of random pages at it, and false positives hunted on over a thousand real websites. Checked by ESLint, CodeQL and OpenSSF Scorecard. Every npm release carries a provenance attestation proving it was built by GitHub Actions from the public repository.</p>
+<p>Found a false positive or want a new rule? <a href="https://github.com/Justok16/controle-site-fr/issues">Open an issue</a>. Contributions are welcome.</p>

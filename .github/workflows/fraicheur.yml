@@ -1,0 +1,36 @@
+name: Fraîcheur du site
+
+# Chaque mois : relit les sources citées (adresses des hébergeurs, liens officiels) et ouvre une demande si quelque chose a changé.
+on:
+  schedule:
+    - cron: '23 4 3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  relire:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node scripts/fraicheur.mjs --sortie rapport.md
+      - name: Ouvrir ou compléter la demande
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ ! -s rapport.md ]; then echo "Tout est à jour."; exit 0; fi
+          titre="Sources du site à revoir"
+          numero="$(gh issue list --state open --search "in:title \"${titre}\"" --json number --jq '.[0].number // empty')"
+          if [ -n "$numero" ]; then gh issue comment "$numero" --body-file rapport.md
+          else gh issue create --title "$titre" --body-file rapport.md; fi

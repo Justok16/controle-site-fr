@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/', 'exemples/', 'web/controle.js'] },
+  { ignores: ['node_modules/', 'exemples/', 'web/'] },
   js.configs.recommended,
   {
     languageOptions: {
@@ -18,8 +18,7 @@ export default [
   },
   {
     // Scripts des pages du site : chargés après controle.js, qui définit ControleSiteFr.
-    files: ['web/*.js'],
-    ignores: ['web/construire.js', 'web/entree.js', 'web/fs-navigateur.js'],
-    languageOptions: { sourceType: 'script', globals: { ...globals.browser, ControleSiteFr: 'readonly' } },
+    files: ['site/scripts/**/*.js'],
+    languageOptions: { globals: { ...globals.browser } },
   },
 ];

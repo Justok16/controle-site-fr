@@ -88,6 +88,6 @@ export const CATALOGUE = {
   'legal/numero-invalide': { niveau: 'alerte', fr: 'SIREN ou SIRET dont la clé de contrôle est fausse.', en: 'SIREN or SIRET with an invalid checksum.' },
 };
 
-/** Ancre de la règle dans docs/regles.md (GitHub : minuscules, « / » retiré). */
+/** Ancre de la règle, la même dans docs/regles.md (GitHub retire « / ») et sur le site. */
 export const ancre = (id) => id.replace(/\//g, '');
-export const URL_DOC = 'https://github.com/Justok16/controle-site-fr/blob/main/docs/regles.md';
+export const URL_DOC = 'https://controle-site-fr.vercel.app/regles.html';

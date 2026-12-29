@@ -1,0 +1,83 @@
+{
+  "//": "Totaux anonymes de l'étude du 29/12/2026. Aucun nom ni adresse de site : seulement des nombres.",
+  "date": "2026-12-29",
+  "annuaire": "Liste des entreprises RGE de l'ADEME (data.ademe.fr), Licence Ouverte",
+  "domaines": 22754,
+  "tires": 1500,
+  "lus": 1167,
+  "analyses": 1076,
+  "ecartes": {
+    "attenteOuVide": 72,
+    "etrangers": 11,
+    "casino": 8
+  },
+  "alertes": {
+    "sansAlerte": 302,
+    "mediane": 2
+  },
+  "mentions": {
+    "sansTrace": 192,
+    "sansAucunePageJuridique": 156,
+    "pagesLues": 783,
+    "incompletes": 305,
+    "sansDirecteur": 193,
+    "sansNumero": 131,
+    "sansHebergeur": 54,
+    "sansTelephone": 45,
+    "citentLaLoi": 240,
+    "citentArticle6": 183,
+    "citentArticle11": 0,
+    "modeleNonRempli": 12
+  },
+  "telephone": {
+    "avecNumero": 886,
+    "nonCliquable": 276
+  },
+  "images": {
+    "total": 30099,
+    "sansAlt": 1254,
+    "sitesConcernes": 215,
+    "sitesAvecImages": 1064
+  },
+  "sitesParRegle": {
+    "typo/espace-insecable": 949,
+    "images/dimensions-absentes": 706,
+    "liens/nouvel-onglet": 646,
+    "liens/vide": 591,
+    "accessibilite/titre-saute": 437,
+    "liens/sans-nom": 432,
+    "telephone/non-cliquable": 421,
+    "liens/texte-vague": 380,
+    "typo/espace-avant-ponctuation": 318,
+    "typo/points-de-suspension": 308,
+    "page/titre-long": 270,
+    "accessibilite/id-en-double": 270,
+    "images/alt-vide-dans-lien": 265,
+    "page/description-longue": 263,
+    "liens/http": 246,
+    "images/alt-absent": 195,
+    "formulaires/champ-sans-nom": 194,
+    "page/h1": 194,
+    "accessibilite/zoom-bloque": 183,
+    "page/h1-multiple": 177,
+    "page/description": 160,
+    "accessibilite/bouton-sans-nom": 146,
+    "vie-privee/traceur-sans-consentement": 125,
+    "accessibilite/cadre-sans-titre": 120,
+    "liens/ancre-absente": 111,
+    "images/alt-inutile": 83,
+    "typo/guillemets-droits": 73,
+    "formulaires/donnees-personnelles": 40,
+    "page/langue": 29,
+    "images/src-vide": 27,
+    "liens/telephone": 26,
+    "page/telephone": 22,
+    "brouillon/texte-oublie": 18,
+    "typo/espace-apres-guillemet": 13,
+    "liens/courriel": 6,
+    "referencement/donnees-structurees-illisibles": 5,
+    "page/encodage": 4,
+    "page/titre": 4,
+    "accessibilite/langue-invalide": 2
+  }
+}

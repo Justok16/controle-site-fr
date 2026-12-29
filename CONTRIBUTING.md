@@ -28,12 +28,23 @@ npm run lint
 - `npm run lint` (ESLint) ne doit signaler aucune erreur.
 - Une alerte doit être sûre : dans le doute, préférez un avertissement ou un conseil.
 
-## Idées de règles
+## Le site
 
-- Orthographe (dictionnaire français).
-- Contraste des couleurs.
-- Vérification des liens externes (option `--externe`).
-- Plan du site et fichier `robots.txt`.
+Le site public est fabriqué par `npm run web` : les sources sont dans `site/`, le résultat dans `web/` (jamais modifié à la main, ni enregistré dans le dépôt).
+
+- `site/pages/` : les pages écrites en HTML, avec leur titre et leur description en tête de fichier.
+- `site/dynamiques/` : les pages fabriquées à partir des données (règles, étude, hébergeurs, générateur).
+- `site/explications.js` : pourquoi et comment, pour chaque règle. Une règle nouvelle doit y figurer.
+- `site/hebergeurs.json` : coordonnées des hébergeurs. Chaque ligne vient d'une page officielle, citée dans `source`.
+- `node scripts/apercus.mjs` refait les images de partage quand un titre change ; un test le rappelle.
+- `node scripts/fraicheur.mjs` relit les sources. Il tourne tout seul chaque mois.
+
+## Idées bienvenues
+
+- Un faux positif trouvé sur un vrai site, avec le morceau de HTML.
+- Un hébergeur absent de la liste, avec sa page officielle.
+- Un bandeau de cookies que l'outil ne reconnaît pas.
+- Le contraste des couleurs, encore absent des règles.
 
 ## Code de conduite
 

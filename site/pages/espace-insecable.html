@@ -1,0 +1,53 @@
+<!--meta
+{
+ "classe": "outil",
+ "titre": "Espace insécable à copier-coller (Windows, Mac, Word, Excel)",
+ "description": "Espace insécable à copier-coller en un clic, raccourcis Windows, Mac, Word, Excel et Google Docs, et quand l’utiliser en français.",
+ "h1": "Espace insécable : la copier-coller ou la taper",
+ "chapo": "L’espace insécable empêche un retour à la ligne entre deux éléments qui doivent rester ensemble, comme « Bonjour » et le « ! » qui le suit. En typographie, « espace » est un nom féminin : on dit <em>une</em> espace insécable.",
+ "publie": "2026-12-09",
+ "modifie": "2026-12-29",
+ "nomCourt": "Espace insécable"
+}
+-->
+<h2>Copier une espace insécable</h2>
+<p>Cliquez sur un bouton, puis collez (Ctrl + V, ou Cmd + V sur Mac).</p>
+<div class="boutons" id="caracteres" data-controle="ignorer">
+    <button type="button" class="bouton plein" data-car="&#160;" aria-label="Copier une espace insécable">Copier une espace insécable</button>
+    <button type="button" class="bouton" data-car="&#8239;" aria-label="Copier une espace fine insécable">Copier une espace fine insécable</button>
+</div>
+
+<h2>La taper au clavier</h2>
+<div class="defile"><table data-controle="ignorer">
+    <thead><tr><th scope="col">Logiciel</th><th scope="col">Raccourci</th></tr></thead>
+    <tbody>
+      <tr><td>Windows (partout)</td><td>Alt + 0160, en tapant les chiffres sur le pavé numérique</td></tr>
+      <tr><td>Mac (clavier français)</td><td>Option + Espace</td></tr>
+      <tr><td>Word</td><td>Ctrl + Maj + Espace (Mac&nbsp;: Option + Espace)</td></tr>
+      <tr><td>LibreOffice Writer</td><td>Ctrl + Maj + Espace</td></tr>
+      <tr><td>Google Docs</td><td>Menu Insertion › Caractères spéciaux, puis chercher «&nbsp;no-break space&nbsp;»</td></tr>
+      <tr><td>HTML</td><td><code>&amp;nbsp;</code> (espace fine insécable&nbsp;: <code>&amp;#8239;</code>)</td></tr>
+      <tr><td>Téléphone</td><td>Pas de touche&nbsp;: copiez-la avec le bouton ci-dessus</td></tr>
+    </tbody>
+</table></div>
+<p>Sur un ordinateur portable sans pavé numérique, le bouton de copie est le plus simple.</p>
+
+<h2>Quand l’utiliser en français</h2>
+<ul>
+    <li><strong>Avant «&nbsp;:&nbsp;», «&nbsp;;&nbsp;», «&nbsp;!&nbsp;» et «&nbsp;?&nbsp;»</strong>&nbsp;: «&nbsp;Attention&nbsp;!&nbsp;». L’espace fine insécable est aussi admise avant «&nbsp;;&nbsp;», «&nbsp;!&nbsp;» et «&nbsp;?&nbsp;».</li>
+    <li><strong>À l’intérieur des guillemets français</strong>&nbsp;: «&nbsp;comme ceci&nbsp;».</li>
+    <li><strong>Entre un nombre et son unité</strong>&nbsp;: 10&nbsp;km, 25&nbsp;%, 49&nbsp;€, 9&nbsp;h&nbsp;30.</li>
+    <li><strong>Dans les grands nombres</strong>&nbsp;: 1&nbsp;250&nbsp;000 habitants.</li>
+    <li><strong>Après une abréviation suivie d’un nom ou d’un numéro</strong>&nbsp;: M.&nbsp;Durand, n°&nbsp;12, art.&nbsp;82.</li>
+</ul>
+<p>Ces usages suivent le <em>Lexique des règles typographiques en usage à l’Imprimerie nationale</em>, la référence en France. Presque personne ne les suit en ligne : {{partEspace}} % des sites de <a href="etude-sites-artisans.html">notre étude</a> ont au moins une espace ordinaire à la place.</p>
+
+<h2>Excel&nbsp;: supprimer les espaces insécables</h2>
+<p>Un nombre copié depuis un site ou un PDF contient souvent des espaces insécables&nbsp;: Excel le prend alors pour du texte. La fonction SUPPRESPACE ne les enlève pas, car elle ne traite que l’espace ordinaire (code&nbsp;32), comme l’explique <a href="https://support.microsoft.com/fr-fr/excel/functions/trim-function">l’aide de Microsoft</a>. Deux solutions&nbsp;:</p>
+<ul>
+    <li><strong>Formule</strong>&nbsp;: <code>=SUBSTITUE(A1;CAR(160);"")</code> retire les espaces insécables de la cellule A1.</li>
+    <li><strong>Rechercher et remplacer</strong> (Ctrl + H)&nbsp;: dans «&nbsp;Rechercher&nbsp;», tapez Alt + 0160 sur le pavé numérique&nbsp;; laissez «&nbsp;Remplacer par&nbsp;» vide, puis cliquez sur «&nbsp;Remplacer tout&nbsp;».</li>
+</ul>
+
+<h2>Corriger tout un texte ou tout un site</h2>
+<p>Le <a href="corriger-typographie.html">correcteur typographique</a> ajoute les espaces insécables d’un texte en un clic. <a href="./">controle-site-fr</a> les vérifie sur toutes les pages d’un site, et peut les corriger d’un coup. </p>

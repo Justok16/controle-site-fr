@@ -1,0 +1,126 @@
+// Gabarit commun à toutes les pages du site : en-tête, menu, pied de page, données structurées.
+// Une correction ici vaut pour toutes les pages.
+export const SITE = 'https://controle-site-fr.vercel.app/';
+export const DEPOT = 'https://github.com/Justok16/controle-site-fr';
+export const EDITEUR = { '@type': 'Organization', '@id': 'https://dig16.fr/#organisation', name: 'DIG16', url: 'https://dig16.fr/' };
+
+const MENU = {
+  fr: [['./', 'Contrôler un site'], ['regles.html', 'Les règles'], ['etude-sites-artisans.html', 'L’étude'], ['guides.html', 'Guides'], ['verifier-siret.html', 'SIRET'], ['corriger-typographie.html', 'Typographie']],
+  en: [['en/', 'Overview'], ['en/rules.html', 'Rules'], ['en/study.html', 'Study']],
+};
+
+export const echapper = (t) => String(t).replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const JOUR = { fr: new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), en: new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) };
+export const enClair = (date, langue = 'fr') => JOUR[langue].format(new Date(`${date}T00:00:00Z`)).replace(/ /g, '\u00a0');
+export const pourCent = (n, total) => Math.round((100 * n) / total);
+export const nombre = (n, langue = 'fr') => (langue === 'en' ? n.toLocaleString('en-GB') : n.toLocaleString('fr-FR').replace(/\s/g, '\u202f'));
+
+/** Le nom de l'outil n'a pas d'accent (npm n'en veut pas) : le crayon rouge le remet. */
+export const LOGO = '<span class="logo">contr<span class="logo-o">o<svg viewBox="0 0 20 12" aria-hidden="true"><path d="M2 10.5 9.6 2 18 10"/></svg></span>le-site-fr</span>';
+
+const adresse = (chemin) => SITE + (chemin === 'index.html' ? '' : chemin.replace(/index\.html$/, ''));
+
+export function gabarit(page, infos) {
+  const { chemin, corps, titre, description, h1, chapo, publie, modifie, type = 'Article', langue = 'fr', scripts = [], sansIndex, bandeau, traductions, schemas = [], classe = '' } = page;
+  const profondeur = chemin.split('/').length - 1;
+  // La page 404 s'affiche à n'importe quelle adresse : ses liens partent de la racine du site.
+  const racine = page.racine ?? '../'.repeat(profondeur);
+  const lien = (cible) => (cible === './' ? racine || './' : racine + cible);
+  const url = adresse(chemin);
+  const accueil = chemin === 'index.html' || chemin === 'en/index.html';
+  const fr = langue === 'fr';
+  const image = `${SITE}apercus/${chemin.replace(/\.html$/, '').replace(/\//g, '-')}.png`;
+  const fil = [{ nom: fr ? 'Accueil' : 'Home', url: fr ? SITE : `${SITE}en/` }, { nom: page.nomCourt || h1.replace(/<[^>]+>/g, ''), url }];
+  const graphe = [];
+  if (type === 'Article') graphe.push({ '@type': 'Article', '@id': `${url}#article`, headline: titre, description, inLanguage: langue, datePublished: publie, dateModified: modifie, author: EDITEUR, publisher: EDITEUR, mainEntityOfPage: url, image, isPartOf: { '@id': `${SITE}#site` } });
+  if (accueil) graphe.push({ '@type': 'WebSite', '@id': `${SITE}#site`, name: 'controle-site-fr', alternateName: ['Contrôle site FR', 'contrôle-site-fr'], url: SITE, inLanguage: ['fr', 'en'], publisher: EDITEUR });
+  if (!accueil && !sansIndex) graphe.push({ '@type': 'BreadcrumbList', itemListElement: fil.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: f.nom, item: f.url })) });
+  graphe.push(...schemas);
+  const langues = traductions && !sansIndex ? [['fr', traductions.fr], ['en', traductions.en], ['x-default', traductions.fr]].map(([l, c]) => `<link rel="alternate" hreflang="${l}" href="${adresse(c)}">`).join('\n') + '\n' : '';
+  const autreLangue = fr ? { href: traductions ? lien(traductions.en.replace(/index\.html$/, '')) : lien('en/'), hreflang: 'en', nom: 'English' } : { href: traductions && traductions.fr !== 'index.html' ? lien(traductions.fr) : racine, hreflang: 'fr', nom: 'Français' };
+  const actif = (cible) => adresse(cible === './' ? 'index.html' : cible) === url;
+
+  return `<!doctype html>
+<html lang="${langue}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${echapper(titre)}</title>
+<meta name="description" content="${echapper(description)}">
+${sansIndex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical" href="${url}">\n<meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1">\n`}${langues}<meta property="og:title" content="${echapper(titre)}">
+<meta property="og:description" content="${echapper(description)}">
+<meta property="og:type" content="${type === 'Article' ? 'article' : 'website'}">
+<meta property="og:site_name" content="controle-site-fr">
+<meta property="og:locale" content="${fr ? 'fr_FR' : 'en_GB'}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${echapper(h1.replace(/<[^>]+>/g, ''))}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b45a0">
+<link rel="icon" href="${racine}icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${racine}icone-180.png">
+<link rel="preload" href="${racine}polices/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${racine}polices/atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${racine}style.css?v=${infos.empreintes['style.css']}">
+${graphe.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graphe }).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
+<body class="${bandeau ? 'accueil' : 'interieure'}${classe ? ` ${classe}` : ''}">
+<a class="evitement" href="#contenu">${fr ? 'Aller au contenu' : 'Skip to content'}</a>
+<header class="bandeau">
+  <div class="cadre barre">
+    <a class="marque" href="${fr ? lien('./') : lien('en/')}" aria-label="controle-site-fr, ${fr ? 'accueil' : 'home'}">${LOGO}</a>
+    <button type="button" class="bouton-menu" id="bouton-menu" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" class="menu" aria-label="${fr ? 'Menu principal' : 'Main menu'}">
+      <ul>
+        ${MENU[langue].map(([c, n]) => `<li><a href="${lien(c)}"${actif(c === 'en/' ? 'en/index.html' : c) ? ' aria-current="page"' : ''}>${n}</a></li>`).join('\n        ')}
+        <li class="langue"><a href="${autreLangue.href}" hreflang="${autreLangue.hreflang}" lang="${autreLangue.hreflang}">${autreLangue.nom}</a></li>
+      </ul>
+    </nav>
+  </div>
+${bandeau || `  <div class="cadre titre-page">
+    ${sansIndex ? '' : `<nav class="fil" aria-label="${fr ? 'Fil d’Ariane' : 'Breadcrumb'}"><a href="${fr ? lien('./') : lien('en/')}">${fil[0].nom}</a> <span aria-hidden="true">/</span> <span aria-current="page">${page.nomCourt || h1}</span></nav>`}
+    <h1>${h1.replace(/\u202f/g, '\u00a0')}</h1>
+    ${chapo ? `<p class="chapo">${chapo}</p>` : ''}
+  </div>`}
+</header>
+<main id="contenu">
+${corps.replace(/<pre>/g, '<pre tabindex="0">').replace(/<div class="defile">/g, '<div class="defile" tabindex="0">')}
+</main>
+<footer class="pied">
+  <div class="cadre pied-grille">
+    <div class="pied-marque">
+      <a class="marque" href="${fr ? lien('./') : lien('en/')}" aria-label="controle-site-fr, ${fr ? 'accueil' : 'home'}">${LOGO}</a>
+      <p>${fr ? `Logiciel libre (licence MIT), version ${infos.version}. Aucun cookie, aucune mesure d’audience, aucun compte.` : `Open source (MIT licence), version ${infos.version}. No cookies, no analytics, no account.`}</p>
+      <p>${fr ? 'Publié par <a href="https://dig16.fr/">DIG16, création de sites internet pour artisans en Charente</a>.' : 'Published by <a href="https://dig16.fr/" hreflang="fr">DIG16</a>, a web studio for tradespeople in Charente, France.'}</p>
+    </div>
+    ${(fr ? [
+      ['Outils', [['./', 'Contrôler un site'], ['generateur-mentions-legales.html', 'Générer ses mentions légales'], ['verifier-siret.html', 'Vérifier un SIRET'], ['corriger-typographie.html', 'Corriger la typographie']]],
+      ['Guides', [['checklist-mise-en-ligne.html', 'Liste avant mise en ligne'], ['mentions-legales-obligatoires.html', 'Mentions légales obligatoires'], ['adresse-hebergeur-mentions-legales.html', 'Adresse de l’hébergeur'], ['bandeau-cookies-obligatoire.html', 'Bandeau cookies'], ['texte-alternatif-image.html', 'Texte alternatif'], ['espace-insecable.html', 'Espace insécable']]],
+      ['Projet', [['regles.html', `Les ${infos.nbRegles} règles`], ['etude-sites-artisans.html', 'L’étude 2026'], [DEPOT, 'Code source'], ['https://www.npmjs.com/package/controle-site-fr', 'Paquet npm'], [`${DEPOT}/issues`, 'Signaler une erreur'], ['mentions-legales.html', 'Mentions légales']]],
+    ] : [
+      ['Tool', [['en/', 'Overview'], ['en/rules.html', `All ${infos.nbRegles} rules`], ['en/study.html', '2026 study']]],
+      ['Project', [[DEPOT, 'Source code'], ['https://www.npmjs.com/package/controle-site-fr', 'npm package'], [`${DEPOT}/issues`, 'Report a false positive']]],
+    ]).map(([nom, liens]) => `<nav aria-label="${nom}"><h2>${nom}</h2><ul>${liens.map(([c, n]) => `<li><a href="${/^https:/.test(c) ? c : lien(c)}">${n}</a></li>`).join('')}</ul></nav>`).join('\n    ')}
+  </div>
+</footer>
+${['site.js', ...scripts].map((s) => `<script src="${racine}${s}?v=${infos.empreintes[s]}" defer></script>`).join('\n')}
+</body>
+</html>
+`;
+}
+
+/** Sommaire d'un article, tiré de ses titres <h2>. Les titres sans id en reçoivent un. */
+export function avecSommaire(corps) {
+  const titres = [];
+  const html = corps.replace(/<h2(?: id="([^"]+)")?>([\s\S]*?)<\/h2>/g, (_, id, texte) => {
+    const nu = texte.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+    const cle = id || nu.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, '');
+    titres.push([cle, texte]);
+    return `<h2 id="${cle}">${texte}</h2>`;
+  });
+  return { html, titres };
+}
+
+/** Le sommaire : ouvert à côté du texte sur ordinateur, replié au-dessus sur téléphone. */
+export const sommaire = (titres, langue = 'fr') => `<nav class="sommaire" aria-label="${langue === 'fr' ? 'Sommaire' : 'Contents'}"><details><summary>${langue === 'fr' ? 'Sur cette page' : 'On this page'}</summary><ol>${titres.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ol></details></nav>`;

@@ -10,7 +10,11 @@ One command, zero configuration: the tool reads every HTML page in a folder and 
 
 It is built for small business websites — craftspeople, shops, associations — where every detail shows. Reports are written in plain French, because the people who fix these sites usually speak French.
 
-**No install needed:** the [online version](https://controle-site-fr.vercel.app/) runs the same checks in the browser. Files never leave your computer.
+**No install needed:** the [online version](https://controle-site-fr.vercel.app/) (in French) checks a public page from its address, or a whole folder that never leaves your computer.
+
+[![Online version home page: a proof sheet corrected in red pencil](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site-fr.vercel.app/)
+
+See also [all 71 rules with fixes](https://controle-site-fr.vercel.app/en/rules.html) and [what we found on 1,076 real French trade websites](https://controle-site-fr.vercel.app/en/study.html).
 
 ![Terminal report example](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.png)
 
@@ -26,7 +30,7 @@ npx controle-site-fr my-site/
 
 ## What is checked
 
-The full rule list, with level and reference (WCAG, law), is in [docs/regles.md](docs/regles.md).
+The full rule list, with level and reference (WCAG, law), is [on the website](https://controle-site-fr.vercel.app/en/rules.html), with examples, and in [docs/regles.md](docs/regles.md).
 
 Three levels: **alerte** (error — fix before going live), **attention** (warning — have a look), **conseil** (tip — good practice).
 

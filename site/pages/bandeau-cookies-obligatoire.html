@@ -1,0 +1,56 @@
+<!--meta
+{
+ "titre": "Bandeau cookies obligatoire ? Les règles de la CNIL",
+ "description": "Quand le bandeau cookies est obligatoire, quels cookies en sont dispensés, Google Analytics et YouTube, et comment vérifier son site gratuitement.",
+ "h1": "Bandeau cookies : est-il obligatoire sur votre site ?",
+ "chapo": "Oui, dès que votre site dépose des cookies de statistiques, de publicité ou de réseaux sociaux. Non, s’il n’utilise que des cookies indispensables à son fonctionnement. Voici comment savoir où vous en êtes.",
+ "publie": "2026-12-09",
+ "modifie": "2026-12-29",
+ "nomCourt": "Bandeau cookies"
+}
+-->
+<p class="discret">D’après les pages de la CNIL consultées le 9 décembre 2026.</p>
+
+<h2>Le texte qui s’applique</h2>
+<p>L’<a href="https://www.cnil.fr/fr/la-loi-informatique-et-libertes#article82">article 82 de la loi Informatique et Libertés</a> transpose la directive européenne « vie privée et communications électroniques ». Il impose un <strong>consentement préalable</strong> avant de déposer ou de lire un cookie sur l’appareil du visiteur, sauf exceptions. La CNIL l’explique dans ses <a href="https://www.cnil.fr/fr/cookies-et-autres-traceurs/que-dit-la-loi">lignes directrices du 17 septembre 2020</a>. La règle vaut même si le cookie ne contient aucune donnée personnelle.</p>
+
+<h2>Les cookies qui demandent l’accord du visiteur</h2>
+<ul>
+    <li><strong>Publicité</strong> : Google Ads, pixel Meta (Facebook, Instagram), LinkedIn, TikTok, Pinterest…</li>
+    <li><strong>Réseaux sociaux</strong> : boutons de partage et contenus intégrés, dont les vidéos YouTube.</li>
+    <li><strong>Mesure d’audience</strong> qui ne remplit pas les conditions de dispense, comme Google Analytics dans sa configuration habituelle, Hotjar ou Microsoft Clarity.</li>
+</ul>
+
+<h2>Les cookies dispensés de consentement</h2>
+<ul>
+    <li>Le cookie qui garde en mémoire le choix du visiteur sur les cookies.</li>
+    <li>Les cookies de connexion à un compte, et ceux qui protègent cette connexion.</li>
+    <li>Le panier d’un site marchand.</li>
+    <li>Certains outils de mesure d’audience, s’ils servent uniquement à des statistiques anonymes pour le seul compte du site, sans croisement avec d’autres données ni suivi d’un site à l’autre. La CNIL recommande alors une durée de vie des cookies de treize mois au plus et une conservation des données de vingt-cinq mois au plus (<a href="https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience">conditions détaillées</a>).</li>
+</ul>
+<p>Même dispensés de bandeau, ces cookies doivent être expliqués dans la politique de confidentialité, comme le recommande la CNIL.</p>
+
+<h2>Ce que doit permettre le bandeau</h2>
+<ul>
+    <li>Aucun cookie soumis au consentement n’est déposé <strong>avant</strong> le choix du visiteur.</li>
+    <li><strong>Refuser doit être aussi simple qu’accepter</strong> : un bouton « Tout refuser » au même niveau que « Tout accepter ».</li>
+    <li>Le visiteur sait à quoi servent les cookies et qui les dépose.</li>
+    <li>Il peut changer d’avis à tout moment, par exemple grâce à un lien en bas de page.</li>
+</ul>
+
+<h2>Les solutions gratuites</h2>
+<ul>
+    <li><strong>Ne pas avoir besoin de bandeau</strong> : si votre site n’a ni publicité, ni pixel, ni vidéo intégrée, et que sa mesure d’audience est dispensée, aucun bandeau n’est nécessaire.</li>
+    <li><strong>Vidéos YouTube</strong> : remplacez <code>youtube.com/embed</code> par <code>youtube-nocookie.com/embed</code> dans le code d’intégration. C’est le « mode confidentialité avancée » de YouTube.</li>
+    <li><strong>Bandeau libre et gratuit</strong> : <a href="https://github.com/AmauriC/tarteaucitron.js">tarteaucitron.js</a>, un logiciel libre français. Il bloque les services tiers jusqu’à l’accord du visiteur.</li>
+</ul>
+
+<h2>Les risques</h2>
+<p>La CNIL contrôle et sanctionne régulièrement les sites et applications qui déposent des cookies sans accord valable, y compris par des <a href="https://www.cnil.fr/fr/tag/Sanction">sanctions publiées</a> sur son site. En octobre 2026, elle a encore prononcé des <a href="https://www.cnil.fr/fr/sanction-cookies-app-fnac">sanctions de 7 millions d’euros</a> pour des cookies.</p>
+
+<h2>Combien de sites sont concernés ?</h2>
+<p>Dans <a href="etude-sites-artisans.html">notre étude de {{analyses}} sites d’entreprises</a>, {{partTraceurs}} % appellent un de ces services sans outil de consentement reconnaissable. C’est un maximum : certains bandeaux, ajoutés par un script, échappent à une lecture automatique.</p>
+
+<h2>Vérifier votre site en quelques secondes</h2>
+<p><a href="./">controle-site-fr</a> repère, page par page, Google Analytics, Google Ads, le pixel Meta, Hotjar, Microsoft Clarity, LinkedIn, TikTok, X, Pinterest, Snapchat et les vidéos YouTube chargés alors qu’aucun outil de consentement n’est présent. Il vérifie aussi vos <a href="mentions-legales-obligatoires.html">mentions légales</a>, vos liens et vos formulaires. </p>
+<p class="discret">Cette page est une aide, pas un avis juridique. En cas de doute, demandez conseil à un professionnel du droit.</p>

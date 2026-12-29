@@ -6,7 +6,11 @@
 
 Une commande, zéro réglage : l'outil lit toutes les pages HTML d'un dossier et signale ce qu'un relecteur pressé laisse passer — le « lorem ipsum » oublié, le lien cassé, la photo floue, le numéro de téléphone qu'on ne peut pas toucher du doigt, l'espace qui manque avant le point d'interrogation, le SIRET avec une faute de frappe.
 
-**Sans rien installer :** la [version en ligne](https://controle-site-fr.vercel.app/) fait le même contrôle dans le navigateur. On choisit le dossier de son site ; les fichiers ne quittent pas l'ordinateur.
+**Sans rien installer :** la [version en ligne](https://controle-site-fr.vercel.app/) relit une page à partir de son adresse, ou un dossier entier qui ne quitte pas l'ordinateur.
+
+[![Page d'accueil de la version en ligne : une copie corrigée au crayon rouge](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site-fr.vercel.app/)
+
+À lire aussi : [les 71 règles expliquées](https://controle-site-fr.vercel.app/regles.html), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site-fr.vercel.app/etude-sites-artisans.html), le [générateur de mentions légales](https://controle-site-fr.vercel.app/generateur-mentions-legales.html) et les [adresses d'hébergeurs](https://controle-site-fr.vercel.app/adresse-hebergeur-mentions-legales.html).
 
 Il est pensé pour les sites vitrines d'artisans, de commerçants et d'associations : des sites simples, en français, où chaque détail se voit.
 
@@ -49,7 +53,7 @@ Le dépôt contient deux sites d'essai : `exemples/site-avec-erreurs` et `exempl
 
 ## Ce qui est contrôlé
 
-La liste complète des règles, avec leur niveau et leur référence (WCAG, loi), est dans [docs/regles.md](docs/regles.md).
+La liste complète des règles, avec leur niveau et leur référence (WCAG, loi), est [sur le site](https://controle-site-fr.vercel.app/regles.html), avec des exemples corrigés, et dans [docs/regles.md](docs/regles.md).
 
 Trois niveaux : **alerte** (à corriger avant la mise en ligne), **attention** (à regarder), **conseil** (pour bien faire).
 

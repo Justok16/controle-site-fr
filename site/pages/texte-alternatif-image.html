@@ -1,0 +1,58 @@
+<!--meta
+{
+ "titre": "Texte alternatif d’une image (balise alt) : exemples",
+ "description": "Comment écrire le texte alternatif (attribut alt) d’une image : exemples bons et mauvais, image décorative, logo, image dans un lien, WordPress.",
+ "h1": "Texte alternatif d’une image : comment l’écrire, avec des exemples",
+ "chapo": "Le texte alternatif, c’est l’attribut <code>alt</code> de la balise <code>&lt;img&gt;</code>. Une personne aveugle l’entend à la place de l’image, et Google le lit pour comprendre ce qu’elle montre. Voici comment l’écrire.",
+ "publie": "2026-12-09",
+ "modifie": "2026-12-29",
+ "nomCourt": "Texte alternatif"
+}
+-->
+<p class="discret">D’après le RGAA (référentiel général d’amélioration de l’accessibilité) et les tutoriels du W3C, consultés le 9 décembre 2026.</p>
+
+<h2>La règle en une phrase</h2>
+<p>Écrivez ce que l’image <strong>apporte</strong> à la page, en quelques mots, comme si vous la décriviez au téléphone. Si elle n’apporte rien, laissez l’attribut vide : <code>alt=""</code>. Ne supprimez jamais l’attribut : sans lui, un lecteur d’écran peut lire le nom du fichier. {{partSansAlt}} % des sites de <a href="etude-sites-artisans.html">notre étude</a> ont au moins une image sans cet attribut.</p>
+
+<h2>Bons et mauvais exemples</h2>
+<div class="defile">
+<table>
+    <thead><tr><th>Image</th><th>Texte alternatif à éviter</th><th>Mieux</th></tr></thead>
+    <tbody>
+      <tr><td>Photo d’une cuisine rénovée</td><td>« IMG_2034.jpg »</td><td>« Cuisine en chêne rénovée, plan de travail en granit »</td></tr>
+      <tr><td>Photo de l’équipe</td><td>« photo »</td><td>« Paul et Léa devant l’atelier »</td></tr>
+      <tr><td>Logo en haut de page, qui mène à l’accueil</td><td>« logo »</td><td>« Menuiserie Durand, accueil »</td></tr>
+      <tr><td>Icône de téléphone à côté du numéro écrit</td><td>« icône téléphone »</td><td>vide : <code>alt=""</code> (le numéro est déjà écrit)</td></tr>
+      <tr><td>Image qui contient du texte (affiche, promotion)</td><td>« promotion »</td><td>« −20 % sur les fenêtres jusqu’au 31 janvier »</td></tr>
+      <tr><td>Motif de fond, séparateur</td><td>« décoration »</td><td>vide : <code>alt=""</code></td></tr>
+    </tbody>
+</table>
+</div>
+
+<h2>Les cas particuliers</h2>
+<ul>
+    <li><strong>Image décorative</strong> : <code>alt=""</code>, sans espace. Le RGAA demande que chaque image de décoration soit ignorée par les technologies d’assistance (critère 1.2).</li>
+    <li><strong>Image seule dans un lien</strong> : le texte alternatif sert de texte au lien. Il doit dire où mène le lien, jamais rester vide. C’est l’erreur de {{partAltVide}} % des sites étudiés.</li>
+    <li><strong>Image qui contient du texte</strong> : reprenez ce texte dans l’attribut <code>alt</code>.</li>
+    <li><strong>Graphique ou schéma</strong> : un texte court dans <code>alt</code>, et les chiffres ou les explications dans la page, juste à côté.</li>
+    <li><strong>Inutile d’écrire « image de » ou « photo de »</strong> : le lecteur d’écran annonce déjà qu’il s’agit d’une image.</li>
+</ul>
+
+<h2>Ce que demandent les règles d’accessibilité</h2>
+<p>Le <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/">RGAA</a>, la méthode officielle en France, pose trois questions sur les images :</p>
+<ul>
+    <li>Chaque image porteuse d’information a-t-elle une alternative textuelle ? (critère 1.1)</li>
+    <li>Chaque image de décoration est-elle correctement ignorée par les technologies d’assistance ? (critère 1.2)</li>
+    <li>Cette alternative est-elle pertinente ? (critère 1.3)</li>
+</ul>
+<p>Le W3C propose un <a href="https://www.w3.org/WAI/tutorials/images/decision-tree/fr">arbre de décision en français</a> pour choisir le bon texte selon le rôle de l’image. La règle correspond au critère 1.1.1 des WCAG (« Contenu non textuel »).</p>
+
+<h2>Où le remplir ?</h2>
+<ul>
+    <li><strong>En HTML</strong> : <code>&lt;img src="cuisine.jpg" alt="Cuisine en chêne rénovée" width="800" height="600"&gt;</code>.</li>
+    <li><strong>WordPress</strong> : dans la bibliothèque de médias, cliquez sur l’image, puis remplissez le champ « Texte alternatif ».</li>
+    <li><strong>Word ou PowerPoint</strong> : clic droit sur l’image, puis « Afficher le texte de remplacement » ou « Modifier le texte de remplacement », selon la version.</li>
+</ul>
+
+<h2>Vérifier toutes les images de votre site</h2>
+<p><a href="./">controle-site-fr</a> repère les images sans attribut <code>alt</code>, les textes inutiles (nom de fichier, « image », « photo »), les images seules dans un lien avec un texte vide, et les images sans dimensions. </p>

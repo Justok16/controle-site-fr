@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { controlerDossier, controlerLiensExternes, corrigerHtml, lireConfiguration, rapportTexte, rapportGithub, rapportSarif, rapportMarkdown, rapportJunit, rapportGitlab, CATALOGUE, FICHIER_CONFIG, chargerOrthographe } from '../src/index.js';
+import { URL_DOC } from '../src/catalogue.js';
 
 const AIDE = `controle-site-fr — contrôle qualité d'un site statique en français
 
@@ -64,7 +65,7 @@ for (let i = 0; i < args.length; i++) {
   } else if (a === '--regles') {
     const etiquettes = { alerte: 'ALERTE   ', avertissement: 'ATTENTION', info: 'CONSEIL  ' };
     for (const [id, r] of Object.entries(CATALOGUE)) console.log(`${etiquettes[r.niveau]}  ${id.padEnd(38)} ${r.fr}`);
-    console.log(`\n${Object.keys(CATALOGUE).length} règles. Détails : https://github.com/Justok16/controle-site-fr/blob/main/docs/regles.md`);
+    console.log(`\n${Object.keys(CATALOGUE).length} règles. Détails : ${URL_DOC}`);
     process.exit(0);
   } else if (a === '--init') init = true;
   else if (a === '--json') json = true;

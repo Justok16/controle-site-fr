@@ -152,7 +152,7 @@ Lien vers une adresse d’exemple (exemple.fr, example.com…).
 
 *Link to a sample address (example.com…).*
 
-## orthographe (`orthographe`)
+## Orthographe (`orthographe`)
 
 ### orthographe/mot-inconnu
 
@@ -393,7 +393,7 @@ Formulaire sans lien vers la politique de confidentialité.
 
 *Form without a link to the privacy policy.*
 
-## vie-privee (`vie-privee`)
+## Vie privée (`vie-privee`)
 
 ### vie-privee/traceur-sans-consentement
 
