@@ -47,7 +47,7 @@ export default ({ etude, version, nbRegles, regles, compteFamille }) => {
         <button type="button" id="choisir">Relire un dossier entier</button>
         <button type="button" id="montrer-code">Coller du code HTML</button>
       </div>
-      <p class="garantie">Gratuit, sans compte. Rien n’est gardé.</p>
+      <p class="garantie">Gratuit, sans compte et sans cookie.</p>
       <input type="file" id="dossier" webkitdirectory multiple hidden aria-label="Dossier du site à relire">
     </div>
     ${EPREUVE}

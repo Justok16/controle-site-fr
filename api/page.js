@@ -1,5 +1,5 @@
 // Version en ligne : va chercher UNE page publique (et le robots.txt du site) pour la contrôler.
-// Le contrôle lui-même se fait dans le navigateur. Rien n'est gardé.
+// Le contrôle lui-même se fait dans le navigateur. Ce code n'enregistre rien (l'hébergeur garde une heure son journal technique).
 import dns from 'node:dns/promises';
 import net from 'node:net';
 
