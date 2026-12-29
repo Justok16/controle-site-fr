@@ -185,6 +185,7 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
   const signaler = el('a', '', 'Signalez-la sur GitHub');
   signaler.href = 'https://github.com/Justok16/controle-site-fr/issues';
   feuille.append(el('p', 'fin discret', 'Une erreur de l’outil ? ', signaler, '. Les règles légales sont une aide à la relecture, pas un avis juridique.'));
+  feuille.append(el('p', 'a-imprimer', 'Relu avec controle-site-fr, outil gratuit et libre : controle-site-fr.vercel.app'));
   afficher();
   return { noeud: el('div', 'cadre', table, feuille), titre: h2 };
 }

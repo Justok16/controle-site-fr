@@ -106,7 +106,7 @@ code { overflow-wrap: anywhere; }
 .menu a:hover { border-color: var(--sur-bleu-doux); }
 .menu a[aria-current] { border-color: var(--crayon-clair); }
 .bouton-menu { display: none; }
-@media (max-width: 62rem) and (scripting: enabled) {
+@media (max-width: 68rem) and (scripting: enabled) {
   .bouton-menu { display: block; min-height: 2.75rem; padding: .4rem 1rem; border: 2px solid rgb(255 255 255 / .6); border-radius: 6px; background: transparent; color: inherit; font: 600 1rem/1 var(--texte); cursor: pointer; }
   .menu { display: none; }
   .menu.ouvert { display: block; position: absolute; z-index: 5; inset: 100% 0 auto; background: var(--papier); color: var(--encre); border-radius: 10px; box-shadow: var(--ombre); padding: .5rem 1.25rem; }
@@ -474,7 +474,9 @@ button.lien { background: none; border: 0; padding: .5rem .9rem .5rem 0; color: 
 @media (min-width: 68rem) { .pied-grille { grid-template-columns: 1.7fr 1fr 1fr 1fr; } .pied-marque { grid-column: auto; } }
 
 @media (forced-colors: active) { .barres .piste i { background: Highlight; } .niveau::before { background: CanvasText; } }
+.a-imprimer { display: none; }
 @media print {
+  .a-imprimer { display: block; margin-top: 1.5rem; }
   body { background: #fff; color: #000; font-size: 11pt; }
   .bandeau, .pied, .actions, .filtres, .outils-rapport, .partie, .sommaire, .appel, .fin, .legende, .choix-en-cours { display: none !important; }
   .planche { grid-template-columns: repeat(7, 1fr); gap: .8rem; font-size: 8pt; }
