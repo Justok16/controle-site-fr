@@ -137,7 +137,7 @@ function enteteCoupe(page, signaler) {
   const intrus = entete.findIndex((n) => (n.nodeType === 1 ? !DANS_HEAD.has(n.rawTagName.toLowerCase()) : n.nodeType === 3 && HORS_BLANCS.test(n.rawText)));
   // Du texte avant même <head> : l'en-tête entier est perdu. La marque d'ordre des octets (BOM) est permise au tout début du fichier.
   const debut = page.html.search(/<head[\s>]/i);
-  const avant = debut < 0 || debut > 5000 ? '' : page.html.slice(0, debut).replace(/^\uFEFF/, '').replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<[^>]*>/gi, '');
+  const avant = debut < 0 || debut > 5000 ? '' : page.html.slice(0, debut).replace(/^\uFEFF/, '').replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<[^>]*>/gi, ' ');
   const perduAvant = HORS_BLANCS.test(avant) ? [...new Set(entete.filter((n) => n.nodeType === 1).map(utileAGoogle).filter(Boolean))] : [];
   if (perduAvant.length) {
     const visible = avant.replace(/[\s\u200B\uFEFF]+/g, ' ').trim();

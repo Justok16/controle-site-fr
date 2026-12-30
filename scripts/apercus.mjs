@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { construire } from '../site/construire.js';
-import { LOGO, enClair } from '../site/gabarit.js';
+import { LOGO, enClair, sansBalises } from '../site/gabarit.js';
 
 const racine = fileURLToPath(new URL('../', import.meta.url));
 export const nomImage = (chemin) => chemin.replace(/\.html$/, '').replace(/\//g, '-');
@@ -49,7 +49,7 @@ h1.long{font-size:78px}h1 span{white-space:nowrap}
 .trait path{fill:none;stroke:#c91c34;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}`;
 
 function dessin(page) {
-  const h1 = page.h1.replace(/<[^>]+>/g, '').replace(/\u202f/g, '\u00a0');
+  const h1 = sansBalises(page.h1).replace(/\u202f/g, '\u00a0');
   const [avant, faute, juste, apres] = EXTRAITS[page.chemin] || EXTRAITS['index.html'];
   const vide = faute.trim() === '';
   return `<h1 class="${h1.length > 46 ? 'long' : ''}">${html(h1).replace(/\S+-\S+/g, '<span>$&</span>')}</h1><div class="feuille${/[<=]/.test(avant) ? ' code' : ''}"><p>${html(avant)}<span class="faute">${vide ? '<span style="padding:0 34px"></span>' : html(faute)}<svg class="trait" viewBox="0 0 100 18" preserveAspectRatio="none"><path d="${vide ? 'M12 2 50 16 88 2' : 'M1 11C20 5 34 14 52 8S84 6 99 10'}"/></svg><b>${html(juste)}</b></span>${html(apres)}</p></div>`;

@@ -1,5 +1,6 @@
 // Gabarit commun à toutes les pages du site : en-tête, menu, pied de page, données structurées.
 // Une correction ici vaut pour toutes les pages.
+import { parse } from 'node-html-parser';
 import { PREUVE_GOOGLE, SITE, adressePublique as adresse } from '../src/adresse.js';
 import { dessinDe, aLireEnsuite } from './guides.js';
 import { vignette } from './vignettes.js';
@@ -16,6 +17,10 @@ const MENU = {
 export const echapper = (t) => String(t).replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const JOUR = { fr: new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), en: new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) };
 export const enClair = (date, langue = 'fr') => JOUR[langue].format(new Date(`${date}T00:00:00Z`)).replace(langue === 'fr' ? /^1 / : /$^/, '1er ').replace(/ /g, '\u00a0');
+/** Le texte d'un morceau de page, sans ses balises. Les entités (&nbsp;…) restent telles quelles. */
+export const sansBalises = (html) => parse(html).rawText;
+/** Un texte à chercher tel quel dans une expression régulière. */
+export const motifExact = (texte) => texte.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 export const pourCent = (n, total) => Math.round((100 * n) / total);
 export const nombre = (n, langue = 'fr') => (langue === 'en' ? n.toLocaleString('en-GB') : n.toLocaleString('fr-FR').replace(/\s/g, '\u202f'));
 
@@ -35,7 +40,7 @@ export function gabarit(page, infos) {
   const accueil = chemin === 'index.html' || chemin === 'en/index.html';
   const fr = langue === 'fr';
   const image = `${SITE}apercus/${chemin.replace(/\.html$/, '').replace(/\//g, '-')}.png`;
-  const fil = [{ nom: fr ? 'Accueil' : 'Home', url: fr ? SITE : `${SITE}en/` }, { nom: page.nomCourt || h1.replace(/<[^>]+>/g, ''), url }];
+  const fil = [{ nom: fr ? 'Accueil' : 'Home', url: fr ? SITE : `${SITE}en/` }, { nom: page.nomCourt || sansBalises(h1), url }];
   const graphe = [];
   if (type === 'Article') graphe.push({ '@type': 'Article', '@id': `${url}#article`, headline: titre, description, inLanguage: langue, datePublished: publie, dateModified: modifie, author: EDITEUR, publisher: EDITEUR, mainEntityOfPage: url, image, isPartOf: { '@id': `${SITE}#site` } });
   if (accueil) graphe.push({ '@type': 'WebSite', '@id': `${SITE}#site`, name: 'controle-site-fr', alternateName: ['Contrôle site FR', 'contrôle-site-fr'], url: SITE, inLanguage: ['fr', 'en'], publisher: EDITEUR });
@@ -63,7 +68,7 @@ ${sansIndex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical
 <meta property="og:image" content="${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${echapper(h1.replace(/<[^>]+>/g, ''))}">
+<meta property="og:image:alt" content="${echapper(sansBalises(h1))}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b45a0">
 <link rel="icon" href="${racine}icone.svg" type="image/svg+xml">
@@ -126,7 +131,7 @@ ${['site.js', ...scripts].map((s) => `<script src="${racine}${s}?v=${infos.empre
 export function avecSommaire(corps) {
   const titres = [];
   const html = corps.replace(/<h2(?: id="([^"]+)")?>([\s\S]*?)<\/h2>/g, (_, id, texte) => {
-    const nu = texte.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+    const nu = sansBalises(texte).replace(/&nbsp;/g, ' ');
     const cle = id || nu.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, '');
     titres.push([cle, texte]);
     return `<h2 id="${cle}">${texte}</h2>`;

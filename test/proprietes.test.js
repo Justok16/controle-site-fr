@@ -46,6 +46,17 @@ test('correction : idempotente, ne touche ni aux balises ni au code', () => {
   }), RUNS);
 });
 
+test('rapport Markdown : chaque ligne du tableau garde ses cinq colonnes, avec des barres et des obliques partout', () => {
+  const piege = fc.string({ unit: fc.constantFrom('|', '\\', '`', 'a', ' ', '<', '\n'), maxLength: 20 });
+  fc.assert(fc.property(piege, piege, piege, piege, (fichier, message, extrait, aide) => {
+    const problemes = [{ fichier, message, extrait, aide, ligne: 1, niveau: 'alerte', regle: 'liens/vide' }];
+    const rapport = rapportMarkdown({ dossier: '.', pages: ['a.html'], problemes, total: { alerte: 1, avertissement: 0, info: 0 } });
+    const ligne = rapport.split('\n').find((l) => l.startsWith('| 🔴'));
+    // Comme GitHub : une barre oblique inverse protège le caractère suivant, une barre seule sépare deux colonnes.
+    assert.equal(ligne.replace(/\\./gu, '').split('|').length, 7, ligne);
+  }), { numRuns: 1000 });
+});
+
 test('correction du texte : idempotente et sans perte de lettres', () => {
   fc.assert(fc.property(fc.string({ maxLength: 60 }), (texte) => {
     const corrige = corrigerTexte(texte);
@@ -62,7 +73,7 @@ test('rapports : JSON, XML et Markdown restent valides quel que soit le contenu'
     const xml = rapportJunit(resultat);
     // eslint-disable-next-line no-control-regex
     assert.doesNotMatch(xml, /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/, 'aucun caractère interdit en XML');
-    assert.doesNotMatch(xml.replace(/<\/?[a-z?][^<>]*>/g, ''), /[<>]/, 'aucun chevron non échappé');
+    assert.doesNotMatch(xml.replace(/<\/?[a-z?][^<>]*>/g, ' '), /[<>]/, 'aucun chevron non échappé');
     JSON.parse(JSON.stringify(rapportSarif(resultat)));
     const empreintes = rapportGitlab(resultat).map((p) => p.fingerprint);
     assert.equal(new Set(empreintes).size, empreintes.length);

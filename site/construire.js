@@ -9,7 +9,7 @@ import { CATALOGUE } from '../src/catalogue.js';
 import { EXPLICATIONS } from './explications.js';
 import { EN_LIGNE, EXPLICATIONS_EN_LIGNE } from './regles-en-ligne.js';
 import { corrigerHtml } from '../src/corriger.js';
-import { gabarit, avecSommaire, sommaire, enClair, nombre, SITE } from './gabarit.js';
+import { gabarit, avecSommaire, sommaire, enClair, nombre, motifExact, SITE } from './gabarit.js';
 import { SERVICE, adressePublique } from '../src/adresse.js';
 import { fichierEntetes, fichierRenvois } from './entetes.js';
 import { csv } from './dynamiques/etude.js';
@@ -75,7 +75,7 @@ function sansStyleEnLigne(html, classes) {
 }
 
 /** Les adresses publiques n'ont pas de « .html » : une page écrite « guides.html » dans les sources est servie à « /guides ». */
-const PAGE_CITEE = new RegExp(`(${SITE.replace(/[.]/g, '\\.')})([\\w/-]+\\.html)`, 'g');
+const PAGE_CITEE = new RegExp(`(${motifExact(SITE)})([\\w/-]+\\.html)`, 'g');
 export const adressesPropres = (texte) => texte
   .replace(PAGE_CITEE, (_, site, page) => adressePublique(page))
   .replace(/(<a\s[^>]*?href=")(?![a-z]+:|\/\/)([^"#?]*?)([\w-]+)\.html(?=["#?])/g, (_, debut, dossier, page) => debut + (page === 'index' ? dossier || './' : dossier + page));

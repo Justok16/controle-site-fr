@@ -102,7 +102,9 @@ export function rapportSarif(resultat, { dossier = '', version = '0.0.0' } = {})
 export function rapportMarkdown(resultat, { niveauMin = 'info', max = 200 } = {}) {
   const ordre = ['alerte', 'avertissement', 'info'];
   const icones = { alerte: '🔴 Alerte', avertissement: '🟠 Attention', info: '🔵 Conseil' };
-  const cellule = (texte) => String(texte ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+  const cellule = (texte) => String(texte ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\\/g, '&#92;').replace(/\|/g, '&#124;').replace(/\s+/g, ' ').trim();
+  // Dans du code, GitHub ne lit que « \| ». Il faut un nombre impair de barres obliques, sinon la colonne est coupée.
+  const barresDansCode = (texte) => texte.replace(/(\\*)\|/g, (_, obliques) => `${obliques}${obliques}\\|`);
   const { alerte, avertissement, info } = resultat.total;
   const n = resultat.pages.length;
   const lignes = [
@@ -118,7 +120,7 @@ export function rapportMarkdown(resultat, { niveauMin = 'info', max = 200 } = {}
   }
   lignes.push('| Niveau | Fichier | Ligne | Problème | Règle |', '|---|---|---|---|---|');
   for (const p of visibles.slice(0, max)) {
-    const code = p.extrait ? `\`${String(p.extrait).replace(/`/g, "'").replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim()}\`` : '';
+    const code = p.extrait ? `\`${barresDansCode(String(p.extrait).replace(/`/g, "'")).replace(/\s+/g, ' ').trim()}\`` : '';
     const detail = [cellule(p.message), code, p.aide && cellule(p.aide)].filter(Boolean).join(' — ');
     lignes.push(`| ${icones[p.niveau]} | ${cellule(p.fichier)} | ${p.ligne ?? 1} | ${detail} | \`${p.regle}\` |`);
   }

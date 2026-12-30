@@ -39,7 +39,7 @@ export default {
     }
 
     const h1 = page.tous('h1');
-    if (h1.length === 0 && H1_OUVERT.test(page.html.replace(HORS_PAGE, ''))) {
+    if (h1.length === 0 && H1_OUVERT.test(page.html.replace(HORS_PAGE, ' '))) {
       signaler({ regle: 'page/h1', niveau: 'avertissement', ligne: 1, message: 'Le titre principal (<h1>) n’est jamais refermé : tout ce qui suit est lu comme un titre.', aide: 'Ajouter </h1> à la fin du titre.' });
     } else if (h1.length === 0) {
       signaler({ regle: 'page/h1', niveau: 'avertissement', ligne: 1, message: 'Aucun titre principal (<h1>) dans la page.' });

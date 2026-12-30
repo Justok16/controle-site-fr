@@ -6,6 +6,7 @@ import { SITE, SERVICE, adressePublique } from '../src/adresse.js';
 import { CATALOGUE } from '../src/index.js';
 import { EN_LIGNE } from '../site/regles-en-ligne.js';
 import { infosDuProjet } from '../site/construire.js';
+import { motifExact } from '../site/gabarit.js';
 
 const lire = (chemin) => fs.readFileSync(new URL(`../${chemin}`, import.meta.url), 'utf8');
 
@@ -32,7 +33,7 @@ test('à jour : chaque outil du serveur MCP est cité dans les README et dans la
 test('à jour : la version est la même dans package.json, server.json et le journal', () => {
   const { version } = JSON.parse(lire('package.json'));
   assert.equal(JSON.parse(lire('server.json')).version, version);
-  assert.match(lire('CHANGELOG.md'), new RegExp(`^## ${version.replace(/\./g, '\\.')} `, 'm'));
+  assert.match(lire('CHANGELOG.md'), new RegExp(`^## ${motifExact(version)} `, 'm'));
 });
 
 test('à jour : la version de Node.js demandée est la même partout, et acceptée par chaque composant', () => {
@@ -50,7 +51,7 @@ test('à jour : la version de Node.js demandée est la même partout, et accept�
 });
 
 test('à jour : la version en ligne n’a qu’une adresse, celle de src/adresse.js', () => {
-  const connues = new RegExp(`https://(?:controle-site-fr\\.vercel\\.app|${new URL(SITE).host.replace(/\./g, '\\.')})/[^\\s"')<>\`]*`, 'g');
+  const connues = new RegExp(`https://(?:controle-site-fr\\.vercel\\.app|${motifExact(new URL(SITE).host)})/[^\\s"')<>\`]*`, 'g');
   for (const fichier of ['README.md', 'README.en.md', 'package.json', 'server.json', '.github/ISSUE_TEMPLATE/config.yml', 'site/pages/assistants-ia.html', 'site/pages/en/index.html']) {
     for (const [adresse] of lire(fichier).matchAll(connues)) assert.ok(adresse === `${SERVICE}mcp` || (adresse.startsWith(SITE) && !/\/mcp$|\.html/.test(adresse)), `${fichier} : ${adresse}`);
   }
