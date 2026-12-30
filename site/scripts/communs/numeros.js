@@ -1,5 +1,5 @@
 // Les numéros d'entreprise cités dans un texte. Commun au navigateur (verifier-mentions.js) et au serveur (serveur/annuaire.js).
-import { siretValide, sirenValide } from '../../../src/regles/legal.js';
+import { sirensDeTva, sirenValide, siretsIsoles, siretValide } from '../../../src/regles/legal.js';
 
 const NUMERO = /\b(SIRET|SIREN|R\.?\s?C\.?\s?S)\b[^\d]{0,40}((?:\d[ .\u00a0\u202f]?){13}\d|(?:\d[ .\u00a0\u202f]?){8}\d)(?![ .\u00a0\u202f]?\d)/giu;
 
@@ -14,6 +14,7 @@ export function numerosDe(texte) {
     const n = m[2].replace(/\D/g, '');
     if (n.length === 14 ? siretValide(n) : sirenValide(n)) trouves.add(n);
   }
+  for (const n of [...siretsIsoles(texte), ...sirensDeTva(texte)]) trouves.add(n);
   const sirets = [...trouves].filter((n) => n.length === 14);
   return [...sirets, ...[...trouves].filter((n) => n.length === 9 && !sirets.some((s) => s.startsWith(n)))];
 }

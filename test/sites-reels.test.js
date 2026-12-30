@@ -168,6 +168,21 @@ test('mentions légales : pas de numéro réclamé à une association loi 1901, 
     assert.deepEqual(siteLegal(`<p>${statut}</p>${sans}`), [], statut);
 });
 
+test('mentions légales : un numéro écrit sans son nom, ou caché dans la TVA, n’est pas « absent »', () => {
+  const avec = (n) => COMPLET.replace('SIRET 732 829 320 00074', n);
+  assert.deepEqual(siteLegal(avec('SARL 73282932000074')), []);
+  assert.deepEqual(siteLegal(avec('Durand -73282932000074 -')), []);
+  assert.deepEqual(siteLegal(avec('SARL 732 829 320 00074')), []);
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'controle-tva-'));
+  fs.writeFileSync(path.join(dossier, 'index.html'), page('<a href="mentions-legales.html">Mentions légales</a>'));
+  fs.writeFileSync(path.join(dossier, 'mentions-legales.html'), page(avec('TVA : FR 44 732 829 320')).replace('<h1>Titre</h1>', '<h1>Mentions légales</h1>'));
+  const tva = controlerDossier(dossier).problemes.filter((p) => p.regle.startsWith('legal/'));
+  assert.deepEqual(tva.map((p) => [p.regle, p.niveau]), [['legal/numero-absent', 'info']]);
+  assert.match(tva[0].message, /732829320.*numéro de TVA/);
+  for (const faux of ['TVA : FR 45 732 829 320', 'réf. 73282932000075', 'IBAN FR76 3000 1007 9412 3456 7890 185'])
+    assert.deepEqual(siteLegal(avec(faux)), ['legal/numero-absent'], faux);
+});
+
 test('mentions légales : ce qui manque vraiment est toujours signalé', () => {
   assert.deepEqual(siteLegal('<p>Toute publication ou reproduction est interdite.</p>').sort(), ['legal/directeur-publication-absent', 'legal/hebergeur-absent', 'legal/numero-absent', 'legal/telephone-absent']);
 });

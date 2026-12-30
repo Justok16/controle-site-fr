@@ -48,7 +48,7 @@ export function jeuDeDonnees(e, langue, page) {
   return {
     '@type': 'Dataset', '@id': `${SITE}etude-sites-artisans.html#donnees`, name: langue === 'fr' ? `Erreurs mesurées sur ${e.analyses} sites d’entreprises RGE françaises` : `Errors measured on ${e.analyses} French RGE-certified company websites`,
     description: langue === 'fr' ? `Totaux anonymes : mentions légales, téléphone, images, accessibilité et typographie sur ${e.analyses} pages d’accueil tirées au hasard, relevées le ${enClair(e.date).replace(/\u00a0/g, ' ')}.` : `Anonymous totals: legal notices, phone numbers, images, accessibility and typography on ${e.analyses} randomly drawn home pages, collected on ${enClair(e.date, 'en').replace(/\u00a0/g, ' ')}.`,
-    url: `${SITE}${page}`, creator: EDITEUR, license: LICENCE, isBasedOn: 'https://data.ademe.fr/datasets/liste-des-entreprises-rge-2', dateModified: e.date, temporalCoverage: e.date, spatialCoverage: 'France', isAccessibleForFree: true, inLanguage: 'fr',
+    url: `${SITE}${page}`, creator: EDITEUR, license: LICENCE, isBasedOn: 'https://data.ademe.fr/datasets/liste-des-entreprises-rge-2', dateModified: e.corrigee, temporalCoverage: e.date, spatialCoverage: 'France', isAccessibleForFree: true, inLanguage: 'fr',
     variableMeasured: ['mentions légales', 'numéro de téléphone cliquable', 'texte alternatif des images', 'accessibilité', 'typographie'],
     distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}etude-sites-artisans.csv` },
   };
@@ -69,7 +69,7 @@ ${barre(p(m.sansNumero, m.pagesLues), 'Le numéro d’immatriculation (SIREN, SI
 ${barre(p(m.sansHebergeur, m.pagesLues), 'L’hébergeur', `${m.sansHebergeur} pages`)}
 ${barre(p(m.sansTelephone, m.pagesLues), 'Le numéro de téléphone', `${m.sansTelephone} pages`)}
 </ul>
-<p>Au total, ${p(m.incompletes, m.pagesLues)} % des pages lues oublient au moins un de ces quatre éléments. Pour refaire les vôtres : le <a href="generateur-mentions-legales.html">générateur gratuit</a> et la <a href="mentions-legales-obligatoires.html">liste complète</a>.</p>
+<p>Au total, ${p(m.incompletes, m.pagesLues)} % des pages lues oublient au moins un de ces quatre éléments. ${m.numeroDansLaTva} autres ne donnent leur numéro d’entreprise que dans leur numéro de TVA : nous ne les avons pas comptées. Pour refaire les vôtres : le <a href="generateur-mentions-legales.html">générateur gratuit</a> et la <a href="mentions-legales-obligatoires.html">liste complète</a>.</p>
 
 <h2>Un numéro sur trois ne s’appelle pas d’un geste</h2>
 <p>${nombre(t.avecNumero)} sites affichent un numéro de téléphone sur leur page d’accueil. Sur ${t.nonCliquable} d’entre eux (${p(t.nonCliquable, t.avecNumero)} %), aucun numéro n’est cliquable : le client doit le retenir ou le recopier, alors qu’il a déjà un téléphone en main. La correction tient en une balise : <code>&lt;a href="tel:+33545000000"&gt;</code>.</p>
@@ -115,6 +115,9 @@ ${barre(p(s['liens/http'], n), 'Un lien non sécurisé, en http://')}
 <li>L’outil est le nôtre, et il peut se tromper. Ses règles et son code sont publics.</li>
 </ul>
 
+<h2>Correction du ${enClair(e.corrigee)}</h2>
+<p>La première version annonçait 131 pages sans numéro d’immatriculation, et 39 % de pages incomplètes. Notre règle ne reconnaissait pas un SIRET écrit sans le mot « SIRET », ni un SIREN contenu dans le numéro de TVA. Mêmes pages, règle corrigée : ${m.sansNumero} pages et ${p(m.incompletes, m.pagesLues)} %. Les autres chiffres ne changent pas.</p>
+
 <h2>Tous les chiffres</h2>
 <p><a href="etude-sites-artisans.csv" download>Télécharger les totaux en CSV</a>. Aucun site n’est nommé. Vous pouvez reprendre ces chiffres sous <a href="${LICENCE}">Licence Ouverte</a>, en citant « controle-site-fr, étude de décembre 2026 » avec un lien vers cette page.</p>
 <table class="fiches chiffrees" data-controle="ignorer">
@@ -125,7 +128,7 @@ ${mesures(e).map((x) => `<tr><th scope="row">${x.mesure}</th><td class="n">${nom
 </table>`;
   const { html, titres } = avecSommaire(contenu);
   return {
-    chemin: 'etude-sites-artisans.html', langue: 'fr', type: 'Article', publie: '2026-12-29', modifie: '2026-12-29', nomCourt: 'L’étude 2026',
+    chemin: 'etude-sites-artisans.html', langue: 'fr', type: 'Article', publie: '2026-12-29', modifie: e.corrigee, nomCourt: 'L’étude 2026',
     traductions: { fr: 'etude-sites-artisans.html', en: 'en/study.html' },
     titre: `Étude 2026 : les erreurs de ${nombre(n).replace(/\s/g, ' ')} sites d’artisans, mesurées`,
     description: `${p(n - e.alertes.sansAlerte, n)} % des sites ont une alerte, ${p(m.sansTrace, n)} % n’affichent aucune mention légale, ${p(m.citentArticle6, m.citentLaLoi)} % citent un article de loi remplacé. Chiffres, méthode et données.`,

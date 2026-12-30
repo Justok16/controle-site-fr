@@ -49,5 +49,6 @@ test('le lien « Mentions légales » peut mener à autre chose : la page est re
   assert.ok(parleDeMentions('<p>x</p>', 'https://a.fr/mentions-legales'));
   assert.ok(parleDeMentions('<title>Mentions l&eacute;gales - Durand</title>', 'https://a.fr/page?id=4'));
   assert.ok(parleDeMentions('<h2>Mentions&nbsp;légales</h2>', 'https://a.fr/cgu'));
+  assert.ok(parleDeMentions('<title>Durand, RGPD</title><p>Directeur de la publication : C. Durand</p>', 'https://a.fr/rgpd'), 'reconnue à son contenu');
   assert.ok(!parleDeMentions('<title>Direction de l’information légale et administrative</title><h1>Accueil</h1>', 'https://b.fr/') );
 });

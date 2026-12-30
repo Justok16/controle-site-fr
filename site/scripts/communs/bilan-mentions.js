@@ -25,8 +25,8 @@ export function bilanMentions({ problemes, texte, professionnel = true, entrepri
 
     const connues = entreprises.filter((e) => e?.trouvee);
     const aVous = connues.filter((e) => !estHebergeur(e.nom));
-    const inscrit = /\b(?:SIRET|SIREN|R\.?\s?C\.?\s?S|RNE|RM)\b/i.test(texte);
-    if (faute('numero-absent')) point('Numéro d’inscription', 'numero-absent', '', 'Aucun numéro RCS, RNE, SIREN ou SIRET trouvé. Une entreprise inscrite à un registre doit le donner.');
+    const inscrit = entreprises.length > 0 || /\b(?:SIRET|SIREN|R\.?\s?C\.?\s?S|RNE|RM)\b/i.test(texte);
+    if (faute('numero-absent')) point('Numéro d’inscription', 'numero-absent', '', faute('numero-absent').niveau === 'info' ? 'Il n’apparaît que dans le numéro de TVA. Écrivez-le aussi à part, avec « RCS » et la ville du greffe, ou « RNE » pour un artisan.' : 'Aucun numéro RCS, RNE, SIREN ou SIRET trouvé. Une entreprise inscrite à un registre doit le donner.');
     else if (connues.length > 0 && !aVous.length && entreprises.every(Boolean) && !faute('numero-invalide')) points.push({ etat: 'avertissement', nom: 'Numéro d’inscription', texte: `Le seul numéro reconnu est celui de l’hébergeur (${connues[0].nom}). Vérifiez que le vôtre est bien écrit.` });
     else points.push({ etat: 'bon', nom: 'Numéro d’inscription', texte: inscrit ? 'Un numéro ou un registre est cité.' : 'Aucun numéro, mais rien d’anormal pour une association qui n’est pas inscrite à un registre.' });
   }

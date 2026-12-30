@@ -27,6 +27,8 @@ export function parleDeMentions(html, adresse) {
   const page = lirePage(html);
   let chemin = new URL(adresse).pathname;
   try { chemin = decodeURIComponent(chemin).normalize('NFC'); } catch { /* adresse mal encodée : gardée telle quelle */ }
+  // Un titre qui n'en parle pas (« RGPD », nom de l'entreprise) n'empêche pas la page de donner les mentions : la loi demande ces mots-là.
+  if (/(?:direct(?:eur|rice)|responsable)[^.:;!?]{0,30}publication|h[ée]berg(?:eur|ement|é)[^.!?]{0,40}(?: par |:|soci[ée]t[ée])/i.test(page.texteSuivi())) return true;
   return [chemin, page.un('title')?.text, ...page.tous('h1, h2').map((t) => t.text)].some((t) => MENTIONS.test((t || '').replace(/&nbsp;/g, ' ').replace(/&eacute;/g, 'é').replace(/information l[ée]gale et administrative/gi, '')));
 }
 

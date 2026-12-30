@@ -29,10 +29,11 @@ ${bar(p(s['accessibilite/zoom-bloque'], n), 'Zoom blocked on phones')}
 <h2>Method and limits</h2>
 <p>The sample comes from the public <a href="https://data.ademe.fr/datasets/liste-des-entreprises-rge-2" hreflang="fr">list of RGE-certified companies</a> published by ADEME: mostly building trades, plus some architects and engineering offices. From ${f(e.domaines)} company-owned domains we drew ${f(e.tires)} at random and read ${f(e.lus)} home pages on ${enClair(e.date, 'en')}, respecting robots.txt. ${e.ecartes.attenteOuVide + e.ecartes.etrangers + e.ecartes.casino} were set aside (placeholder, foreign-language or casino pages).</p>
 <p>The margin of error is about 3 points on the full sample at 95% confidence, and 5 points on the ${m.citentLaLoi} notices that cite the law. Only the home page and the legal notice were checked, with our own open-source tool, which can be wrong.</p>
+<p><strong>Correction, ${enClair(e.corrigee, 'en')}.</strong> The first version reported 131 notices without a registration number and 39% incomplete notices. Our rule missed numbers written without the word “SIRET” or given only inside the VAT number. Same pages, fixed rule: ${m.sansNumero} notices and ${p(m.incompletes, m.pagesLues)}%.</p>
 <h2>Reuse the data</h2>
 <p><a href="../etude-sites-artisans.csv" download>Download the anonymous totals (CSV, in French)</a>. Reuse is free under the <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" hreflang="fr">French Open Licence</a>, crediting “controle-site-fr, December 2026 study” with a link. The <a href="../etude-sites-artisans.html" hreflang="fr">full study in French</a> has every figure.</p>`);
   return {
-    chemin: 'en/study.html', langue: 'en', type: 'Article', publie: '2026-12-29', modifie: '2026-12-29', nomCourt: '2026 study',
+    chemin: 'en/study.html', langue: 'en', type: 'Article', publie: '2026-12-29', modifie: e.corrigee, nomCourt: '2026 study',
     traductions: { fr: 'etude-sites-artisans.html', en: 'en/study.html' },
     titre: `What is broken on ${f(n)} French trade websites (2026)`,
     description: `Measured on ${f(n)} randomly drawn sites: ${p(n - e.alertes.sansAlerte, n)}% have a blocking error, ${p(m.sansTrace, n)}% show no legal notice, ${p(m.citentArticle6, m.citentLaLoi)}% cite a repealed legal reference. Method and data.`.replace('a repealed legal reference', 'an outdated law article'),

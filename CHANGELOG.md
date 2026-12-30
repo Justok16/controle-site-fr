@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- `legal/numero-absent` : un SIRET écrit sans le mot « SIRET » est reconnu. Un SIREN donné seulement dans le numéro de TVA devient un simple conseil, au lieu de « aucun numéro ». Trouvé en relisant 783 vraies pages de mentions légales ; [l’étude](https://controle-site.dig16.fr/etude-sites-artisans) est corrigée en conséquence.
 - **Nouvelle page** [Vérifier ses mentions légales](https://controle-site.dig16.fr/verifier-mentions-legales) : ce qui y est, ce qui manque, et l’entreprise cherchée dans l’annuaire de l’État. Un numéro qui n’est que celui de l’hébergeur est signalé.
 - Version en ligne : un lien « Mentions légales » qui mène à un autre site, ou à une page qui n’en est pas une, n’est plus jugé à tort. Le rapport le dit.
 - Version en ligne et serveur pour assistants IA : un guide ou un générateur de mentions légales n’est plus pris pour les mentions légales du site. Trouvé en relisant notre propre site.

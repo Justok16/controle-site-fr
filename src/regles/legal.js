@@ -25,6 +25,14 @@ export function sirenValide(siren) {
   return /^\d{9}$/.test(siren) && luhn(siren);
 }
 
+const ISOLE = /(?<![\d.,/+]|\d[ \u00A0\u202F-])\d{3}([ .\u00A0\u202F]?)\d{3}\1\d{3}[ .\u00A0\u202F]?\d{5}(?![ .\u00A0\u202F]?\d)/gu;
+/** Les SIRET écrits sans le mot « SIRET » : « Durand SARL 732 829 320 00074 ». */
+export const siretsIsoles = (texte) => [...texte.matchAll(ISOLE)].map((m) => m[0].replace(/\D/g, '')).filter(siretValide);
+
+const TVA = /\bFR[ .\u00A0\u202F]?(\d{2})[ .\u00A0\u202F]?(\d{3})[ .\u00A0\u202F]?(\d{3})[ .\u00A0\u202F]?(\d{3})(?![ .\u00A0\u202F]?\d)/gu;
+/** Les SIREN contenus dans un numéro de TVA français : « FR » + clé + SIREN, la clé valant (12 + 3 × (SIREN mod 97)) mod 97. */
+export const sirensDeTva = (texte) => [...texte.matchAll(TVA)].map((m) => [Number(m[1]), m[2] + m[3] + m[4]]).filter(([cle, siren]) => sirenValide(siren) && (12 + 3 * (Number(siren) % 97)) % 97 === cle).map(([, siren]) => siren);
+
 const SIRET = /\bSIRET\b[^\d]{0,20}((?:\d[ .\u00A0\u202F]?){13}\d)(?!\d)/giu;
 const SIREN = /\b(?:SIREN|RCS)\b[^\d]{0,40}((?:\d[ .\u00A0\u202F]?){8}\d)(?![ .\u00A0\u202F]?\d)/giu;
 
@@ -96,7 +104,12 @@ export default {
     }
     const aNumero = pages.some((p) => p.numero);
     const association = Boolean(pageMentions) && ASSOCIATION.test(pageMentions.texteComplet);
-    if (aMentions && !aNumero && !association) {
+    if (aMentions && !aNumero && !association && !pages.some((p) => siretsIsoles(p.texteComplet).length)) {
+      const siren = pages.flatMap((p) => sirensDeTva(p.texteComplet))[0];
+      if (siren) {
+        signaler({ regle: 'legal/numero-absent', niveau: 'info', fichier: accueil.fichier, ligne: 1, message: `Le numéro SIREN (${siren}) n’apparaît que dans le numéro de TVA.`, aide: 'Écrivez-le aussi à part, avec « RCS » et la ville du greffe, ou « RNE » pour un artisan : https://entreprendre.service-public.gouv.fr/vosdroits/F37351' });
+        return;
+      }
       signaler({ regle: 'legal/numero-absent', niveau: 'avertissement', fichier: accueil.fichier, ligne: 1, message: 'Aucun numéro d’immatriculation (RCS, RNE, SIREN ou SIRET) trouvé sur le site.', aide: 'Il fait partie des mentions obligatoires d’une entreprise : https://entreprendre.service-public.gouv.fr/vosdroits/F37351' });
     }
   },
