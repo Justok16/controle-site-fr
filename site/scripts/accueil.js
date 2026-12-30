@@ -27,7 +27,9 @@ const chargerMoteur = () => (moteur ||= new Promise((pret, rate) => {
 for (const geste of ['pointerdown', 'focusin', 'dragenter']) document.addEventListener(geste, () => chargerMoteur().catch(() => {}), { once: true, passive: true });
 let lecture = null; // la lecture en cours, pour pouvoir l'arrêter
 
-function montrer(noeud, cible = zone) {
+/** Un rapport occupe toute la page : l'accueil se replie, seule reste l'adresse à relire. Une erreur, elle, laisse l'accueil en place. */
+function montrer(noeud, cible = zone, replier = true) {
+  document.body.classList.toggle('en-rapport', replier);
   zone.replaceChildren(noeud);
   zone.hidden = false;
   zone.scrollIntoView({ block: 'start' });
@@ -37,16 +39,22 @@ function montrer(noeud, cible = zone) {
 function erreur(message) {
   const p = el('p', 'erreur', message);
   p.setAttribute('role', 'alert');
-  montrer(el('div', 'cadre', p));
+  montrer(el('div', 'cadre', p), zone, false);
 }
 
 function afficher(donnees) {
   const problemes = donnees.fusionnes ? donnees.problemes : fusionner(donnees.problemes);
   const total = { alerte: 0, avertissement: 0, info: 0 };
   for (const p of problemes) total[p.niveau]++;
-  const { noeud, titre } = fabriquerRapport({ ...donnees, problemes, total });
+  const { noeud, titre } = fabriquerRapport({ ...donnees, problemes, total, recommencer });
   montrer(noeud, titre);
   annonce.textContent = `Rapport prêt. ${titre.textContent}.`;
+}
+
+function recommencer() {
+  $('url').value = '';
+  scrollTo({ top: 0 });
+  $('url').focus({ preventScroll: true });
 }
 
 // --- Un site en ligne : le serveur va lire les pages, le contrôle se fait ici ---

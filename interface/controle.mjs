@@ -66,6 +66,19 @@ async function relire(navigateur, ecran) {
     await onglet.click('#exemple');
     await onglet.waitForSelector('#resultat .constats');
     await verifier('rapport d’exemple');
+    // Un rapport occupe la page : l'accueil replié, la première correction à moins de deux écrans, l'alerte la plus urgente en tête.
+    const vu = await onglet.evaluate(() => ({
+      accueil: [...document.querySelectorAll('.partie')].filter((p) => p.offsetParent).length,
+      ecrans: (document.querySelector('.constat').getBoundingClientRect().top + scrollY) / innerHeight,
+      premiere: document.querySelector('.constat h3').textContent,
+    }));
+    if (vu.accueil) defauts.push(`${ou} : l’accueil n’est pas replié sous le rapport`);
+    if (vu.ecrans > 2.2) defauts.push(`${ou} : la première correction est à ${vu.ecrans.toFixed(1)} écrans`);
+    if (!vu.premiere.startsWith('robots.txt')) defauts.push(`${ou} : l’alerte la plus urgente n’est pas en tête (${vu.premiere})`);
+    await onglet.click('.recommencer button');
+    if (await onglet.evaluate(() => document.activeElement?.id) !== 'url') defauts.push(`${ou} : « Relire un autre site » ne ramène pas à l’adresse`);
+    const plier = onglet.locator('.voir-planche');
+    if (await plier.isVisible()) { await plier.click(); if (await onglet.locator('.planche li:visible').count() !== await onglet.locator('.planche li').count()) defauts.push(`${ou} : « Voir les pages » n’en montre pas toutes`); }
   }
   await contexte.close();
 }

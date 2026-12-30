@@ -71,6 +71,8 @@ export function dessinerFeuillet(blocs, problemes) {
   return dessin;
 }
 
+const RANGEE_MIN = 3; // sur un téléphone, une rangée tient trois feuillets
+
 export const compteDe = (problemes) => problemes.reduce((n, p) => { n[p.niveau]++; return n; }, { alerte: 0, avertissement: 0, info: 0 });
 
 /** Ce qu'il faut lire sous un feuillet : le plus grave d'abord. */
@@ -120,9 +122,14 @@ export function plancheEnCours() {
 export function planche(pages, problemesDe, choisir, marquesDe = problemesDe) {
   const liste = el('ul', 'planche');
   liste.append(...pages.map((p) => feuillet(p, problemesDe(p.url), choisir, marquesDe(p.url))));
-  if (pages.length <= 12) return [liste];
-  // Sur un téléphone, vingt-cinq feuillets repoussent les corrections trop bas : trois rangées, puis le reste à la demande.
+  if (pages.length <= RANGEE_MIN) return [liste];
+  // Une seule rangée, pour que les corrections se lisent tout de suite. La feuille de style sait combien de feuillets y tiennent.
   liste.classList.add('repliee');
-  const suite = bouton(`Voir les ${pages.length} pages`, () => { liste.classList.remove('repliee'); suite.remove(); liste.children[9].firstChild.focus({ preventScroll: true }); }, 'bouton voir-planche');
+  const suite = bouton(`Voir les ${pages.length} pages`, () => {
+    const cachee = [...liste.children].find((li) => !li.offsetParent);
+    liste.classList.remove('repliee');
+    suite.remove();
+    cachee?.firstChild.focus({ preventScroll: true });
+  }, 'bouton voir-planche');
   return [liste, suite];
 }

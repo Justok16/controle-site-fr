@@ -57,7 +57,11 @@ export async function relirePageEnLigne(adresse, lirePage, moteur, verifierLiens
   return { url: page.url, titre: page.url.replace(/^https?:\/\//, '').replace(/\/$/, ''), problemes, total, note, sources };
 }
 
-/** Regroupe les problèmes par règle : les plus graves d'abord, puis les plus fréquents. */
+/** À gravité égale, ce qui coupe le site de ses visiteurs, puis ce qu'un client voit ou compose, passe avant le reste. */
+const URGENTES = ['referencement/robots-bloque-tout', 'en-ligne/https-absent', 'page/telephone', 'brouillon/texte-oublie', 'liens/telephone', 'liens/courriel', 'legal/numero-invalide', 'liens/page-introuvable'];
+const urgence = (regle) => (URGENTES.indexOf(regle) + 1 || URGENTES.length + 1);
+
+/** Regroupe les problèmes par règle : les plus graves d'abord, puis les plus urgents, puis les plus fréquents. */
 export function regrouper(problemes) {
   const groupes = new Map();
   for (const p of problemes) {
@@ -65,7 +69,7 @@ export function regrouper(problemes) {
     groupes.get(p.regle).liste.push(p);
   }
   const rang = { alerte: 0, avertissement: 1, info: 2 };
-  return [...groupes.values()].sort((a, b) => rang[a.niveau] - rang[b.niveau] || b.liste.length - a.liste.length);
+  return [...groupes.values()].sort((a, b) => rang[a.niveau] - rang[b.niveau] || urgence(a.regle) - urgence(b.regle) || b.liste.length - a.liste.length);
 }
 
 const accord = (n, un, plusieurs) => `${n}\u00a0${n > 1 ? plusieurs : un}`;

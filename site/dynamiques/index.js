@@ -26,14 +26,12 @@ const FAQ = [
 export default ({ etude, version, nbControles, regles, compteFamille, explications }) => {
   const faq = FAQ.map(([q, r]) => [q, r.replace('{{nbControles}}', nbControles)]);
   const v = vitrine(explications);
-  const { mentions: m, telephone: t, images: i, analyses: n, sitesParRegle: s } = etude;
+  const { mentions: m, telephone: t, analyses: n, sitesParRegle: s } = etude;
   const mesures = [
     [pourCent(m.citentArticle6, m.citentLaLoi), 'des pages qui citent la loi sur les mentions légales renvoient à un article remplacé en 2024', `${m.citentArticle6} pages sur ${m.citentLaLoi}. Aucune ne cite le nouveau.`, true],
     [pourCent(s['liens/sans-nom'], n), 'ont au moins un lien sans nom, muet pour un lecteur d’écran', 'Souvent une icône seule.'],
     [pourCent(m.incompletes, m.pagesLues), 'des pages de mentions légales oublient une information obligatoire', 'Directeur de la publication, numéro d’entreprise, hébergeur ou téléphone.'],
     [pourCent(t.nonCliquable, t.avecNumero), 'des sites qui affichent un numéro de téléphone ne le rendent pas cliquable', 'Sur un téléphone, il faut le recopier.'],
-    [pourCent(i.sitesConcernes, n), 'montrent des images sans texte alternatif', `${nombre(i.sansAlt)} images sur ${nombre(i.total)}.`],
-    [pourCent(m.sansTrace, n), 'n’affichent aucune mention légale sur leur page d’accueil', 'Ni lien, ni texte, vérifié dans un vrai navigateur.'],
   ];
   return {
     chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2026-12-30', nomCourt: 'Accueil',

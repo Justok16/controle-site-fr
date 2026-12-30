@@ -1,5 +1,11 @@
 # Journal des versions
 
+## À paraître
+
+- Rapport en ligne : les corrections se lisent tout de suite. Les pages tiennent sur une rangée, les plus en faute d’abord, et le bilan passe à la fin. L’accueil se replie pendant la lecture.
+- Rapport en ligne et serveur pour assistants IA : à gravité égale, les alertes les plus urgentes passent d’abord (site interdit à Google, site sans https, texte de brouillon, numéro faux).
+- Site : page d’accueil plus courte sur téléphone.
+
 ## 0.16.0 — 30 décembre 2026
 
 - `legal/numero-absent` : un SIRET écrit sans le mot « SIRET » est reconnu. Un SIREN donné seulement dans le numéro de TVA devient un simple conseil, au lieu de « aucun numéro ». Trouvé en relisant 783 vraies pages de mentions légales ; [l’étude](https://controle-site.dig16.fr/etude-sites-artisans) est corrigée en conséquence.

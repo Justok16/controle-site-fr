@@ -1,4 +1,4 @@
-// Le rapport : la planche de toutes les pages, le bilan point par point, puis chaque correction avec son passage recopié.
+// Le rapport : le verdict, une rangée de pages, chaque correction avec son passage recopié, puis le bilan point par point.
 /* global ControleSiteFr */
 import { SITE } from '../../../src/adresse.js';
 import { FAMILLES } from '../../familles.js';
@@ -12,6 +12,7 @@ import { nomDePage } from './relire-site.js';
 
 const NOMS = { alerte: 'Alerte', avertissement: 'Attention', info: 'Conseil' };
 const PLURIELS = { alerte: ['alerte', 'alertes'], avertissement: ['à vérifier', 'à vérifier'], info: ['conseil', 'conseils'] };
+const OUVERTES = 3; // au-delà, on lit d'abord la liste
 const NIVEAUX = ['alerte', 'avertissement', 'info'];
 const typo = (t) => ControleSiteFr.corrigerTexte(t);
 const endroitsDe = (p) => p.endroits || [{ fichier: p.fichier, ligne: p.ligne }];
@@ -113,7 +114,7 @@ function bilan(problemes, vus, choisir) {
  * zone : où l'afficher. problemes : déjà fusionnés. pages : [{ url, nom, blocs }] (la planche s'affiche à partir de deux).
  * vus : ce qui est en ordre côté serveur, ou rien si le serveur n'a pas été contrôlé.
  */
-export function fabriquerRapport({ total, problemes, pages = [], vus, note, titre, partage, source = () => '', enLigne = false, apres = [] }) {
+export function fabriquerRapport({ total, problemes, pages = [], vus, note, titre, partage, source = () => '', enLigne = false, apres = [], recommencer }) {
   const filtre = { page: null, famille: null, caches: new Set() };
   const plusieurs = pages.length > 1 || new Set(problemes.flatMap(pagesDe)).size > 1;
   const verdict = typo(enPhrase(total, enLigne));
@@ -166,7 +167,7 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
     const groupes = regrouper(vusIci.filter((p) => !filtre.caches.has(p.niveau)));
     // Peu de corrections, ou aucune alerte : autant tout montrer. Sinon, l'essentiel d'abord.
     const court = groupes.length <= 3;
-    liste.replaceChildren(...groupes.map((g) => constat(g, source, plusieurs && !filtre.page, court || g.niveau === 'alerte')));
+    liste.replaceChildren(...groupes.map((g, i) => constat(g, source, plusieurs && !filtre.page, court || (i < OUVERTES && g.niveau === 'alerte'))));
     nommerLeBouton();
     filtres.replaceChildren(...NIVEAUX.map((niveau) => {
       const b = bouton(accord(n[niveau], ...PLURIELS[niveau]), () => { if (!filtre.caches.delete(niveau)) filtre.caches.add(niveau); afficher(); filtres.children[NIVEAUX.indexOf(niveau)].focus(); }, `f-${niveau}`);
@@ -192,21 +193,25 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
   if (pages.length > 1) {
     const problemesDe = (url) => problemes.flatMap((p) => endroitsDe(p).filter((e) => e.fichier === url).slice(0, 1).map((e) => ({ ...p, ligne: e.ligne })));
     const marquesDe = (url) => problemes.flatMap((p) => endroitsDe(p).filter((e) => e.fichier === url).map((e) => ({ ...p, ligne: e.ligne })));
-    const [feuillets, suite] = planche(pages, problemesDe, (page) => choisir('page', page), marquesDe);
-    pages.forEach((p, i) => boutonsDePage.set(p.url, feuillets.children[i].firstChild));
-    table = el('div', 'table', tete, feuillets, suite, el('p', 'legende', 'Chaque trait de crayon est à la hauteur de la faute dans la page. Choisissez un feuillet pour ne voir que ses corrections.'));
+    // L'accueil, puis les pages les plus en faute : ce sont elles que l'on voit sans déplier.
+    const poids = new Map(pages.map((p, i) => { const n = compteDe(problemesDe(p.url)); return [p, i ? n.alerte * 1e4 + n.avertissement * 100 + n.info : Infinity]; }));
+    const rangees = [...pages].sort((a, b) => (poids.get(a) === poids.get(b) ? 0 : poids.get(b) - poids.get(a)));
+    const [feuillets, suite] = planche(rangees, problemesDe, (page) => choisir('page', page), marquesDe);
+    rangees.forEach((p, i) => boutonsDePage.set(p.url, feuillets.children[i].firstChild));
+    table = el('div', 'table', tete, feuillets, suite, el('p', 'legende', 'Choisissez une page pour ne voir que ses corrections.'));
   }
   const feuille = el('div', 'feuille', !table && tete);
+  if (problemes.length) feuille.append(outils, choix, liste);
+  else feuille.append(el('div', 'outils-rapport', actions));
   if (pages.length > 1 || vus) {
     const point = el('section', 'point', el('h3', '', 'Point par point'), bilan(problemes, vus, (f) => choisir('famille', f)));
     if (vus?.length) point.append(el('div', 'en-ordre', el('h4', '', 'En ordre'), el('ul', '', ...vus.map((v) => el('li', '', typo(v))))));
     feuille.append(point);
   }
-  if (problemes.length) feuille.append(outils, choix, liste);
-  else feuille.append(el('div', 'outils-rapport', actions));
   const signaler = el('a', '', 'Signalez-la sur GitHub');
   signaler.href = 'https://github.com/Justok16/controle-site-fr/issues';
   feuille.append(el('p', 'fin discret', 'Une erreur de l’outil ? ', signaler, '. Les règles légales sont une aide à la relecture, pas un avis juridique.'));
+  if (recommencer) feuille.append(el('p', 'recommencer', bouton('Relire un autre site', recommencer, 'bouton plein')));
   feuille.append(el('p', 'a-imprimer', `Relu avec controle-site-fr, outil gratuit et libre : ${new URL(SITE).host}`));
   afficher();
   return { noeud: el('div', 'cadre', table, feuille), titre: h2 };
