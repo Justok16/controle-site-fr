@@ -1,6 +1,6 @@
 {
   "name": "controle-site-fr",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "French website checker: broken links, legal notice (mentions légales), SIRET, accessibility, SEO and typography. Relit un site en français avant sa mise en ligne.",
   "keywords": [
     "website-checker",

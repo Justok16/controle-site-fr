@@ -181,7 +181,7 @@ Ou utilisez un commentaire, comme avec ESLint (sans nom de règle, toutes les r�
 L'action est sur [GitHub Marketplace](https://github.com/marketplace/actions/controle-site-fr). Une seule ligne dans votre fichier de vérification :
 
 ```yaml
-- uses: Justok16/controle-site-fr@v0.15.0
+- uses: Justok16/controle-site-fr@v0.16.0
   with:
     dossier: public
 ```

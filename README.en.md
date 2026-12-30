@@ -144,7 +144,7 @@ Or use an ESLint-style comment (no rule name = all rules):
 The action is on [GitHub Marketplace](https://github.com/marketplace/actions/controle-site-fr).
 
 ```yaml
-- uses: Justok16/controle-site-fr@v0.15.0
+- uses: Justok16/controle-site-fr@v0.16.0
   with:
     dossier: public
 ```
