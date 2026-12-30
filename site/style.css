@@ -191,7 +191,7 @@ pre.sortie { white-space: pre-wrap; overflow-wrap: anywhere; }
 .commande button { border: 0; border-left: 1px solid rgb(255 255 255 / .2); background: transparent; color: #fff; font: 600 .95rem/1 var(--texte); padding: 0 1.1rem; cursor: pointer; min-width: 5.5rem; }
 .commande button:hover { background: rgb(255 255 255 / .12); }
 .commande code span { white-space: nowrap; }
-@media (max-width: 26rem) { .commande.adresse pre { padding-inline: .9rem; font-size: .9em; } }
+@media (max-width: 26rem) { :is(.commande.adresse, .commande.fichier) pre { padding-inline: .9rem; font-size: .9em; } }
 @media (max-width: 21.5rem) { .commande.adresse code span { white-space: normal; } }
 @media (max-width: 21rem) { .commande code span { white-space: inherit; } }
 /* Sur un petit téléphone, le bouton passe dessous : la commande garde toute la largeur. */

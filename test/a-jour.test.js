@@ -56,6 +56,15 @@ test('à jour : la version en ligne n’a qu’une adresse, celle de src/adresse
   }
 });
 
+test('à jour : les exemples d’action GitHub citent la version actuelle', () => {
+  const { version } = JSON.parse(lire('package.json'));
+  for (const fichier of ['README.md', 'README.en.md', 'site/pages/en/index.html']) {
+    const cites = [...lire(fichier).matchAll(/Justok16\/controle-site-fr@([\w.]+\w)/g)];
+    assert.ok(cites.length, fichier);
+    for (const [, cite] of cites) assert.equal(cite, `v${version}`, fichier);
+  }
+});
+
 test('à jour : l’ancienne adresse renvoie chaque page à la nouvelle, sans toucher au moteur', () => {
   const { redirects } = JSON.parse(lire('vercel.json'));
   const aller = (chemin) => {

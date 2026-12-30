@@ -141,8 +141,10 @@ Or use an ESLint-style comment (no rule name = all rules):
 
 ## GitHub Actions
 
+The action is on [GitHub Marketplace](https://github.com/marketplace/actions/controle-site-fr).
+
 ```yaml
-- uses: Justok16/controle-site-fr@main
+- uses: Justok16/controle-site-fr@v0.15.0
   with:
     dossier: public
 ```
@@ -156,7 +158,7 @@ The build fails if an error remains, and each problem is shown **on the affected
 | `orthographe` | `true` to also check spelling (installs the French dictionary). | `false` |
 | `version` | Tool version to use. | `latest` |
 
-To track problems in **Security → Code scanning**:
+To track problems in **Security and quality → Code scanning**:
 
 ```yaml
 permissions:

@@ -16,7 +16,7 @@ Le rapport montre chaque page en miniature, avec un trait de crayon à la hauteu
 
 ![Rapport d'un site d'essai : sept pages en miniature, puis le bilan point par point](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
 
-À lire aussi : [les 72 règles expliquées](https://controle-site.dig16.fr/regles), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site.dig16.fr/etude-sites-artisans), le [générateur de mentions légales](https://controle-site.dig16.fr/generateur-mentions-legales), des [exemples de mentions légales](https://controle-site.dig16.fr/exemples-mentions-legales) les [adresses d'hébergeurs](https://controle-site.dig16.fr/adresse-hebergeur-mentions-legales), [comment vérifier son code HTML sans le validateur du W3C](https://controle-site.dig16.fr/verifier-code-html) et [quel outil gratuit teste quoi](https://controle-site.dig16.fr/outils-gratuits-tester-site).
+À lire aussi : [les 72 règles expliquées](https://controle-site.dig16.fr/regles), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site.dig16.fr/etude-sites-artisans), le [générateur de mentions légales](https://controle-site.dig16.fr/generateur-mentions-legales), des [exemples de mentions légales](https://controle-site.dig16.fr/exemples-mentions-legales), les [adresses d'hébergeurs](https://controle-site.dig16.fr/adresse-hebergeur-mentions-legales), [comment vérifier son code HTML sans le validateur du W3C](https://controle-site.dig16.fr/verifier-code-html) et [quel outil gratuit teste quoi](https://controle-site.dig16.fr/outils-gratuits-tester-site).
 
 Il est pensé pour les sites vitrines d'artisans, de commerçants et d'associations : des sites simples, en français, où chaque détail se voit.
 
@@ -178,10 +178,10 @@ Ou utilisez un commentaire, comme avec ESLint (sans nom de règle, toutes les r�
 
 ## Dans une vérification automatique (GitHub Actions)
 
-Une seule ligne dans votre fichier de vérification :
+L'action est sur [GitHub Marketplace](https://github.com/marketplace/actions/controle-site-fr). Une seule ligne dans votre fichier de vérification :
 
 ```yaml
-- uses: Justok16/controle-site-fr@main
+- uses: Justok16/controle-site-fr@v0.15.0
   with:
     dossier: public
 ```
@@ -195,7 +195,7 @@ Le déploiement s'arrête s'il reste une alerte. Chaque alerte et chaque avertis
 | `orthographe` | `true` pour vérifier aussi l'orthographe (installe le dictionnaire français). | `false` |
 | `version` | Version de l'outil à utiliser. | `latest` |
 
-Pour voir les problèmes dans l'onglet **Security → Code scanning** de GitHub, avec leur historique :
+Pour voir les problèmes dans l'onglet **Security and quality → Code scanning** de GitHub, avec leur historique :
 
 ```yaml
 permissions:

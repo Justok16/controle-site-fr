@@ -46,7 +46,7 @@ export function rapportGithub(resultat, { niveauMin = 'info', dossier = '' } = {
 }
 
 /**
- * Rapport SARIF 2.1.0 : format standard lu par GitHub (onglet « Security → Code scanning »),
+ * Rapport SARIF 2.1.0 : format standard lu par GitHub (onglet « Security and quality → Code scanning »),
  * GitLab, Azure DevOps et de nombreux éditeurs.
  */
 export function rapportSarif(resultat, { dossier = '', version = '0.0.0' } = {}) {

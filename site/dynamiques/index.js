@@ -36,13 +36,13 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
     [pourCent(m.sansTrace, n), 'n’affichent aucune mention légale sur leur page d’accueil', 'Ni lien, ni texte, vérifié dans un vrai navigateur.'],
   ];
   return {
-    chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2026-12-29', nomCourt: 'Accueil',
+    chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2026-12-30', nomCourt: 'Accueil',
     traductions: { fr: 'index.html', en: 'en/index.html' }, scripts: ['accueil.js'], moteur: 'controle.js',
     titre: 'Tester son site internet gratuitement | controle-site-fr',
     description: 'Audit gratuit et sans compte : collez l’adresse, corrigez liens cassés, textes oubliés, mentions légales, accessibilité et référencement.',
     h1: 'Vérifiez votre site avant vos clients.',
     schemas: [
-      { '@type': ['SoftwareApplication', 'WebApplication'], '@id': `${SITE}#outil`, name: 'controle-site-fr', alternateName: 'Contrôle site FR', url: SITE, description: `Outil libre et gratuit qui contrôle ${nbControles} points d’un site en français : liens cassés, textes de brouillon, mentions légales, SIRET, typographie, accessibilité, référencement.`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Navigateur, Windows, macOS, Linux', softwareVersion: version, inLanguage: 'fr', isAccessibleForFree: true, license: 'https://opensource.org/licenses/MIT', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: EDITEUR, sameAs: [DEPOT, 'https://www.npmjs.com/package/controle-site-fr'], featureList: FAMILLES.map((f) => f.nom) },
+      { '@type': ['SoftwareApplication', 'WebApplication'], '@id': `${SITE}#outil`, name: 'controle-site-fr', alternateName: 'Contrôle site FR', url: SITE, description: `Outil libre et gratuit qui contrôle ${nbControles} points d’un site en français : liens cassés, textes de brouillon, mentions légales, SIRET, typographie, accessibilité, référencement.`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Navigateur, Windows, macOS, Linux', softwareVersion: version, inLanguage: 'fr', isAccessibleForFree: true, license: 'https://opensource.org/licenses/MIT', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: EDITEUR, sameAs: [DEPOT, 'https://www.npmjs.com/package/controle-site-fr', 'https://github.com/marketplace/actions/controle-site-fr'], featureList: FAMILLES.map((f) => f.nom) },
       { '@type': 'FAQPage', '@id': `${SITE}#questions`, mainEntity: faq.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r } })) },
     ],
     bandeau: `  <div class="cadre une" id="zone">
@@ -158,9 +158,10 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
       </div>
       <div>
         <h3>Dans une action GitHub</h3>
-        <div class="commande"><pre><code>- uses: Justok16/controle-site-fr@main
+        <div class="commande fichier"><pre><code>- uses: Justok16/controle-site-fr@v${version}
   with:
-    dossier: public</code></pre><button type="button" data-copier="- uses: Justok16/controle-site-fr@main&#10;  with:&#10;    dossier: public">Copier</button></div>
+    dossier: public</code></pre><button type="button" data-copier="- uses: Justok16/controle-site-fr@v${version}&#10;  with:&#10;    dossier: public">Copier</button></div>
+        <p><a href="https://github.com/marketplace/actions/controle-site-fr">Voir l’action sur GitHub Marketplace</a></p>
       </div>
     </div>
   </div>
