@@ -532,6 +532,7 @@ form.adresse label { color: #fff; }
 /* D'une page à l'autre, la feuille du guide glisse de la liste jusqu'au titre. */
 @media (prefers-reduced-motion: no-preference) {
   .vt-generateur { view-transition-name: vt-generateur; }
+  .vt-mentions { view-transition-name: vt-mentions; }
   .vt-obligatoires { view-transition-name: vt-obligatoires; }
   .vt-exemples { view-transition-name: vt-exemples; }
   .vt-hebergeur { view-transition-name: vt-hebergeur; }
@@ -554,6 +555,14 @@ form.adresse label { color: #fff; }
 .adresse-cassee { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
 .citations { list-style: none; margin: .35rem 0 0; padding: 0; color: var(--encre-douce); overflow-wrap: anywhere; }
 .citations q { quotes: none; color: var(--encre); }
+.point { font: 700 1.2rem/1.25 var(--titre); margin: 0; }
+.point-texte { margin: .3rem 0 0; max-width: 44em; overflow-wrap: anywhere; }
+.etat.bon { color: var(--vert); }
+.points .etat { padding-top: .12rem; }
+.a-relire { margin: 2rem 0 0; padding: 1.25rem 1.4rem; background: var(--bleu-pale); border-radius: 4px; }
+.apres-questions { margin-top: 1.75rem !important; }
+.a-relire h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.a-relire ul { margin: 0; padding-left: 1.2rem; }
 .casse summary { cursor: pointer; color: var(--lien); padding: .45rem 0; }
 
 /* Page des règles */

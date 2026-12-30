@@ -137,6 +137,7 @@ export async function relireSite(demande, envoyer, { outils = OUTILS, signal: ar
   const durees = [];
   const refusees = new Set();
   let mentions = null;
+  let mentionsAilleurs = null; // un lien vers un autre site : ni relu, ni compté comme absent
   let texteMentions = '';
   let octets = 0;
   let pageAccueil = null;
@@ -159,7 +160,8 @@ export async function relireSite(demande, envoyer, { outils = OUTILS, signal: ar
     if (c === cle(accueil)) pageAccueil = page;
     if (!mentions) {
       const legale = lienMentions(page.texte, page.url);
-      if (legale && hote(new URL(legale)) === site) {
+      if (legale && hote(new URL(legale)) !== site) mentionsAilleurs = legale;
+      else if (legale) {
         mentions = legale;
         proposer(legale, 0);
       }
@@ -319,7 +321,7 @@ export async function relireSite(demande, envoyer, { outils = OUTILS, signal: ar
   await envoyer({ type: 'serveur', constats, vus });
 
   await envoyer({
-    type: 'fin', url: premiere.url, robots, mentions, bloque, pages: lues.size, connues: connues.size, refusees: refusees.size,
+    type: 'fin', url: premiere.url, robots, mentions, ...(!mentions && mentionsAilleurs ? { mentionsAilleurs } : {}), bloque, pages: lues.size, connues: connues.size, refusees: refusees.size,
     liens: { trouves: liens.size, verifies: Math.min(verifies, total), externes: externesVus }, plan: plan ? plan.adresses.length : null,
     complet: pagesFinies, interrompu: signal.aborted, duree: Date.now() - debut,
   });

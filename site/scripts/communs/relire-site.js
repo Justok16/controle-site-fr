@@ -60,7 +60,7 @@ export function creerReleve(moteur) {
     if (!accueil) return;
     const legale = fin?.mentions && pages.find((p) => memePage(p.url, fin.mentions));
     if (legale) problemes.push(...moteur.controlerMentions(sources[accueil.url], sources[legale.url]).map((p) => ({ ...p, fichier: legale.url })));
-    else if (!fin?.mentions && !fin?.bloque) problemes.push(...moteur.controlerMentions(sources[accueil.url], null).filter((p) => p.regle === 'legal/mentions-legales').map((p) => ({ ...p, fichier: accueil.url, message: pages.length > 1 ? `Aucun lien « Mentions légales » dans le code des ${pages.length} pages lues. Un menu ajouté par un script peut échapper à l’outil.` : 'Aucun lien « Mentions légales » dans le code de cette page. Un menu ajouté par un script peut échapper à l’outil.' })));
+    else if (!fin?.mentions && !fin?.mentionsAilleurs && !fin?.bloque) problemes.push(...moteur.controlerMentions(sources[accueil.url], null).filter((p) => p.regle === 'legal/mentions-legales').map((p) => ({ ...p, fichier: accueil.url, message: pages.length > 1 ? `Aucun lien « Mentions légales » dans le code des ${pages.length} pages lues. Un menu ajouté par un script peut échapper à l’outil.` : 'Aucun lien « Mentions légales » dans le code de cette page. Un menu ajouté par un script peut échapper à l’outil.' })));
   };
 
   // Une page qui en désigne une autre comme originale (tri, filtre, impression) a le droit de lui ressembler.
@@ -101,6 +101,7 @@ export function noteDe({ depart, fin, pages }) {
   if (!fin) return [...phrases, `Lecture arrêtée après ${accord(pages.length, 'page', 'pages')}.`].join(' ');
   const reste = fin.connues - pages.length;
   phrases.push(`${accord(pages.length, 'page relue', 'pages relues')}${!fin.complet && reste > 0 ? ` sur ${fin.connues} trouvées` : ''}, ${accord(fin.liens.verifies, 'lien vérifié', 'liens vérifiés')}, serveur contrôlé, en\u00a0${Math.max(1, Math.round(fin.duree / 1000))}\u00a0s.`);
+  if (fin.mentionsAilleurs) phrases.push(`Les mentions légales sont sur un autre site, ${new URL(fin.mentionsAilleurs).hostname} : elles n’ont pas été relues.`);
   if (fin.bloque) phrases.push('Le fichier robots.txt interdit la lecture automatique : l’outil s’est arrêté à la première page.');
   else if (fin.interrompu) phrases.push('Le site répond lentement : la lecture s’est arrêtée avant la fin.');
   return phrases.join(' ');

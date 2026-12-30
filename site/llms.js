@@ -31,7 +31,7 @@ function chiffres({ etude: e }) {
 
 export function llms(pages, infos) {
   const groupe = (test) => pages.filter(test).map(ligne).join('\n');
-  const outils = ['index.html', 'generateur-mentions-legales.html', 'adresse-hebergeur-mentions-legales.html', 'verifier-liens-casses.html', 'verifier-siret.html', 'corriger-typographie.html', 'assistants-ia.html'];
+  const outils = ['index.html', 'verifier-mentions-legales.html', 'generateur-mentions-legales.html', 'adresse-hebergeur-mentions-legales.html', 'verifier-liens-casses.html', 'verifier-siret.html', 'corriger-typographie.html', 'assistants-ia.html'];
   return `${entete(infos)}
 ## Outils en ligne (français)
 

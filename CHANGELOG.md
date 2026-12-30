@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- **Nouvelle page** [Vérifier ses mentions légales](https://controle-site.dig16.fr/verifier-mentions-legales) : ce qui y est, ce qui manque, et l’entreprise cherchée dans l’annuaire de l’État. Un numéro qui n’est que celui de l’hébergeur est signalé.
+- Version en ligne : un lien « Mentions légales » qui mène à un autre site, ou à une page qui n’en est pas une, n’est plus jugé à tort. Le rapport le dit.
 - Version en ligne et serveur pour assistants IA : un guide ou un générateur de mentions légales n’est plus pris pour les mentions légales du site. Trouvé en relisant notre propre site.
 - Site : la page des contrôles a un sommaire par famille, qui suit la recherche. Sur téléphone, l’adresse à donner à un assistant IA n’est plus coupée.
 - L’action est sur [GitHub Marketplace](https://github.com/marketplace/actions/controle-site-fr). Les exemples citent une version précise au lieu de `main`.

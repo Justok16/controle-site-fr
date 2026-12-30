@@ -21,5 +21,14 @@ export function lienMentions(html, base) {
   return approchante;
 }
 
+/** La page est-elle bien une page de mentions ? Un lien « Mentions légales » peut mener à l'accueil d'un autre site,
+ *  comme celui de la Direction de l'information légale et administrative, éditeur de Service Public. */
+export function parleDeMentions(html, adresse) {
+  const page = lirePage(html);
+  let chemin = new URL(adresse).pathname;
+  try { chemin = decodeURIComponent(chemin).normalize('NFC'); } catch { /* adresse mal encodée : gardée telle quelle */ }
+  return [chemin, page.un('title')?.text, ...page.tous('h1, h2').map((t) => t.text)].some((t) => MENTIONS.test((t || '').replace(/&nbsp;/g, ' ').replace(/&eacute;/g, 'é').replace(/information l[ée]gale et administrative/gi, '')));
+}
+
 /** Ne garde que les règles légales, sur la page de mentions (ou l'absence de page). */
 export const seulementLegal = (problemes, sansPage) => problemes.filter((p) => p.regle.startsWith('legal/') && (sansPage || p.fichier === 'mentions-legales.html' || p.regle === 'legal/numero-absent'));

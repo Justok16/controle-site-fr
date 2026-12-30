@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { controlerDossier, controlerHtml, compter } from '../src/index.js';
 import { robotsBloqueTout } from '../src/regles/referencement.js';
-import { lienMentions, seulementLegal } from '../site/scripts/communs/lien-mentions.js';
+import { lienMentions, parleDeMentions, seulementLegal } from '../site/scripts/communs/lien-mentions.js';
 import { resumer } from '../site/scripts/communs/resumer.js';
 
 function controlerTexte(html, options = {}) {
@@ -24,4 +24,4 @@ function controlerMentions(accueil, html) {
   }
 }
 
-export const moteur = { controlerTexte, controlerMentions, lienMentions, robotsBloqueTout, resumer };
+export const moteur = { controlerTexte, controlerMentions, lienMentions, parleDeMentions, robotsBloqueTout, resumer };

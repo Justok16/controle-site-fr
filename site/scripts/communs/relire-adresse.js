@@ -11,7 +11,7 @@ function resume(liens) {
 
 /**
  * lirePage : (adresse) => Promise<{ url, html, robots }>
- * moteur : { controlerTexte, controlerMentions, lienMentions, robotsBloqueTout }
+ * moteur : { controlerTexte, controlerMentions, lienMentions, parleDeMentions, robotsBloqueTout }
  * verifierLiens : (page) => Promise<{ problemes, verifiees, trouvees }>
  * Rend { url, titre, problemes, total, note, sources }, où sources associe chaque fichier relu à son texte.
  */
@@ -38,9 +38,11 @@ export async function relirePageEnLigne(adresse, lirePage, moteur, verifierLiens
   } else {
     try {
       const legale = await lirePage(mentions);
-      sources[legale.url] = legale.html;
-      problemes.push(...moteur.controlerMentions(page.html, legale.html).map((p) => ({ ...p, fichier: legale.url })));
-      note = `Mentions légales relues aussi. ${note}`;
+      if (moteur.parleDeMentions(legale.html, legale.url)) {
+        sources[legale.url] = legale.html;
+        problemes.push(...moteur.controlerMentions(page.html, legale.html).map((p) => ({ ...p, fichier: legale.url })));
+        note = `Mentions légales relues aussi. ${note}`;
+      } else note = `Le lien « Mentions légales » mène à une page qui n’y ressemble pas : ${legale.url.replace(/^https?:\/\//, '')}. ${note}`;
     } catch (e) {
       note = `La page de mentions légales n’a pas pu être lue (${e.message.replace(/\.$/, '').toLowerCase()}). ${note}`;
     }

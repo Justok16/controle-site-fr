@@ -1,5 +1,6 @@
 // Point d'entrée de la version en ligne.
 import { controlerDossier, controlerHtml, compter } from '../../src/index.js';
+import { lirePage } from '../../src/page.js';
 import { seulementLegal } from './communs/lien-mentions.js';
 import { vider, deposer } from './fs-navigateur.js';
 import { CATALOGUE as REGLES } from '../../src/catalogue.js';
@@ -24,14 +25,17 @@ export function controlerTexte(html, options = {}) {
  * Mentions légales d'un site en ligne : seulement les règles « legal », sur la page trouvée depuis l'accueil.
  * html vaut null quand aucun lien n'a été trouvé.
  */
-export function controlerMentions(accueil, html) {
+export function controlerMentions(accueil, html, options = {}) {
   vider();
   deposer('/site/index.html', encodeur.encode(accueil));
   if (html !== null) deposer('/site/mentions-legales.html', encodeur.encode(html));
-  return seulementLegal(controlerDossier('/site').problemes, html === null);
+  return seulementLegal(controlerDossier('/site', options).problemes, html === null);
 }
 
-export { lienMentions } from './communs/lien-mentions.js';
+/** Le texte qu'un visiteur peut lire, sans les scripts ni les balises. */
+export const texteDe = (html) => lirePage(html).texteSuivi().replace(/\s+/g, ' ').trim();
+
+export { estPageDeMentions, lienMentions, parleDeMentions } from './communs/lien-mentions.js';
 export { siretValide, sirenValide } from '../../src/regles/legal.js';
 export { robotsBloqueTout } from '../../src/regles/referencement.js';
 export { corrigerHtml, corrigerTexte } from '../../src/corriger.js';

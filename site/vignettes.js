@@ -13,6 +13,8 @@ export const DESSINS = {
   generateur: titre(18, 14, 40) + [30, 48, 66].map((y, i) => `${T(18, y, [16, 22, 13][i])}<rect class="v-champ" x="18" y="${y + 4}" width="48" height="8" rx="1.2"/>${T(21, y + 7.3, [30, 24, 34][i], 1.6, 'v-e')}`).join('') + [38, 56, 74].map((y) => coche(68, y)).join('') + '<rect class="v-plein" x="18" y="88" width="26" height="9" rx="1.4"/>',
   // La ligne qui manque dans la page.
   obligatoires: titre(18, 14, 46) + lignes(18, 28, 56, 48) + lignes(18, 40, 52, 58) + main(24, 65, 9.5, 'manque') + trait('M17 62C15 52.5 34 51 50 51.5 68 52 75 56 73 62 71 69.5 50 71 36 70.5 24 70 18 68 17.300 60.5') + lignes(18, 80, 44, 54, 30),
+  // La page relue ligne à ligne : tout y est, sauf une mention.
+  mentions: titre(18, 14, 46) + [30, 46, 62, 78].map((y, i) => T(18, y, [24, 18, 28, 21][i], 2.4, 'v-h') + T(18, y + 5.4, [40, 36, 30, 42][i])).join('') + coche(66, 33) + coche(66, 49) + trait('M65.500 63.500l8 8') + trait('M73.500 63.500l-8 8') + coche(66, 81) + lignes(18, 96, 34),
   // Trois statuts, trois pages.
   exemples: `${[['EI', 14], ['Asso', 37], ['SASU', 60]].map(([nom, y]) => `${mot(18, y + 10, 9.5, nom)}${lignes(46, y + 2, 30, 22, 27)}<path class="v-regle" d="M18 ${y + 17}h58"/>`).join('')}${lignes(18, 86, 38, 30)}${coche(66, 89, 1.2)}`,
   // Une adresse, comme sur une enveloppe.

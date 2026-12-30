@@ -19,6 +19,7 @@ const EXTRAITS = {
   'regles.html': ['<img src="chantier.jpg"', ' ', 'alt="…"', '>'],
   'etude-sites-artisans.html': ['Conformément à l’article ', '6', '1-1', ' de la loi n° 2004-575'],
   'generateur-mentions-legales.html': ['Directeur de la publication : ', '[votre nom]', 'Camille Durand', ''],
+  'verifier-mentions-legales.html': ['Ce site est hébergé par ', ' ', 'le nom ?', ''],
   'adresse-hebergeur-mentions-legales.html': ['Ce site est hébergé par ', 'OVH', 'OVH SAS, 59100 Roubaix', ''],
   'mentions-legales-obligatoires.html': ['Conformément à l’article ', '6', '1-1', ' de la loi n° 2004-575'],
   'bandeau-cookies-obligatoire.html': ['En continuant, vous ', 'acceptez', 'choisissez', ' les cookies.'],

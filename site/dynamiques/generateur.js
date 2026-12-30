@@ -11,13 +11,13 @@ const FAQ = [
 ];
 
 export default () => ({
-  chemin: 'generateur-mentions-legales.html', langue: 'fr', type: 'WebApplication', publie: '2026-12-29', modifie: '2026-12-29', nomCourt: 'Générateur', scripts: ['controle.js', 'generateur.js'],
+  chemin: 'generateur-mentions-legales.html', langue: 'fr', type: 'WebApplication', publie: '2026-12-29', modifie: '2026-12-30', nomCourt: 'Générateur', scripts: ['controle.js', 'generateur.js'],
   titre: 'Générateur de mentions légales gratuit, à jour de la loi SREN',
   description: 'Remplissez, copiez : des mentions légales à jour de l’article 1-1 de la LCEN. SIRET vérifié, adresse de l’hébergeur déjà remplie. Gratuit, sans compte.',
   h1: 'Générez vos mentions légales',
   chapo: 'Le texte suit l’article 1-1 de la LCEN, en vigueur depuis mai 2024. Votre SIRET est vérifié, l’adresse de votre hébergeur est déjà remplie, et rien ne quitte votre navigateur.',
   schemas: [
-    { '@type': 'WebApplication', '@id': `${SITE}generateur-mentions-legales.html#outil`, name: 'Générateur de mentions légales', url: `${SITE}generateur-mentions-legales.html`, description: 'Génère une page de mentions légales à jour de l’article 1-1 de la LCEN, avec vérification du SIRET et coordonnées de l’hébergeur.', applicationCategory: 'BusinessApplication', operatingSystem: 'Navigateur', isAccessibleForFree: true, inLanguage: 'fr', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: EDITEUR, dateModified: '2026-12-29' },
+    { '@type': 'WebApplication', '@id': `${SITE}generateur-mentions-legales.html#outil`, name: 'Générateur de mentions légales', url: `${SITE}generateur-mentions-legales.html`, description: 'Génère une page de mentions légales à jour de l’article 1-1 de la LCEN, avec vérification du SIRET et coordonnées de l’hébergeur.', applicationCategory: 'BusinessApplication', operatingSystem: 'Navigateur', isAccessibleForFree: true, inLanguage: 'fr', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: EDITEUR, dateModified: '2026-12-30' },
     { '@type': 'FAQPage', mainEntity: FAQ.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r } })) },
   ],
   corps: `<div class="cadre feuille">
@@ -69,7 +69,7 @@ ${sommaire([['loi', 'Ce que demande la loi'], ['questions', 'Questions fréquent
 <p>Dans <a href="etude-sites-artisans.html">notre étude de {{analyses}} sites</a>, {{partIncompletes}} % des pages de mentions légales oublient au moins une de ces informations, et {{partArticle6}} % de celles qui citent la loi renvoient à l’ancien article.</p>
 <h2 id="questions">Questions fréquentes</h2>
 ${FAQ.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('\n')}
-<p>Pour aller plus loin : la <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F37351">fiche officielle de Service Public Entreprendre</a>, notre <a href="mentions-legales-obligatoires.html">guide des mentions obligatoires</a> et des <a href="exemples-mentions-legales.html">exemples déjà remplis</a>. Cette page est une aide, pas un avis juridique.</p>
+<p>Votre site a déjà une page ? <a href="verifier-mentions-legales.html">Vérifiez vos mentions légales</a> à partir de son adresse. Pour aller plus loin : la <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F37351">fiche officielle de Service Public Entreprendre</a>, notre <a href="mentions-legales-obligatoires.html">guide des mentions obligatoires</a> et des <a href="exemples-mentions-legales.html">exemples déjà remplis</a>. Cette page est une aide, pas un avis juridique.</p>
 </article>
 </div>`,
 });

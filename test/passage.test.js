@@ -34,11 +34,14 @@ test('correction proposée : typographie et téléphone', () => {
 });
 
 test('page en ligne : mentions absentes, sur la même page, illisibles', async () => {
-  const moteur = { controlerTexte: () => ({ problemes: [] }), controlerMentions: (a, m) => [{ regle: m === null ? 'legal/mentions-legales' : 'legal/hebergeur-absent', niveau: 'avertissement', fichier: 'x' }], robotsBloqueTout: () => 0 };
+  const moteur = { controlerTexte: () => ({ problemes: [] }), controlerMentions: (a, m) => [{ regle: m === null ? 'legal/mentions-legales' : 'legal/hebergeur-absent', niveau: 'avertissement', fichier: 'x' }], robotsBloqueTout: () => 0, parleDeMentions: (_, url) => !url.includes('ailleurs') };
   const relire = (lien, lirePage) => relirePageEnLigne('https://a.fr/', lirePage || (async (url) => ({ url, html: '<p>', robots: null })), { ...moteur, lienMentions: () => lien }, async () => { throw new Error('panne'); });
   assert.equal((await relire(null)).problemes[0].regle, 'legal/mentions-legales');
   assert.equal((await relire('https://a.fr/#mentions')).problemes[0].fichier, 'https://a.fr/');
   assert.equal((await relire('https://a.fr/mentions')).problemes[0].fichier, 'https://a.fr/mentions');
+  const ailleurs = await relire('https://ailleurs.fr/');
+  assert.equal(ailleurs.problemes.length, 0, 'une page qui n’est pas une page de mentions n’est pas jugée');
+  assert.match(ailleurs.note, /mène à une page qui n’y ressemble pas : ailleurs\.fr/);
   const illisible = await relire('https://a.fr/mentions', async (url) => { if (url.endsWith('mentions')) throw new Error('Le site met trop de temps à répondre.'); return { url, html: '<p>', robots: 'x' }; });
   assert.match(illisible.note, /^Les liens de la page n’ont pas pu être vérifiés/);
   assert.match(illisible.note, /n’a pas pu être lue \(le site met trop de temps à répondre\)/);
