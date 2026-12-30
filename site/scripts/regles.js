@@ -2,6 +2,7 @@
 const nu = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const fiches = [...document.querySelectorAll('.regle')].map((noeud) => ({ noeud, texte: nu(noeud.textContent), niveau: noeud.dataset.niveau }));
 const familles = [...document.querySelectorAll('.famille')];
+const entrees = new Map([...document.querySelectorAll('[data-famille]')].map((li) => [li.dataset.famille, li]));
 const champ = document.getElementById('filtre');
 const boutons = [...document.querySelectorAll('[data-filtre]')];
 const compte = document.getElementById('compte');
@@ -17,7 +18,12 @@ function filtrer() {
     f.noeud.hidden = !visible;
     n += visible;
   }
-  for (const f of familles) f.hidden = !f.querySelector('.regle:not([hidden])');
+  for (const f of familles) {
+    const reste = f.querySelectorAll('.regle:not([hidden])').length;
+    f.hidden = !reste;
+    entrees.get(f.id).hidden = !reste;
+    entrees.get(f.id).querySelector('span').textContent = reste;
+  }
   compte.textContent = n === fiches.length ? depart : n ? `${n} règle${n > 1 ? 's' : ''} sur ${fiches.length}.` : 'Aucune règle ne correspond. Essayez un autre mot.';
 }
 champ.addEventListener('input', filtrer);

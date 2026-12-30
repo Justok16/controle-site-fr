@@ -3,6 +3,7 @@
 ## Non publié
 
 - Version en ligne et serveur pour assistants IA : un guide ou un générateur de mentions légales n’est plus pris pour les mentions légales du site. Trouvé en relisant notre propre site.
+- Site : la page des contrôles a un sommaire par famille, qui suit la recherche. Sur téléphone, l’adresse à donner à un assistant IA n’est plus coupée.
 
 ## 0.15.0 — 30 décembre 2026
 

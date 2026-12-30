@@ -191,6 +191,8 @@ pre.sortie { white-space: pre-wrap; overflow-wrap: anywhere; }
 .commande button { border: 0; border-left: 1px solid rgb(255 255 255 / .2); background: transparent; color: #fff; font: 600 .95rem/1 var(--texte); padding: 0 1.1rem; cursor: pointer; min-width: 5.5rem; }
 .commande button:hover { background: rgb(255 255 255 / .12); }
 .commande code span { white-space: nowrap; }
+@media (max-width: 26rem) { .commande.adresse pre { padding-inline: .9rem; font-size: .9em; } }
+@media (max-width: 21.5rem) { .commande.adresse code span { white-space: normal; } }
 @media (max-width: 21rem) { .commande code span { white-space: inherit; } }
 /* Sur un petit téléphone, le bouton passe dessous : la commande garde toute la largeur. */
 @media (max-width: 30rem) {
@@ -571,6 +573,18 @@ form.adresse label { color: #fff; }
 @media (min-width: 62rem) { .regle { grid-template-columns: minmax(0, 1fr) 15rem; } }
 .famille > h2 { font-size: clamp(1.9rem, 1.5rem + 1.7vw, 2.8rem); margin: 3.25rem 0 1.25rem; }
 .feuille > .famille:first-child > h2 { margin-top: 0; }
+.famille { scroll-margin-top: 0; }
+.index-familles { margin: 1.75rem 0 0; scroll-margin-top: 1.5rem; }
+.index-familles ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: clamp(1.25rem, 4vw, 3rem); }
+.index-familles li { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; margin: 0; border-bottom: 1px solid var(--trait); break-inside: avoid; }
+.index-familles li[hidden] { display: none; }
+.index-familles a { flex: 1; padding: .65rem 0; line-height: 1.3; font-weight: 600; text-decoration: none; }
+.index-familles a:hover { text-decoration: underline; }
+.index-familles span { color: var(--encre-douce); font-variant-numeric: tabular-nums; }
+.retour { margin: 0; padding-top: 1rem; border-top: 1px solid var(--trait); }
+@media (max-width: 26rem) { .index-familles span { display: none; } }
+@media (max-width: 22rem) { .index-familles ul { columns: 1; } }
+@media (min-width: 52rem) { .index-familles ul { columns: 3; } }
 
 
 /* Petits outils */
@@ -693,7 +707,7 @@ button.lien { background: none; border: 0; padding: .5rem .9rem .5rem 0; color: 
 @media print {
   .a-imprimer { display: block; margin-top: 1.5rem; }
   body { background: #fff; color: #000; font-size: 11pt; }
-  .bandeau, .pied, .actions, .filtres, .outils-rapport, .partie, .sommaire, .appel, .fin, .legende, .choix-en-cours { display: none !important; }
+  .bandeau, .pied, .actions, .filtres, .retour, .outils-rapport, .partie, .sommaire, .appel, .fin, .legende, .choix-en-cours { display: none !important; }
   .planche { grid-template-columns: repeat(7, 1fr); gap: .8rem; font-size: 8pt; }
   .planche li { break-inside: avoid; }
   .papier { box-shadow: none; border: 1px solid #aaa; }

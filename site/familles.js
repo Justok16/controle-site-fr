@@ -14,3 +14,8 @@ export const FAMILLES = [
   { id: 'brouillon', vedette: 'brouillon/texte-oublie', nom: 'Brouillon', en: 'Leftovers', accueil: 'Faux texte, notes de travail, adresses d’exemple.' },
   { id: 'orthographe', vedette: 'orthographe/mot-inconnu', nom: 'Orthographe', en: 'Spelling', accueil: 'Mots absents du dictionnaire, en ligne de commande.' },
 ];
+
+/** Le sommaire de la page des règles : chaque famille et son nombre de règles. */
+export const sommaireFamilles = (regles, langue = 'fr') => `<nav class="index-familles" id="familles" aria-label="${langue === 'fr' ? 'Familles de contrôles' : 'Families of checks'}"><ul>
+${FAMILLES.map((f) => `<li data-famille="${f.id}"><a href="#${f.id}">${langue === 'fr' ? f.nom : f.en}</a> <span>${Object.keys(regles).filter((id) => id.startsWith(`${f.id}/`)).length}</span></li>`).join('\n')}
+</ul></nav>`;

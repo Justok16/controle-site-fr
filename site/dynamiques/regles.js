@@ -1,6 +1,6 @@
 import { echapper, nombre, pourCent } from '../gabarit.js';
 import { ancre } from '../../src/catalogue.js';
-import { FAMILLES } from '../familles.js';
+import { FAMILLES, sommaireFamilles } from '../familles.js';
 import { morceaux } from '../scripts/communs/texte.js';
 
 const NIVEAUX = { alerte: 'Alerte', avertissement: 'Attention', info: 'Conseil' };
@@ -35,7 +35,7 @@ ${r.ref ? `<p>${/^WCAG/.test(r.ref) ? `<a href="https://www.w3.org/Translations/
 </article>`;
   };
   return {
-    chemin: 'regles.html', langue: 'fr', type: 'Article', publie: '2026-12-29', modifie: '2026-12-29', nomCourt: 'Les règles',
+    chemin: 'regles.html', langue: 'fr', type: 'Article', publie: '2026-12-29', modifie: '2026-12-30', nomCourt: 'Les contrôles',
     traductions: { fr: 'regles.html', en: 'en/rules.html' }, scripts: ['regles.js'],
     titre: `Les ${nbControles} erreurs à chercher sur un site, et leur correction`,
     description: `Accessibilité, mentions légales, liens, images, référencement, typographie : ${nbControles} erreurs de site expliquées, avec le code corrigé et leur fréquence réelle.`,
@@ -49,9 +49,11 @@ ${r.ref ? `<p>${/^WCAG/.test(r.ref) ? `<a href="https://www.w3.org/Translations/
   </div>
 </div>
 <p class="discret" id="compte" aria-live="polite">${Object.values(regles).filter((r) => r.niveau === 'alerte').length} alertes à corriger avant la mise en ligne, ${Object.values(regles).filter((r) => r.niveau === 'avertissement').length} points d’attention, ${Object.values(regles).filter((r) => r.niveau === 'info').length} conseils.</p>
+${sommaireFamilles(regles)}
 ${FAMILLES.map((f) => `<section class="famille" id="${f.id}">
 <h2>${f.nom}</h2>
 ${Object.entries(regles).filter(([id]) => id.startsWith(`${f.id}/`)).map(fiche).join('\n')}
+<p class="retour"><a href="#familles">Revenir aux familles</a></p>
 </section>`).join('\n')}
 </div>`,
   };
