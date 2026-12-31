@@ -32,7 +32,7 @@ export const RAYONS = [
 ];
 
 const TOUS = RAYONS.flatMap((r) => r.liens);
-const EN_ANGLAIS = { 'en/rules.html': 'regles', 'en/study.html': 'etude', 'en/french-legal-notice.html': 'obligatoires' };
+const EN_ANGLAIS = { 'en/index.html': 'typographie', 'en/rules.html': 'regles', 'en/study.html': 'etude', 'en/french-legal-notice.html': 'obligatoires' };
 export const guide = (page) => TOUS.find((g) => g.page === page);
 export const dessinDe = (page) => guide(page)?.dessin || EN_ANGLAIS[page];
 
