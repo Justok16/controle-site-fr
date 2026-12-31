@@ -5,7 +5,7 @@
  "h1": "Ship French websites without embarrassing mistakes",
  "chapo": "A free, open-source checker for websites written in French. {{nbControles}} checks find broken links, leftover placeholder text, missing legal notices, mistyped SIRET numbers and French typography errors, with the exact line and the fix.",
  "publie": "2026-12-09",
- "modifie": "2026-12-30",
+ "modifie": "2026-12-31",
  "type": "WebPage",
  "nomCourt": "Overview",
  "traductions": {
@@ -17,7 +17,13 @@
 <h2>Run it</h2>
 <div class="commande"><pre><code>npx controle-site-fr public/</code></pre><button type="button" data-copier="npx controle-site-fr public/">Copy</button></div>
 <p>Node.js 22 or later. No configuration needed. Exit code <code>1</code> when an error remains, so it can block a deployment.</p>
-<p>Prefer a browser? The <a href="../" hreflang="fr">online checker</a> (in French) checks a public address, or a folder that never leaves your computer.</p>
+<p>Prefer a browser? The <a href="../" hreflang="fr">online checker</a> (in French) checks a public address, or a folder that never leaves your computer. The report opens the real page, circles every mistake and explains the fix in the margin.</p>
+<picture class="copie-image">
+    <source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="../apercus/copie-telephone-sombre.webp" width="350" height="632">
+    <source media="(max-width: 40rem)" srcset="../apercus/copie-telephone.webp" width="350" height="632">
+    <source media="(prefers-color-scheme: dark)" srcset="../apercus/copie-sombre.webp" width="1160" height="666">
+    <img src="../apercus/copie.webp" width="1160" height="666" loading="lazy" decoding="async" alt="Report on a sample carpenter’s website: the home page with numbered mistakes circled in pencil, and handwritten notes in French in the margin.">
+</picture>
 
 <h2>What it checks</h2>
 <ul>

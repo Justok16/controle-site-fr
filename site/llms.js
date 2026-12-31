@@ -10,7 +10,7 @@ const NIVEAU = { alerte: 'alerte / error', avertissement: 'attention / warning',
 function entete({ nbRegles, nbEnLigne, nbControles, version }) {
   return `# controle-site-fr
 
-> Free, open-source (MIT) quality checker for websites written in French. ${nbControles} checks (${nbRegles} rules on the page code, ${nbEnLigne} checks on the live site and its server). It reads a whole site from one address: broken links (internal and external), leftover placeholder text, French legal notice ("mentions légales", LCEN article 1-1), SIREN/SIRET checksums, cookies without consent, accessibility (WCAG 2.2), SEO and French typography, each with the exact line and the fix. Runs in the browser, as a CLI (\`npx controle-site-fr <folder>\`) and in CI (GitHub Actions, GitLab, Jenkins, Azure DevOps). Version ${version}.
+> Free, open-source (MIT) quality checker for websites written in French. ${nbControles} checks (${nbRegles} rules on the page code, ${nbEnLigne} checks on the live site and its server). It reads a whole site from one address: broken links (internal and external), leftover placeholder text, French legal notice ("mentions légales", LCEN article 1-1), SIREN/SIRET checksums, cookies without consent, accessibility (WCAG 2.2), SEO and French typography, each with the exact line and the fix. The online report opens the real page and circles every mistake. Runs in the browser, as a CLI (\`npx controle-site-fr <folder>\`) and in CI (GitHub Actions, GitLab, Jenkins, Azure DevOps). Version ${version}.
 `;
 }
 
