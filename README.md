@@ -12,9 +12,9 @@ Une commande, zéro réglage : l'outil lit toutes les pages HTML d'un dossier et
 
 [![Page d'accueil de la version en ligne : une copie corrigée au crayon rouge](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site.dig16.fr/)
 
-Le rapport montre chaque page en miniature, avec un trait de crayon à la hauteur de chaque faute :
+Le rapport montre la vraie page, chaque faute entourée au crayon, avec un mot dans la marge pour la corriger :
 
-![Rapport d'un site d'essai : sept pages en miniature, puis le bilan point par point](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
+![Rapport d'un site d'essai : la page d'accueil corrigée au crayon rouge, avec les annotations dans la marge](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
 
 À lire aussi : [les 72 règles expliquées](https://controle-site.dig16.fr/regles), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site.dig16.fr/etude-sites-artisans), le [générateur de mentions légales](https://controle-site.dig16.fr/generateur-mentions-legales), des [exemples de mentions légales](https://controle-site.dig16.fr/exemples-mentions-legales), les [adresses d'hébergeurs](https://controle-site.dig16.fr/adresse-hebergeur-mentions-legales), [comment vérifier son code HTML sans le validateur du W3C](https://controle-site.dig16.fr/verifier-code-html) et [quel outil gratuit teste quoi](https://controle-site.dig16.fr/outils-gratuits-tester-site).
 
@@ -279,7 +279,7 @@ Les types TypeScript sont fournis : l'éditeur complète les noms et signale les
 
 ## Qualité du projet
 
-Plus de 140 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 22 à 26. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard. Le site public est relu par l'outil lui-même, par le validateur HTML du W3C et par [axe-core](https://github.com/dequelabs/axe-core), page par page, dans un vrai navigateur (`interface/`).
+Plus de 150 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 22 à 26. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard. Le site public est relu par l'outil lui-même, par le validateur HTML du W3C et par [axe-core](https://github.com/dequelabs/axe-core), page par page, dans un vrai navigateur (`interface/`).
 
 ## Contribuer
 

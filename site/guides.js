@@ -34,6 +34,8 @@ export const RAYONS = [
 const TOUS = RAYONS.flatMap((r) => r.liens);
 const EN_ANGLAIS = { 'en/index.html': 'typographie', 'en/rules.html': 'regles', 'en/study.html': 'etude', 'en/french-legal-notice.html': 'obligatoires' };
 export const guide = (page) => TOUS.find((g) => g.page === page);
+/** Les outils qui répondent à une seule question : le menu, le pied de page et l'accueil. */
+export const OUTILS = ['verifier-liens-casses.html', 'verifier-mentions-legales.html', 'generateur-mentions-legales.html', 'tester-accessibilite-site.html', 'verifier-siret.html', 'corriger-typographie.html'].map(guide);
 export const dessinDe = (page) => guide(page)?.dessin || EN_ANGLAIS[page];
 
 /** Une ligne de la liste : le dessin, le titre, une phrase. Toute la ligne se touche. */

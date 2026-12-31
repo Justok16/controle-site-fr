@@ -31,10 +31,11 @@ try {
   await onglet.addStyleTag({ content: '.terminal{border-radius:0!important;border:0!important}.terminal button{visibility:hidden}' });
   await onglet.locator('.terminal').screenshot({ path: path.join(docs, 'demo.png') });
 
-  await onglet.setViewportSize({ width: 1280, height: 1250 });
+  await onglet.setViewportSize({ width: 1280, height: 1180 });
   await onglet.locator('button', { hasText: 'Ouvrir ce rapport' }).click();
   await onglet.locator('.constats').waitFor();
   await onglet.evaluate(() => window.scrollTo({ top: document.querySelector('#resultat').getBoundingClientRect().top + window.scrollY, behavior: 'instant' }));
+  await onglet.locator('.copie.prete').waitFor();
   await onglet.waitForTimeout(2500);
   await onglet.screenshot({ path: path.join(docs, 'rapport-en-ligne.png') });
 } finally {

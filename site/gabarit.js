@@ -2,7 +2,7 @@
 // Une correction ici vaut pour toutes les pages.
 import { parse } from 'node-html-parser';
 import { PREUVE_GOOGLE, SITE, adressePublique as adresse } from '../src/adresse.js';
-import { dessinDe, aLireEnsuite } from './guides.js';
+import { OUTILS, aLireEnsuite, dessinDe } from './guides.js';
 import { vignette } from './vignettes.js';
 
 export { SITE };
@@ -10,7 +10,7 @@ export const DEPOT = 'https://github.com/Justok16/controle-site-fr';
 export const EDITEUR = { '@type': 'Organization', '@id': 'https://dig16.fr/#organisation', name: 'DIG16', url: 'https://dig16.fr/' };
 
 const MENU = {
-  fr: [['./', 'Contrôler un site'], ['verifier-liens-casses.html', 'Liens cassés'], ['generateur-mentions-legales.html', 'Mentions légales'], ['verifier-siret.html', 'SIRET'], ['guides.html', 'Guides'], ['regles.html', 'Les contrôles'], ['etude-sites-artisans.html', 'L’étude']],
+  fr: [['./', 'Contrôler un site'], ['Outils', [...OUTILS.map((o) => [o.page, o.nom]), ['assistants-ia.html', 'Depuis Claude, ChatGPT ou Mistral']]], ['guides.html', 'Guides'], ['regles.html', 'Les contrôles'], ['etude-sites-artisans.html', 'L’étude']],
   en: [['en/', 'Overview'], ['en/rules.html', 'Rules'], ['en/study.html', 'Study'], ['en/french-legal-notice.html', 'Legal notice']],
 };
 
@@ -50,6 +50,7 @@ export function gabarit(page, infos) {
   const autreLangue = fr ? { href: traductions ? lien(traductions.en.replace(/index\.html$/, '')) : lien('en/'), hreflang: 'en', nom: 'English' } : { href: traductions && traductions.fr !== 'index.html' ? lien(traductions.fr) : racine, hreflang: 'fr', nom: 'Français' };
   const dessin = dessinDe(chemin);
   const actif = (cible) => adresse(cible === './' ? 'index.html' : cible) === url;
+  const entree = ([c, n]) => `<li><a href="${lien(c)}"${actif(c === 'en/' ? 'en/index.html' : c) ? ' aria-current="page"' : ''}>${n}</a></li>`;
 
   // email_off : sinon Cloudflare remplace les adresses e-mail des modèles à recopier par « [email protected] ».
   return `<!doctype html>
@@ -86,7 +87,9 @@ ${graphe.length ? `<script type="application/ld+json">${JSON.stringify({ '@conte
     <button type="button" class="bouton-menu" id="bouton-menu" aria-expanded="false" aria-controls="menu">Menu</button>
     <nav id="menu" class="menu" aria-label="${fr ? 'Menu principal' : 'Main menu'}">
       <ul>
-        ${MENU[langue].map(([c, n]) => `<li><a href="${lien(c)}"${actif(c === 'en/' ? 'en/index.html' : c) ? ' aria-current="page"' : ''}>${n}</a></li>`).join('\n        ')}
+        ${MENU[langue].map(([c, n]) => (Array.isArray(n)
+    ? `<li class="tiroir"><details><summary${n.some(([p]) => actif(p)) ? ' class="ici"' : ''}>${c}</summary><ul>${n.map(entree).join('')}</ul></details></li>`
+    : entree([c, n]))).join('\n        ')}
         <li class="langue"><a href="${autreLangue.href}" hreflang="${autreLangue.hreflang}" lang="${autreLangue.hreflang}">${autreLangue.nom}</a></li>
       </ul>
     </nav>
@@ -111,7 +114,7 @@ ${fr ? aLireEnsuite(chemin) : ''}
       <p>${fr ? 'Publié par <a href="https://dig16.fr/">DIG16, création de sites internet pour artisans en Charente</a>.' : 'Published by <a href="https://dig16.fr/" hreflang="fr">DIG16</a>, a web studio for tradespeople in Charente, France.'}</p>
     </div>
     ${(fr ? [
-      ['Outils', [['./', 'Contrôler un site'], ['verifier-liens-casses.html', 'Trouver les liens cassés'], ['verifier-mentions-legales.html', 'Vérifier ses mentions légales'], ['generateur-mentions-legales.html', 'Générer ses mentions légales'], ['tester-accessibilite-site.html', 'Tester l’accessibilité'], ['verifier-siret.html', 'Vérifier un SIRET'], ['corriger-typographie.html', 'Corriger la typographie'], ['assistants-ia.html', 'Depuis Claude ou ChatGPT']]],
+      ['Outils', [['./', 'Contrôler un site'], ...OUTILS.map((o) => [o.page, o.nom]), ['assistants-ia.html', 'Depuis Claude ou ChatGPT']]],
       ['Guides', [['checklist-mise-en-ligne.html', 'Liste avant mise en ligne'], ['mentions-legales-obligatoires.html', 'Mentions légales obligatoires'], ['exemples-mentions-legales.html', 'Exemples de mentions légales'], ['adresse-hebergeur-mentions-legales.html', 'Adresse de l’hébergeur'], ['bandeau-cookies-obligatoire.html', 'Bandeau cookies'], ['texte-alternatif-image.html', 'Texte alternatif'], ['espace-insecable.html', 'Espace insécable'], ['outils-gratuits-tester-site.html', 'Outils gratuits de test'], ['verifier-code-html.html', 'Vérifier son code HTML']]],
       ['Projet', [['regles.html', `Les ${infos.nbControles} contrôles`], ['etude-sites-artisans.html', 'L’étude 2026'], [DEPOT, 'Code source'], ['https://www.npmjs.com/package/controle-site-fr', 'Paquet npm'], [`${DEPOT}/issues`, 'Signaler une erreur'], ['mentions-legales.html', 'Mentions légales']]],
     ] : [

@@ -18,7 +18,8 @@ import { enClair, SITE } from '../site/gabarit.js';
 import { EXEMPLES } from '../site/dynamiques/exemples-mentions.js';
 import { enHtml, mentions } from '../site/scripts/communs/mentions.js';
 import { morceaux } from '../site/scripts/communs/texte.js';
-import { empreinteImage, nomImage } from '../scripts/apercus.mjs';
+import { empreinteCopie, empreinteImage, nomImage } from '../scripts/apercus.mjs';
+import { COPIES } from '../site/vitrine.js';
 
 const racine = fileURLToPath(new URL('../', import.meta.url));
 const lire = (...p) => fs.readFileSync(path.join(racine, ...p), 'utf8');
@@ -109,6 +110,9 @@ test('site : une image de partage à jour par page (sinon : node scripts/apercus
     assert.ok(parse(html.get(page.chemin)).querySelector('meta[property="og:image"]').getAttribute('content').endsWith(`/apercus/${nomImage(page.chemin)}.png`));
     assert.equal(empreintes[page.chemin], empreinteImage(page), page.chemin);
   }
+  // L'accueil montre une photo du vrai rapport : elle suit le code qui la dessine.
+  assert.equal(empreintes.copie, empreinteCopie(), 'photo du rapport en retard');
+  for (const { fichier } of COPIES) assert.ok(fs.existsSync(path.join(sortie, 'apercus', fichier)), fichier);
 });
 
 test('règles : chacune est expliquée, rangée dans une famille, et a son ancre sur le site', () => {

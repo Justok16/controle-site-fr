@@ -3,12 +3,15 @@
 // site/apercus.json garde l'empreinte de ce qui est dessiné ; un test signale une image en retard.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { construire } from '../site/construire.js';
+import { entetesDe } from '../site/entetes.js';
 import { LOGO, enClair, sansBalises } from '../site/gabarit.js';
+import { COPIES } from '../site/vitrine.js';
 
 const racine = fileURLToPath(new URL('../', import.meta.url));
 export const nomImage = (chemin) => chemin.replace(/\.html$/, '').replace(/\//g, '-');
@@ -37,6 +40,56 @@ const EXTRAITS = {
   'en/rules.html': ['<img src="chantier.jpg"', ' ', 'alt="…"', '>'],
   'en/study.html': ['Conformément à l’article ', '6', '1-1', ' de la loi n° 2004-575'],
 };
+/** Le rapport d'exemple, ouvert pour de vrai dans le site fabriqué : la page corrigée de l'accueil. */
+async function photographier(navigateur, dossier, sortie) {
+  const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2' };
+  const serveur = http.createServer((q, r) => {
+    const { pathname } = new URL(q.url, 'http://x');
+    const fichier = path.join(dossier, pathname === '/' ? 'index.html' : path.extname(pathname) ? pathname : `${pathname}.html`);
+    for (const [nom, valeur] of Object.entries(entetesDe(pathname))) r.setHeader(nom, valeur);
+    if (!fs.existsSync(fichier)) { r.statusCode = 404; r.end(); return; }
+    r.setHeader('content-type', TYPES[fichier.split('.').pop()] || 'application/octet-stream');
+    r.end(fs.readFileSync(fichier));
+  });
+  await new Promise((pret) => serveur.listen(0, '127.0.0.1', pret));
+  for (const { fichier, sombre, telephone, largeur, hauteur } of COPIES) {
+    const contexte = await navigateur.newContext({ viewport: telephone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: sombre ? 'dark' : 'light', reducedMotion: 'reduce' });
+    const onglet = await contexte.newPage();
+    await onglet.goto(`http://localhost:${serveur.address().port}/`);
+    await onglet.click('#exemple');
+    await onglet.locator('.copie').scrollIntoViewIfNeeded();
+    await onglet.waitForSelector('.copie.prete');
+    await onglet.waitForTimeout(600);
+    const feuille = onglet.locator('.copie-feuille');
+    const { width, height } = await feuille.boundingBox();
+    if (Math.abs(width - largeur) > 1 || Math.abs(height - hauteur) > 1) throw new Error(`${fichier} mesure ${width} × ${height} : à reporter dans COPIES (site/vitrine.js)`);
+    await onglet.addStyleTag({ content: '.copie-feuille{border-radius:0!important;box-shadow:none!important}' }).catch(() => {});
+    const photo = (await feuille.screenshot()).toString('base64');
+    await contexte.close();
+    // Trois fois plus légère en WebP : c'est le navigateur qui convertit, sans autre outil.
+    const atelier = await navigateur.newPage();
+    const webp = await atelier.evaluate(async (source) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${source}`;
+      await image.decode();
+      const toile = new OffscreenCanvas(image.width, image.height);
+      toile.getContext('2d').drawImage(image, 0, 0);
+      const octets = new Uint8Array(await (await toile.convertToBlob({ type: 'image/webp', quality: 0.88 })).arrayBuffer());
+      return btoa(Array.from(octets, (o) => String.fromCharCode(o)).join(''));
+    }, photo);
+    await atelier.close();
+    fs.writeFileSync(path.join(sortie, fichier), Buffer.from(webp, 'base64'));
+  }
+  serveur.close();
+}
+/** Ce que montre cette photo : une image en retard sur le code est signalée par un test. */
+export const empreinteCopie = () => {
+  const empreinte = crypto.createHash('sha256');
+  for (const f of ['exemple.js', 'annotations.js', 'copie.js', 'reperer.js', 'vraie-page.js']) empreinte.update(fs.readFileSync(path.join(racine, 'site/scripts/communs', f)));
+  for (const regle of fs.readFileSync(path.join(racine, 'site/style.css'), 'utf8').match(/^ *\.copie.*$/gm)) empreinte.update(regle);
+  return empreinte.digest('hex').slice(0, 12);
+};
+
 const html = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const STYLE = `
@@ -87,6 +140,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await onglet.screenshot({ path: path.join(sortie, `${nomImage(page.chemin)}.png`) });
     empreintes[page.chemin] = empreinteImage(page);
   }
+  await photographier(navigateur, temporaire, sortie);
+  empreintes.copie = empreinteCopie();
   await onglet.setViewportSize({ width: 180, height: 180 });
   await montrer(fs.readFileSync(path.join(racine, 'site/public/icone.svg'), 'utf8').replace('<svg', '<svg width="180" height="180"'), 'body{margin:0;background:#1b45a0}svg{display:block}');
   await onglet.screenshot({ path: path.join(racine, 'site/public/icone-180.png') });

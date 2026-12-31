@@ -14,9 +14,9 @@ It is built for small business websites â€” craftspeople, shops, associations â€
 
 [![Online version home page: a proof sheet corrected in red pencil](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site.dig16.fr/)
 
-The report shows every page as a thumbnail, with a pencil mark at the height of each mistake:
+The report shows the real page, with every mistake circled in pencil and a note in the margin on how to fix it:
 
-![Report on a sample site: seven page thumbnails, then a summary by topic](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
+![Report on a sample site: the home page marked in red pencil, with notes in the margin](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
 
 See also [all 72 rules with fixes](https://controle-site.dig16.fr/en/rules) and [what we found on 1,076 real French trade websites](https://controle-site.dig16.fr/en/study).
 
@@ -223,7 +223,7 @@ Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide
 
 ## Project quality
 
-More than 140 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 22 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
+More than 150 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 22 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
 
 ## Contributing
 

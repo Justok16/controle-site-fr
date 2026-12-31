@@ -3,11 +3,11 @@ import { SERVICE } from '../../src/adresse.js';
 import { EPREUVE } from './epreuve.js';
 import { FAMILLES } from '../familles.js';
 import { morceaux } from '../scripts/communs/texte.js';
-import { vitrine } from '../vitrine.js';
-import { guide, ligneGuide } from '../guides.js';
+import { COPIES, vitrine } from '../vitrine.js';
+import { OUTILS, guide, ligneGuide } from '../guides.js';
 
 /** Les guides montrés sur l'accueil : les questions les plus fréquentes. */
-const A_LA_UNE = ['generateur-mentions-legales.html', 'checklist-mise-en-ligne.html', 'bandeau-cookies-obligatoire.html', 'exemples-mentions-legales.html', 'verifier-code-html.html', 'espace-insecable.html'];
+const A_LA_UNE = ['mentions-legales-obligatoires.html', 'checklist-mise-en-ligne.html', 'bandeau-cookies-obligatoire.html', 'exemples-mentions-legales.html', 'verifier-code-html.html', 'espace-insecable.html'];
 
 const enHtml = (t) => morceaux(t).map((m) => (m.code ? `<code>${echapper(m.texte)}</code>` : echapper(m.texte))).join('');
 const enCode = (t) => echapper(t).replace(/&nbsp;/g, '&amp;nbsp;');
@@ -15,7 +15,7 @@ const enCode = (t) => echapper(t).replace(/&nbsp;/g, '&amp;nbsp;');
 const FAQ = [
   ['Qu’est-ce que controle-site-fr ?', 'controle-site-fr est un outil gratuit et libre qui relit un site internet en français. Vous donnez l’adresse : il lit jusqu’à 25 pages, ouvre 220 liens et vérifie {{nbControles}} points, des liens cassés aux mentions légales, du SIRET à l’accessibilité et au référencement. Il montre chaque faute à sa ligne, avec la correction à écrire.'],
   ['Est-ce vraiment gratuit ?', 'Oui. L’outil est un logiciel libre sous licence MIT : aucun compte, aucun essai limité, aucune publicité. Le code est public, vous pouvez le lire, le copier et le modifier.'],
-  ['Mes fichiers sont-ils envoyés quelque part ?', 'Non. Quand vous choisissez un dossier ou collez du code, tout se passe dans votre navigateur. Quand vous donnez une adresse, notre serveur va lire les pages publiques de ce site et ouvre leurs liens. Il ne garde aucune page. L’adresse reste une heure dans le journal technique de l’hébergeur, puis elle est effacée.'],
+  ['Mes fichiers sont-ils envoyés quelque part ?', 'Non. Quand vous choisissez un dossier ou collez du code, tout se passe dans votre navigateur. Quand vous donnez une adresse, notre serveur va lire les pages publiques de ce site et ouvre leurs liens. Il ne garde aucune page. Le rapport affiche ensuite la page relue : votre navigateur charge ses images et ses styles, mais aucun de ses scripts ne se lance. L’adresse reste une heure dans le journal technique de l’hébergeur, puis elle est effacée.'],
   ['Pour quels sites ?', 'Tous les sites en français, quel que soit l’outil de création : WordPress, Wix, Jimdo, Webflow ou un site écrit à la main. L’adresse du site suffit : l’outil trouve les pages tout seul, en suivant les liens et le plan du site. Un site pas encore en ligne se relit avec son dossier.'],
   ['Combien de temps faut-il ?', 'Une dizaine de secondes pour un petit site, une minute au plus. Les pages s’affichent au fur et à mesure, et vous pouvez arrêter quand vous voulez.'],
   ['Que veut dire « alerte » ?', 'Une alerte se corrige avant la mise en ligne : lien cassé, image sans description, faux texte oublié. Un point « à vérifier » mérite un regard. Un conseil améliore le site, sans urgence.'],
@@ -34,7 +34,7 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
     [pourCent(t.nonCliquable, t.avecNumero), 'des sites qui affichent un numéro de téléphone ne le rendent pas cliquable', 'Sur un téléphone, il faut le recopier.'],
   ];
   return {
-    chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2026-12-30', nomCourt: 'Accueil',
+    chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2026-12-31', nomCourt: 'Accueil',
     traductions: { fr: 'index.html', en: 'en/index.html' }, scripts: ['accueil.js'], moteur: 'controle.js',
     titre: 'Tester son site internet gratuitement | controle-site-fr',
     description: 'Audit gratuit et sans compte : collez l’adresse, corrigez liens cassés, textes oubliés, mentions légales, accessibilité et référencement.',
@@ -82,11 +82,18 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
 
 <section class="partie vitrine">
   <div class="cadre vitrine-tete">
-    <h2>Tout votre site, étalé sur la table</h2>
+    <h2>Votre vraie page, corrigée dans la marge</h2>
     <div>
-      <p class="intro">Chaque page devient un feuillet, dessiné d’après ses vrais titres et ses vraies images. Le crayon passe à la hauteur de chaque faute. Ici, le site d’essai d’une menuiserie : ${v.alertes} alertes, ${v.attention} points à vérifier, ${v.conseils} conseils.</p>
+      <p class="intro">Le rapport montre votre site tel qu’il est, avec chaque faute entourée et un mot pour la corriger. Ici, le site d’essai d’une menuiserie : ${v.alertes} alertes, ${v.attention} points à vérifier, ${v.conseils} conseils.</p>
       <p><button type="button" class="bouton plein" data-exemple>Ouvrir ce rapport</button></p>
     </div>
+  </div>
+  <div class="cadre">
+    <picture class="copie-image">
+      ${COPIES.map(({ fichier, media, largeur, hauteur }) => `<source media="${media}" srcset="apercus/${fichier}" width="${largeur}" height="${hauteur}">`).join('')}
+      <img src="apercus/${COPIES[COPIES.length - 1].fichier}" width="${COPIES[COPIES.length - 1].largeur}" height="${COPIES[COPIES.length - 1].hauteur}" loading="lazy" decoding="async" alt="La page d’accueil de la Menuiserie Durand dans le rapport : six fautes entourées et numérotées. Dans la marge, en écriture d’école : image sans description, image introuvable, taille à indiquer, espace oubliée, texte de brouillon, lien cassé.">
+    </picture>
+    <h3 class="etal-titre">Et toutes les pages, étalées sur la table</h3>
   </div>
   <ul class="etal" tabindex="0" aria-label="Les ${v.pages} pages du site d’essai">
     ${v.feuillets.join('\n    ')}
@@ -99,6 +106,16 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
 </section>
 
 <section class="partie blanche">
+  <div class="cadre">
+    <h2>Une seule question ? Un seul outil</h2>
+    <p class="intro">Les mêmes contrôles, un par un. Gratuits, sans compte, avec la réponse tout de suite.</p>
+    <ul class="guides">
+      ${OUTILS.map((o) => ligneGuide(o)).join('\n      ')}
+    </ul>
+  </div>
+</section>
+
+<section class="partie">
   <div class="cadre deux">
     <div>
       <h2>Ce qui manque sur ${nombre(n)} vrais sites d’artisans</h2>
@@ -111,7 +128,7 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
   </div>
 </section>
 
-<section class="partie">
+<section class="partie blanche">
   <div class="cadre">
     <h2>${nbControles} points relus, de la virgule à la loi</h2>
     <p class="intro">Chaque signalement dit pourquoi il compte et comment corriger. Les règles d’accessibilité citent le critère WCAG, les règles légales citent l’article.</p>

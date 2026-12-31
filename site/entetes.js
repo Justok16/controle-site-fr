@@ -12,6 +12,20 @@ export const ENTETES = {
   'X-Frame-Options': 'DENY',
 };
 
+/**
+ * La feuille où s'affiche la page relue (/feuille), dans un cadre du rapport : seulement ses images, ses styles et ses polices.
+ * Aucun script, aucun formulaire, aucun cadre : le site relu ne peut rien exécuter chez nous. Seul notre propre site peut l'encadrer.
+ */
+export const ENTETES_FEUILLE = {
+  ...ENTETES,
+  'Content-Security-Policy': "default-src 'none'; img-src https: http: data: blob:; style-src https: http: blob: 'unsafe-inline'; font-src https: http: data: blob:; base-uri https: http:; form-action 'none'; frame-ancestors 'self'",
+  'Referrer-Policy': 'no-referrer',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'X-Robots-Tag': 'noindex',
+};
+export const FEUILLE = '/feuille';
+export const entetesDe = (chemin) => (chemin.replace(/\.html$/, '') === FEUILLE ? ENTETES_FEUILLE : ENTETES);
+
 const AN = 'public, max-age=31536000, immutable';
 const bloc = (adresse, entetes) => `${adresse}\n${Object.entries(entetes).map(([nom, valeur]) => `  ${nom}: ${valeur}`).join('\n')}\n`;
 
@@ -20,6 +34,8 @@ export const fichierEntetes = () => [
   bloc('/*', ENTETES),
   ...['/*.js', '/*.css', '/polices/*'].map((a) => bloc(a, { 'Cache-Control': AN })),
   ...['/apercus/*', '/icone*'].map((a) => bloc(a, { 'Cache-Control': 'public, max-age=86400' })),
+  // « ! » retire d'abord l'en-tête de toutes les pages : deux politiques de sécurité s'additionneraient.
+  `${FEUILLE}\n${Object.entries(ENTETES_FEUILLE).filter(([nom, valeur]) => ENTETES[nom] !== valeur).map(([nom, valeur]) => `${nom in ENTETES ? `  ! ${nom}\n` : ''}  ${nom}: ${valeur}`).join('\n')}\n`,
   bloc('https://controle-site-fr.pages.dev/*', { 'X-Robots-Tag': 'noindex' }), // l'adresse technique ne double pas la vraie
 ].join('\n');
 

@@ -7,10 +7,11 @@ import { ecranDeLecture, sansRapport, suivreSite } from './communs/lecture.js';
 import { chargerMoteur } from './communs/moteur.js';
 import { fabriquerRapport } from './communs/rapport.js';
 import { relirePageEnLigne } from './communs/relire-adresse.js';
-import { creerReleve, fusionner } from './communs/relire-site.js';
+import { creerReleve, fusionner, nomDePage } from './communs/relire-site.js';
+import { fichiersLocaux } from './communs/vraie-page.js';
 
 const IGNORES = /(^|\/)(node_modules|\.git|\.github|\.vscode)\//;
-const UTILES = /\.(html?|xml|txt|json|png|jpe?g|gif|webp|svg|avif|ico|pdf|css|js)$/i;
+const UTILES = /\.(html?|xml|txt|json|png|jpe?g|gif|webp|svg|avif|ico|pdf|css|js|woff2?|ttf|otf)$/i;
 const FEUILLETS_MAX = 60;
 const $ = (id) => document.getElementById(id);
 const zone = $('resultat');
@@ -92,7 +93,7 @@ async function relireUnePage(adresse) {
   try {
     await chargerMoteur();
     const { sources, ...rapport } = await relirePageEnLigne(adresse, (a) => demander('page', a), ControleSiteFr, (page) => demander('liens', page.url));
-    afficher({ ...rapport, enLigne: true, partage: adressePartagee(adresse, true), source: (f) => sources[f] || '' });
+    afficher({ ...rapport, pages: [{ url: rapport.url, nom: nomDePage(rapport.url) }], enLigne: true, partage: adressePartagee(adresse, true), source: (f) => sources[f] || '' });
   } catch (e) {
     erreur(e.clair ? e.message : 'Impossible de lire cette page pour le moment. Réessayez dans un instant.');
   } finally {
@@ -120,8 +121,7 @@ function sansRacine(fichiers) { // « mon-site/index.html » → « index.html �
   return fichiers;
 }
 /** Texte d'un fichier du dossier, décodé une seule fois, et seulement si le rapport le cite. */
-function sourceDe(fichiers) {
-  const octets = new Map(fichiers.map((f) => [f.chemin, f.octets]));
+function sourceDe(octets) {
   const lus = new Map();
   return (nom) => {
     if (!lus.has(nom)) lus.set(nom, octets.has(nom) ? new TextDecoder().decode(octets.get(nom)) : '');
@@ -131,7 +131,8 @@ function sourceDe(fichiers) {
 async function rapportDeDossier(fichiers, autres) {
   await chargerMoteur();
   const { problemes, pages } = ControleSiteFr.controlerFichiers(fichiers);
-  const source = sourceDe(fichiers);
+  const octets = new Map(fichiers.map((f) => [f.chemin, f.octets]));
+  const source = sourceDe(octets);
   // Les feuillets des pages les plus en faute d'abord, s'il y en a trop pour la table.
   const fautes = new Map();
   for (const p of problemes) fautes.set(p.fichier, (fautes.get(p.fichier) || 0) + (p.niveau === 'alerte' ? 100 : 1));
@@ -139,7 +140,7 @@ async function rapportDeDossier(fichiers, autres) {
   const rang = (chemin) => chemin.split('/').length * 2 - (/(^|\/)index\.html?$/i.test(chemin) ? 1 : 0);
   const feuillets = [...choisies].sort((a, b) => rang(a) - rang(b) || a.localeCompare(b, 'fr')).map((chemin) => ({ url: chemin, nom: chemin, ...ControleSiteFr.resumer(source(chemin)) }));
   const note = `${accord(pages.length, 'page relue', 'pages relues')}${feuillets.length < pages.length ? `, dont les ${FEUILLETS_MAX} plus en faute sur la planche` : ''}.`;
-  afficher({ problemes, pages: feuillets, note, source, ...autres });
+  afficher({ problemes, pages: feuillets, note, source, local: fichiersLocaux((chemin) => octets.get(chemin)), ...autres });
 }
 async function relireDossier(entrees) {
   try {

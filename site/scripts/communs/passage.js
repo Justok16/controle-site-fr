@@ -63,6 +63,15 @@ export function proposition(regle, texte, corrigerTexte) {
   return { ecrit: { avant, faute: m[0], apres }, propose: { avant, faute: `<a href="tel:+33${chiffres}">${m[0]}</a>`, apres } };
 }
 
+/** Le mot où se trouve la faute, dans son extrait : { debut, longueur }. Rend null si tout l'extrait est en cause. */
+export function motFautif(regle, texte, corrigerTexte) {
+  const vu = proposition(regle, texte, corrigerTexte)?.ecrit;
+  if (!vu) return null;
+  const debut = vu.faute.startsWith(' ') ? vu.avant.length + 1 : texte.lastIndexOf(' ', vu.avant.length) + 1;
+  const suite = texte.indexOf(' ', vu.avant.length + vu.faute.trimEnd().length);
+  return { debut, longueur: (suite < 0 ? texte.length : suite) - debut };
+}
+
 /** Une adresse très longue se reconnaît à son début et à sa fin. */
 export const raccourcir = (texte, max = 72) => (texte.length <= max ? texte : `${texte.slice(0, max - 21)}…${texte.slice(-20)}`);
 

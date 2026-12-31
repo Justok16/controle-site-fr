@@ -2,6 +2,7 @@
 /* global ControleSiteFr */
 import { SITE } from '../../../src/adresse.js';
 import { FAMILLES } from '../../familles.js';
+import { copieCorrigee } from './copie.js';
 import { enToutesLettres } from './dates.js';
 import { accord, bouton, copier, el, prose, telecharger } from './dom.js';
 import { insecables, passage, proposition, raccourcir } from './passage.js';
@@ -93,7 +94,9 @@ function constat({ regle, niveau, liste }, source, plusieurs, ouvert, critere) {
   corps.append(el('p', 'discret', lien, fiche?.ref && `. ${fiche.ref.replace(' — ', ', critère ').replace(' / GDPR', '')}${critere(regle)}.`));
   const pli = el('details', 'pli', el('summary', '', el('span', 'niveau', NOMS[niveau]), titre, el('span', 'fois', ampleur(liste, plusieurs))), corps);
   pli.open = ouvert;
-  return el('li', `constat ${niveau}`, pli);
+  const li = el('li', `constat ${niveau}`, pli);
+  li.id = `constat-${ControleSiteFr.ancre(regle)}`;
+  return li;
 }
 
 /** Une ligne par famille : ce qui ne va pas, et ce qui va. */
@@ -113,9 +116,10 @@ function bilan(problemes, vus, choisir) {
 /**
  * zone : où l'afficher. problemes : déjà fusionnés. pages : [{ url, nom, blocs }] (la planche s'affiche à partir de deux).
  * vus : ce qui est en ordre côté serveur, ou rien si le serveur n'a pas été contrôlé.
+ * local : les fichiers du dossier relu (voir vraie-page.js), pour montrer la page corrigée sans qu'elle soit en ligne.
  * Un rapport sur un seul sujet donne sa phrase (dire), son critère en plus (critere), et ce qu'il laisse à la personne (complement), à la place du bilan.
  */
-export function fabriquerRapport({ total, problemes, pages = [], vus, note, titre, partage, source = () => '', enLigne = false, apres = [], recommencer, dire = enPhrase, critere = () => '', complement }) {
+export function fabriquerRapport({ total, problemes, pages = [], vus, note, titre, partage, source = () => '', enLigne = false, apres = [], recommencer, local, dire = enPhrase, critere = () => '', complement }) {
   const filtre = { page: null, famille: null, caches: new Set() };
   const plusieurs = pages.length > 1 || new Set(problemes.flatMap(pagesDe)).size > 1;
   const verdict = typo(dire(total, enLigne));
@@ -186,21 +190,35 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
     filtre[autre] = null;
     filtre[quoi] = (filtre[quoi]?.url || filtre[quoi]?.id) === (valeur.url || valeur.id) ? null : valeur;
     afficher();
-    if (filtre[quoi]) outils.scrollIntoView({ block: 'start' });
+    if (!filtre[quoi]) return;
+    if (quoi === 'page' && copie) { copie.montrer(valeur); copie.noeud.scrollIntoView({ block: 'start' }); } else outils.scrollIntoView({ block: 'start' });
+  };
+  /** Depuis la page corrigée : ouvre la correction de cette faute, dans la liste. */
+  const versLaCorrection = (regle) => {
+    const trouver = () => liste.querySelector(`#constat-${CSS.escape(ControleSiteFr.ancre(regle))}`);
+    if (!trouver()) { filtre.caches.clear(); filtre.famille = null; filtre.page = null; afficher(); }
+    const li = trouver();
+    li.firstChild.open = true;
+    li.scrollIntoView({ block: 'start' });
+    li.querySelector('summary').focus({ preventScroll: true });
   };
 
   const outils = el('div', 'outils-rapport', filtres, actions);
   let table = null;
+  const marquesDe = (url) => problemes.flatMap((p) => endroitsDe(p).filter((e) => e.fichier === url).map((e) => ({ ...p, ligne: e.ligne })));
+  // La vraie page, corrigée : d'abord l'accueil, sinon la première où une faute a une place.
+  const aMontrer = pages.filter((p) => source(p.url) && marquesDe(p.url).some((m) => m.ligne && m.extrait));
+  const copie = (enLigne || local) && aMontrer.length > 0 && copieCorrigee({ fautesDe: (p) => marquesDe(p.url).filter((m) => m.ligne), source, local, versLaCorrection });
   if (pages.length > 1) {
     const problemesDe = (url) => problemes.flatMap((p) => endroitsDe(p).filter((e) => e.fichier === url).slice(0, 1).map((e) => ({ ...p, ligne: e.ligne })));
-    const marquesDe = (url) => problemes.flatMap((p) => endroitsDe(p).filter((e) => e.fichier === url).map((e) => ({ ...p, ligne: e.ligne })));
     // L'accueil, puis les pages les plus en faute : ce sont elles que l'on voit sans déplier.
     const poids = new Map(pages.map((p, i) => { const n = compteDe(problemesDe(p.url)); return [p, i ? n.alerte * 1e4 + n.avertissement * 100 + n.info : Infinity]; }));
     const rangees = [...pages].sort((a, b) => (poids.get(a) === poids.get(b) ? 0 : poids.get(b) - poids.get(a)));
     const [feuillets, suite] = planche(rangees, problemesDe, (page) => choisir('page', page), marquesDe);
     rangees.forEach((p, i) => boutonsDePage.set(p.url, feuillets.children[i].firstChild));
-    table = el('div', 'table', tete, feuillets, suite, el('p', 'legende', 'Choisissez une page pour ne voir que ses corrections.'));
-  }
+    table = el('div', 'table', tete, feuillets, suite, el('p', 'legende', 'Choisissez une page pour ne voir que ses corrections.'), copie && copie.noeud);
+  } else if (copie) table = el('div', 'table', tete, copie.noeud);
+  if (copie) copie.montrer(aMontrer[0]);
   const feuille = el('div', 'feuille', !table && tete);
   if (problemes.length) feuille.append(outils, choix, liste);
   else feuille.append(el('div', 'outils-rapport', actions));

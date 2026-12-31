@@ -46,6 +46,14 @@ const EN_BREF = [
   ['brouillon/texte-oublie', 'un texte de brouillon est resté en ligne'],
 ];
 
+/** Les captures du rapport d'exemple (scripts/apercus.mjs), de la plus précise à celle par défaut. Tailles en pixels d'écran. */
+export const COPIES = [
+  { fichier: 'copie-telephone-sombre.webp', media: '(max-width: 40rem) and (prefers-color-scheme: dark)', largeur: 350, hauteur: 632, sombre: true, telephone: true },
+  { fichier: 'copie-telephone.webp', media: '(max-width: 40rem)', largeur: 350, hauteur: 632, telephone: true },
+  { fichier: 'copie-sombre.webp', media: '(prefers-color-scheme: dark)', largeur: 1160, hauteur: 666, sombre: true },
+  { fichier: 'copie.webp', media: 'all', largeur: 1160, hauteur: 666 },
+];
+
 function relire() {
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'exemple-'));
   try {

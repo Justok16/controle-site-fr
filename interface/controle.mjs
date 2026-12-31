@@ -7,7 +7,7 @@ import http from 'node:http';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ENTETES } from '../site/entetes.js';
+import { entetesDe } from '../site/entetes.js';
 
 const requerir = createRequire(import.meta.url);
 const { chromium } = requerir('playwright');
@@ -25,10 +25,11 @@ const ECRANS = [
 
 // Les mêmes en-têtes de sécurité qu'en ligne : un script que la politique bloquerait est vu ici.
 const serveur = http.createServer((q, r) => {
-  let fichier = path.join(web, decodeURIComponent(new URL(q.url, 'http://x').pathname));
+  const chemin = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+  let fichier = path.join(web, chemin);
   if (fichier.endsWith(path.sep)) fichier += 'index.html';
   if (!path.extname(fichier)) fichier += '.html'; // « /guides » est servi par guides.html, comme en ligne
-  for (const [nom, valeur] of Object.entries(ENTETES)) r.setHeader(nom, valeur);
+  for (const [nom, valeur] of Object.entries(entetesDe(chemin))) r.setHeader(nom, valeur);
   if (!fichier.startsWith(web) || !fs.existsSync(fichier)) { r.statusCode = 404; r.end(); return; }
   r.setHeader('content-type', TYPES[fichier.split('.').pop()] || 'application/octet-stream');
   r.end(fs.readFileSync(fichier));
@@ -37,25 +38,63 @@ await new Promise((pret) => serveur.listen(0, '127.0.0.1', pret));
 const base = `http://localhost:${serveur.address().port}/`;
 
 const defauts = [];
-const pages = fs.readdirSync(web, { recursive: true }).map((f) => String(f).split(path.sep).join('/')).filter((f) => f.endsWith('.html') && !/^google\w+\.html$/.test(f));
+const pages = fs.readdirSync(web, { recursive: true }).map((f) => String(f).split(path.sep).join('/')).filter((f) => f.endsWith('.html') && !/^(google\w+|feuille)\.html$/.test(f));
 
 /** Le test d'accessibilité, avec un petit site d'essai à la place du moteur : une page fautive, une page propre, puis les liens, qu'il n'attend pas. */
 async function essayerAccessibilite(onglet, verifier) {
   const page = (corps) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Essai</title></head><body><h1>Essai</h1>${corps}</body></html>`;
   const evenements = [
     { type: 'depart', url: 'https://essai.test/', limite: 25 },
-    { type: 'page', url: 'https://essai.test/', html: page('<a href="/contact"><img src="logo.png" alt=""></a><h4>Suite</h4><p>Texte , mal ponctué.</p>'), connues: 2 },
+    { type: 'page', url: 'https://essai.test/', html: page('<a href="/contact"><img src="logo.png" alt=""></a><h4>Suite</h4><p>Texte , mal ponctué.</p><p>Une page courte, mais assez longue pour être montrée dans le rapport.</p>'), connues: 2 },
     { type: 'page', url: 'https://essai.test/contact', html: page('<p>Bonjour.</p>').replace('Essai<', 'Contact<'), connues: 2 },
     { type: 'liens', verifies: 0, total: 40 },
   ];
+  await onglet.route('https://essai.test/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40"/>' }));
   await onglet.route('**/api/site?*', (r) => r.fulfill({ contentType: 'application/x-ndjson', headers: { 'access-control-allow-origin': '*' }, body: `${evenements.map((e) => JSON.stringify(e)).join('\n')}\n` }));
   await onglet.fill('#url', 'essai.test');
   await onglet.click('#lancer');
   await onglet.waitForSelector('#resultat .recommencer');
+  await onglet.locator('.copie').scrollIntoViewIfNeeded();
+  await onglet.waitForSelector('.copie.prete', { timeout: 15000 });
   await verifier('rapport d’accessibilité');
   const vu = await onglet.evaluate(() => ({ titre: document.querySelector('#resultat h2').textContent, constats: document.querySelectorAll('#resultat .constat').length, main: document.querySelectorAll('#resultat .a-la-main li').length, criteres: (document.querySelector('#resultat').textContent.match(/RGAA, critère/g) || []).length, article: Boolean(document.querySelector('.article').offsetParent) }));
   if (!/obstacle/.test(vu.titre) || vu.constats !== 2 || vu.criteres !== 2 || vu.main !== 8 || vu.article) defauts.push(`rapport d’accessibilité : inattendu, ${JSON.stringify(vu)}`);
   await onglet.unroute('**/api/site?*');
+}
+
+/** La page corrigée du rapport d'exemple : elle s'affiche, on passe d'une faute à l'autre, chacune mène à sa correction. */
+async function essayerCopie(onglet, verifier, ou) {
+  const copie = onglet.locator('.copie');
+  await copie.scrollIntoViewIfNeeded();
+  await onglet.waitForSelector('.copie.prete', { timeout: 15000 });
+  await verifier('page corrigée');
+  const etat = () => onglet.evaluate(() => ({
+    ici: document.querySelector('.copie-ici').textContent,
+    note: document.querySelector('.copie-notes .actif .main').textContent,
+    notes: document.querySelectorAll('.copie-notes li').length,
+    traits: document.querySelector('.copie iframe').contentDocument.documentElement.lastElementChild.shadowRoot.querySelectorAll('.pastille').length,
+    scripts: document.querySelector('.copie iframe').contentDocument.scripts.length,
+  }));
+  const debut = await etat();
+  if (debut.notes < 6 || debut.traits !== debut.notes || debut.scripts || !debut.ici.startsWith('1 sur')) defauts.push(`${ou} : page corrigée inattendue, ${JSON.stringify(debut)}`);
+  await onglet.click('.copie-pas button:last-child');
+  const suite = await etat();
+  if (!suite.ici.startsWith('2 sur') || suite.note === debut.note) defauts.push(`${ou} : « Suivante » ne montre pas la faute d’après, ${JSON.stringify(suite)}`);
+  await onglet.locator('.copie-notes .actif .lien').click();
+  const mene = await onglet.evaluate(() => document.activeElement?.closest('.constat')?.id);
+  if (mene !== 'constat-imagesfichier-absent') defauts.push(`${ou} : « Comment corriger » mène à ${mene}`);
+  const taille = onglet.locator('.copie-tailles button').last();
+  if (await taille.isVisible()) {
+    await taille.click();
+    const large = await onglet.evaluate(() => document.querySelector('.copie iframe').contentWindow.innerWidth);
+    if (large !== 390) defauts.push(`${ou} : la taille « Téléphone » mesure ${large} pixels`);
+    await onglet.locator('.copie-tailles button').first().click();
+  }
+  // Une autre page, choisie sur la planche, prend la place de l'accueil.
+  await onglet.locator('.planche .feuillet').nth(1).click();
+  await onglet.waitForFunction(() => document.querySelector('.copie').hidden || (document.querySelector('.copie.prete') && !/accueil/.test(document.querySelector('.copie h3').textContent)), null, { timeout: 15000 });
+  if (await copie.isHidden()) defauts.push(`${ou} : la deuxième page ne s’affiche pas`);
+  await onglet.locator('.choix-en-cours button').click();
 }
 
 async function relire(navigateur, ecran) {
@@ -66,6 +105,7 @@ async function relire(navigateur, ecran) {
   onglet.on('console', (m) => { if (m.type() === 'error') defauts.push(`${ou} : console, ${m.text().slice(0, 200)}`); });
   const verifier = async (quoi) => {
     ou = `${quoi} (${ecran.nom})`;
+    await onglet.mouse.move(0, 0);
     // Une couleur mesurée au milieu d'un fondu est fausse : on attend la fin des animations.
     await onglet.evaluate(() => { for (const a of document.getAnimations()) { try { a.finish(); } catch { a.cancel(); } } });
     const { violations, largeur } = await onglet.evaluate(async (axe) => {
@@ -86,14 +126,17 @@ async function relire(navigateur, ecran) {
     await onglet.click('#exemple');
     await onglet.waitForSelector('#resultat .constats');
     await verifier('rapport d’exemple');
-    // Un rapport occupe la page : l'accueil replié, la première correction à moins de deux écrans, l'alerte la plus urgente en tête.
+    await essayerCopie(onglet, verifier, `page corrigée (${ecran.nom})`);
+    // Un rapport occupe la page : l'accueil replié, la page corrigée dès le premier écran, ou presque, l'alerte la plus urgente en tête.
     const vu = await onglet.evaluate(() => ({
       accueil: [...document.querySelectorAll('.partie')].filter((p) => p.offsetParent).length,
+      copie: (document.querySelector('.copie').getBoundingClientRect().top + scrollY) / innerHeight,
       ecrans: (document.querySelector('.constat').getBoundingClientRect().top + scrollY) / innerHeight,
       premiere: document.querySelector('.constat h3').textContent,
     }));
     if (vu.accueil) defauts.push(`${ou} : l’accueil n’est pas replié sous le rapport`);
-    if (vu.ecrans > 2.2) defauts.push(`${ou} : la première correction est à ${vu.ecrans.toFixed(1)} écrans`);
+    if (vu.copie > 1.75) defauts.push(`${ou} : la page corrigée commence à ${vu.copie.toFixed(1)} écrans`);
+    if (vu.ecrans > 3.5) defauts.push(`${ou} : la première correction est à ${vu.ecrans.toFixed(1)} écrans`);
     if (!vu.premiere.startsWith('robots.txt')) defauts.push(`${ou} : l’alerte la plus urgente n’est pas en tête (${vu.premiere})`);
     await onglet.click('.recommencer button');
     if (await onglet.evaluate(() => document.activeElement?.id) !== 'url') defauts.push(`${ou} : « Relire un autre site » ne ramène pas à l’adresse`);

@@ -2,6 +2,8 @@
 
 ## À paraître
 
+- **Rapport en ligne : la vraie page, corrigée.** Le site relu s’affiche tel qu’il est, chaque faute entourée ou soulignée au crayon, avec un mot dans la marge et le lien vers la correction. En version ordinateur ou téléphone, page par page, pour un site en ligne comme pour un dossier. Aucun script du site relu ne s’exécute.
+- Site : un menu « Outils » et, sur l’accueil, un outil par question (liens cassés, mentions légales, accessibilité, SIRET, typographie).
 - Rapport en ligne : les corrections se lisent tout de suite. Les pages tiennent sur une rangée, les plus en faute d’abord, et le bilan passe à la fin. L’accueil se replie pendant la lecture.
 - Rapport en ligne et serveur pour assistants IA : à gravité égale, les alertes les plus urgentes passent d’abord (site interdit à Google, site sans https, texte de brouillon, numéro faux).
 - **Nouvelle page** [Tester l’accessibilité d’un site](https://controle-site.dig16.fr/tester-accessibilite-site) : 15 défauts cherchés sur 25 pages, chacun à sa ligne, avec le critère WCAG et le critère RGAA. Elle dit aussi ce qu’aucun robot ne voit, et comment le vérifier à la main.
