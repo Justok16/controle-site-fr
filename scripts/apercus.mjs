@@ -85,8 +85,9 @@ async function photographier(navigateur, dossier, sortie) {
 /** Ce que montre cette photo : une image en retard sur le code est signalée par un test. */
 export const empreinteCopie = () => {
   const empreinte = crypto.createHash('sha256');
-  for (const f of ['exemple.js', 'annotations.js', 'copie.js', 'reperer.js', 'vraie-page.js']) empreinte.update(fs.readFileSync(path.join(racine, 'site/scripts/communs', f)));
-  for (const regle of fs.readFileSync(path.join(racine, 'site/style.css'), 'utf8').match(/^ *\.copie.*$/gm)) empreinte.update(regle);
+  const lire = (f) => fs.readFileSync(path.join(racine, 'site', f), 'utf8').replace(/\r/g, ''); // Windows ajoute les siens
+  for (const f of ['exemple.js', 'annotations.js', 'copie.js', 'reperer.js', 'vraie-page.js']) empreinte.update(lire(`scripts/communs/${f}`));
+  for (const regle of lire('style.css').match(/^ *\.copie.*$/gm)) empreinte.update(regle);
   return empreinte.digest('hex').slice(0, 12);
 };
 
