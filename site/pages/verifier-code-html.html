@@ -14,16 +14,16 @@
 
 <h2>Ce qui est arrêté, et par quoi le remplacer</h2>
 <p>Le validateur HTML était la porte d’entrée de l’attaque. Par précaution, le W3C a aussi suspendu ses autres validateurs.</p>
-<div class="defile"><table>
+<table class="fiches">
     <thead><tr><th scope="col">Service arrêté</th><th scope="col">En attendant</th></tr></thead>
     <tbody>
-      <tr><td>Validateur HTML</td><td><a href="#le-moteur-du-w3c-sur-votre-ordinateur">Le même moteur, sur votre ordinateur</a>, ou <a href="#html-validate-sans-java">html-validate</a></td></tr>
-      <tr><td>Validateur CSS</td><td>Le même moteur, avec l’option <code>--css</code>. Il signale à tort des nouveautés comme <code>@container</code></td></tr>
-      <tr><td>Vérificateur de liens</td><td><a href="verifier-liens-casses.html">Notre page Liens cassés</a> : jusqu’à 60 pages et 500 liens, sans rien installer</td></tr>
-      <tr><td>Vérificateur d’internationalisation</td><td><a href="./">controle-site-fr</a> pour la langue et l’encodage de la page</td></tr>
-      <tr><td>Validateurs RSS et RDF</td><td>Nous n’avons pas essayé de remplaçant</td></tr>
+      <tr><th scope="row">Validateur HTML</th><td><a href="#le-moteur-du-w3c-sur-votre-ordinateur">Le même moteur, sur votre ordinateur</a>, ou <a href="#html-validate-sans-java">html-validate</a></td></tr>
+      <tr><th scope="row">Validateur CSS</th><td>Le même moteur, avec l’option <code>--css</code>. Il signale à tort des nouveautés comme <code>@container</code></td></tr>
+      <tr><th scope="row">Vérificateur de liens</th><td><a href="verifier-liens-casses.html">Notre page Liens cassés</a> : jusqu’à 60 pages et 500 liens, sans rien installer</td></tr>
+      <tr><th scope="row">Vérificateur d’internationalisation</th><td><a href="./">controle-site-fr</a> pour la langue et l’encodage de la page</td></tr>
+      <tr><th scope="row">Validateurs RSS et RDF</th><td>Nous n’avons pas essayé de remplaçant</td></tr>
     </tbody>
-</table></div>
+</table>
 
 <h2>Le moteur du W3C sur votre ordinateur</h2>
 <p>Il faut <a href="https://nodejs.org/fr">Node.js</a> et Java 17 ou plus récent. La première fois, <code>npx</code> demande s’il peut télécharger l’outil : répondez <kbd>y</kbd>. Pour une page :</p>

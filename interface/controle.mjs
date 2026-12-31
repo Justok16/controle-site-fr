@@ -39,6 +39,25 @@ const base = `http://localhost:${serveur.address().port}/`;
 const defauts = [];
 const pages = fs.readdirSync(web, { recursive: true }).map((f) => String(f).split(path.sep).join('/')).filter((f) => f.endsWith('.html') && !/^google\w+\.html$/.test(f));
 
+/** Le test d'accessibilité, avec un petit site d'essai à la place du moteur : une page fautive, une page propre, puis les liens, qu'il n'attend pas. */
+async function essayerAccessibilite(onglet, verifier) {
+  const page = (corps) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Essai</title></head><body><h1>Essai</h1>${corps}</body></html>`;
+  const evenements = [
+    { type: 'depart', url: 'https://essai.test/', limite: 25 },
+    { type: 'page', url: 'https://essai.test/', html: page('<a href="/contact"><img src="logo.png" alt=""></a><h4>Suite</h4><p>Texte , mal ponctué.</p>'), connues: 2 },
+    { type: 'page', url: 'https://essai.test/contact', html: page('<p>Bonjour.</p>').replace('Essai<', 'Contact<'), connues: 2 },
+    { type: 'liens', verifies: 0, total: 40 },
+  ];
+  await onglet.route('**/api/site?*', (r) => r.fulfill({ contentType: 'application/x-ndjson', headers: { 'access-control-allow-origin': '*' }, body: `${evenements.map((e) => JSON.stringify(e)).join('\n')}\n` }));
+  await onglet.fill('#url', 'essai.test');
+  await onglet.click('#lancer');
+  await onglet.waitForSelector('#resultat .recommencer');
+  await verifier('rapport d’accessibilité');
+  const vu = await onglet.evaluate(() => ({ titre: document.querySelector('#resultat h2').textContent, constats: document.querySelectorAll('#resultat .constat').length, main: document.querySelectorAll('#resultat .a-la-main li').length, criteres: (document.querySelector('#resultat').textContent.match(/RGAA, critère/g) || []).length, article: Boolean(document.querySelector('.article').offsetParent) }));
+  if (!/obstacle/.test(vu.titre) || vu.constats !== 2 || vu.criteres !== 2 || vu.main !== 8 || vu.article) defauts.push(`rapport d’accessibilité : inattendu, ${JSON.stringify(vu)}`);
+  await onglet.unroute('**/api/site?*');
+}
+
 async function relire(navigateur, ecran) {
   const contexte = await navigateur.newContext({ ...ecran, bypassCSP: false });
   const onglet = await contexte.newPage();
@@ -61,6 +80,7 @@ async function relire(navigateur, ecran) {
     ou = `${page} (${ecran.nom})`;
     await onglet.goto(base + page.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, ''), { waitUntil: 'load' });
     await verifier(page);
+    if (page === 'tester-accessibilite-site.html') await essayerAccessibilite(onglet, verifier);
     if (page !== 'index.html') continue;
     // Le rapport d'exemple : la partie la plus riche du site, fabriquée par le vrai outil.
     await onglet.click('#exemple');

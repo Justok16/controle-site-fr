@@ -27,6 +27,7 @@ const EXTRAITS = {
   'texte-alternatif-image.html': ['alt="', 'IMG_2043', 'Escalier en chêne', '"'],
   'espace-insecable.html': ['À partir de 1', ' ', 'insécable', '200 € TTC'],
   'verifier-liens-casses.html': ['mon-site.fr/', 'tarif', 'tarifs', '.html'],
+  'tester-accessibilite-site.html': ['<button>', ' ', 'Envoyer', '</button>'],
   'verifier-siret.html': ['SIRET 732 829 320 000', '47', '74', ''],
   'corriger-typographie.html': ['Rendez-vous à 9', ':', 'h', '30 !'],
   'exemples-mentions-legales.html': ['Camille Durand', ' ', 'EI', ', 12 rue des Artisans, 16700 Ruffec'],

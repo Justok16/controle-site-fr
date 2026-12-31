@@ -15,14 +15,14 @@ const FAQ = [
 export default ({ etude }) => {
   const contenu = `<div class="reponse"><p>L’outil part de votre accueil, lit jusqu’à <strong>60 pages</strong> et ouvre jusqu’à <strong>500 liens</strong>, vers votre site et vers les autres. Pour chaque lien cassé, il donne l’adresse, l’erreur, le texte du lien et les pages où il se trouve.</p></div>
 <h2>Que faire d’un lien cassé ?</h2>
-<div class="defile"><table>
+<table class="fiches">
 <thead><tr><th scope="col">Ce qui s’est passé</th><th scope="col">Ce qu’il faut faire</th></tr></thead>
 <tbody>
-<tr><td>L’adresse contient une faute de frappe</td><td>Corrigez le lien. Regardez aussi les majuscules et l’extension : <code>Photo.JPG</code> et <code>photo.jpg</code> sont deux fichiers différents.</td></tr>
-<tr><td>La page a changé d’adresse</td><td>Écrivez la nouvelle adresse, puis redirigez l’ancienne : des gens l’ont en favori, et d’autres sites la citent.</td></tr>
-<tr><td>La page n’existe plus et rien ne la remplace</td><td>Retirez le lien. L’ancienne adresse peut continuer à répondre « 404 » : c’est la bonne réponse.</td></tr>
-<tr><td>L’autre site a disparu</td><td>Retirez le lien ou trouvez une autre source. Ne tardez pas : un nom de domaine abandonné peut être racheté par n’importe qui.</td></tr>
-</tbody></table></div>
+<tr><th scope="row">L’adresse contient une faute de frappe</th><td>Corrigez le lien. Regardez aussi les majuscules et l’extension : <code>Photo.JPG</code> et <code>photo.jpg</code> sont deux fichiers différents.</td></tr>
+<tr><th scope="row">La page a changé d’adresse</th><td>Écrivez la nouvelle adresse, puis redirigez l’ancienne : des gens l’ont en favori, et d’autres sites la citent.</td></tr>
+<tr><th scope="row">La page n’existe plus et rien ne la remplace</th><td>Retirez le lien. L’ancienne adresse peut continuer à répondre « 404 » : c’est la bonne réponse.</td></tr>
+<tr><th scope="row">L’autre site a disparu</th><td>Retirez le lien ou trouvez une autre source. Ne tardez pas : un nom de domaine abandonné peut être racheté par n’importe qui.</td></tr>
+</tbody></table>
 <p>Ce dernier cas n’a rien de rare. Dans <a href="etude-sites-artisans.html">notre étude</a>, ${etude.ecartes.casino} adresses d’entreprises du bâtiment, prises dans une liste officielle, montraient un casino en ligne à la place de l’artisan.</p>
 <h2>Un lien cassé fait-il baisser dans Google ?</h2>
 <p>Non, pas directement. Google l’écrit dans <a href="${DOC_404}">sa documentation</a>, lue le ${enClair(LU_LE)} : « le renvoi d’un code d’état 404 ou 410 pour les pages qui n’existent plus ou n’ont jamais existé est attendu », et il ne nuit pas « à l’indexation ou au classement général de votre site ».</p>
@@ -32,16 +32,16 @@ export default ({ etude }) => {
 <li><strong>La bonne page qui a changé d’adresse sans redirection.</strong> Google <a href="${DOC_CODES}">retire de son index</a> une adresse qui répond « 404 ». La page repart de zéro à sa nouvelle adresse.</li>
 </ul>
 <h2>Comment l’outil décide qu’un lien est cassé</h2>
-<div class="defile"><table>
+<table class="fiches">
 <thead><tr><th scope="col">Réponse</th><th scope="col">Ce qu’elle veut dire</th><th scope="col">Compté cassé ?</th></tr></thead>
 <tbody>
-<tr><td>404</td><td>La page n’existe pas</td><td>Oui, après deux essais</td></tr>
-<tr><td>410</td><td>La page a été supprimée exprès</td><td>Oui, après deux essais</td></tr>
-<tr><td>Nom de domaine inconnu</td><td>Le site entier a disparu</td><td>Oui, après deux essais</td></tr>
-<tr><td>301, 302, 308</td><td>La page a déménagé, le lien suit</td><td>Non</td></tr>
-<tr><td>403, 429</td><td>Le site refuse les robots</td><td>Non, on ne peut pas savoir</td></tr>
-<tr><td>500, 503, délai dépassé</td><td>Une panne, peut-être passagère</td><td>Non, réessayez plus tard</td></tr>
-</tbody></table></div>
+<tr><th scope="row">404</th><td>La page n’existe pas</td><td data-nom="Compté cassé">Oui, après deux essais</td></tr>
+<tr><th scope="row">410</th><td>La page a été supprimée exprès</td><td data-nom="Compté cassé">Oui, après deux essais</td></tr>
+<tr><th scope="row">Nom de domaine inconnu</th><td>Le site entier a disparu</td><td data-nom="Compté cassé">Oui, après deux essais</td></tr>
+<tr><th scope="row">301, 302, 308</th><td>La page a déménagé, le lien suit</td><td data-nom="Compté cassé">Non</td></tr>
+<tr><th scope="row">403, 429</th><td>Le site refuse les robots</td><td data-nom="Compté cassé">Non, on ne peut pas savoir</td></tr>
+<tr><th scope="row">500, 503, délai dépassé</th><td>Une panne, peut-être passagère</td><td data-nom="Compté cassé">Non, réessayez plus tard</td></tr>
+</tbody></table>
 <h2>Rediriger une ancienne page</h2>
 <p>Sur un hébergement classique (Apache), une ligne dans le fichier <code>.htaccess</code>, à la racine du site, suffit :</p>
 <pre><code>Redirect 301 /ancienne-page.html /nouvelle-page.html</code></pre>

@@ -67,7 +67,7 @@ function ampleur(liste, plusieurs) {
 }
 
 /** Une correction : une ligne à déplier. Les alertes sont déjà ouvertes, le reste attend qu'on le demande. */
-function constat({ regle, niveau, liste }, source, plusieurs, ouvert) {
+function constat({ regle, niveau, liste }, source, plusieurs, ouvert, critere) {
   const fiche = ControleSiteFr.CATALOGUE[regle];
   const [pourquoi, corriger] = ControleSiteFr.EXPLICATIONS[regle] || [];
   const titre = prose('h3', '', (fiche?.fr || liste[0].message).replace(/ — avec --externe/, '').replace(/\.$/, ''), typo);
@@ -90,7 +90,7 @@ function constat({ regle, niveau, liste }, source, plusieurs, ouvert) {
   lien.href = `regles#${ControleSiteFr.ancre(regle)}`;
   lien.target = '_blank'; // le rapport reste ouvert
   lien.rel = 'noopener';
-  corps.append(el('p', 'discret', lien, fiche?.ref && `. ${fiche.ref.replace(' — ', ', critère ').replace(' / GDPR', '')}.`));
+  corps.append(el('p', 'discret', lien, fiche?.ref && `. ${fiche.ref.replace(' — ', ', critère ').replace(' / GDPR', '')}${critere(regle)}.`));
   const pli = el('details', 'pli', el('summary', '', el('span', 'niveau', NOMS[niveau]), titre, el('span', 'fois', ampleur(liste, plusieurs))), corps);
   pli.open = ouvert;
   return el('li', `constat ${niveau}`, pli);
@@ -113,11 +113,12 @@ function bilan(problemes, vus, choisir) {
 /**
  * zone : où l'afficher. problemes : déjà fusionnés. pages : [{ url, nom, blocs }] (la planche s'affiche à partir de deux).
  * vus : ce qui est en ordre côté serveur, ou rien si le serveur n'a pas été contrôlé.
+ * Un rapport sur un seul sujet donne sa phrase (dire), son critère en plus (critere), et ce qu'il laisse à la personne (complement), à la place du bilan.
  */
-export function fabriquerRapport({ total, problemes, pages = [], vus, note, titre, partage, source = () => '', enLigne = false, apres = [], recommencer }) {
+export function fabriquerRapport({ total, problemes, pages = [], vus, note, titre, partage, source = () => '', enLigne = false, apres = [], recommencer, dire = enPhrase, critere = () => '', complement }) {
   const filtre = { page: null, famille: null, caches: new Set() };
   const plusieurs = pages.length > 1 || new Set(problemes.flatMap(pagesDe)).size > 1;
-  const verdict = typo(enPhrase(total, enLigne));
+  const verdict = typo(dire(total, enLigne));
   const date = enToutesLettres(new Date());
 
   const mot = el('p', 'main', total.alerte > 4 ? 'À revoir' : total.alerte ? 'Presque prêt' : total.avertissement ? 'Bien, à soigner' : 'Très bien !');
@@ -167,7 +168,7 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
     const groupes = regrouper(vusIci.filter((p) => !filtre.caches.has(p.niveau)));
     // Peu de corrections, ou aucune alerte : autant tout montrer. Sinon, l'essentiel d'abord.
     const court = groupes.length <= 3;
-    liste.replaceChildren(...groupes.map((g, i) => constat(g, source, plusieurs && !filtre.page, court || (i < OUVERTES && g.niveau === 'alerte'))));
+    liste.replaceChildren(...groupes.map((g, i) => constat(g, source, plusieurs && !filtre.page, court || (i < OUVERTES && g.niveau === 'alerte'), critere)));
     nommerLeBouton();
     filtres.replaceChildren(...NIVEAUX.map((niveau) => {
       const b = bouton(accord(n[niveau], ...PLURIELS[niveau]), () => { if (!filtre.caches.delete(niveau)) filtre.caches.add(niveau); afficher(); filtres.children[NIVEAUX.indexOf(niveau)].focus(); }, `f-${niveau}`);
@@ -203,14 +204,15 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
   const feuille = el('div', 'feuille', !table && tete);
   if (problemes.length) feuille.append(outils, choix, liste);
   else feuille.append(el('div', 'outils-rapport', actions));
-  if (pages.length > 1 || vus) {
+  if (complement) feuille.append(complement);
+  else if (pages.length > 1 || vus) {
     const point = el('section', 'point', el('h3', '', 'Point par point'), bilan(problemes, vus, (f) => choisir('famille', f)));
     if (vus?.length) point.append(el('div', 'en-ordre', el('h4', '', 'En ordre'), el('ul', '', ...vus.map((v) => el('li', '', typo(v))))));
     feuille.append(point);
   }
   const signaler = el('a', '', 'Signalez-la sur GitHub');
   signaler.href = 'https://github.com/Justok16/controle-site-fr/issues';
-  feuille.append(el('p', 'fin discret', 'Une erreur de l’outil ? ', signaler, '. Les règles légales sont une aide à la relecture, pas un avis juridique.'));
+  feuille.append(el('p', 'fin discret', 'Une erreur de l’outil ? ', signaler, complement ? '.' : '. Les règles légales sont une aide à la relecture, pas un avis juridique.'));
   if (recommencer) feuille.append(el('p', 'recommencer', bouton('Relire un autre site', recommencer, 'bouton plein')));
   feuille.append(el('p', 'a-imprimer', `Relu avec controle-site-fr, outil gratuit et libre : ${new URL(SITE).host}`));
   afficher();

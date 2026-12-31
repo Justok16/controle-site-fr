@@ -88,7 +88,7 @@ ${barre(p(s['liens/http'], n), 'Un lien non sécurisé, en http://')}
 <p>Le détail et la correction de chacune : <a href="regles.html">les ${nbControles} contrôles expliqués</a>.</p>
 
 <h2>Accessibilité et téléphone</h2>
-<p>${p(i.sitesConcernes, n)} % des sites montrent au moins une image sans texte alternatif. À l’échelle des images, l’oubli est plus rare : ${nombre(i.sansAlt)} sur ${nombre(i.total)}, soit ${p(i.sansAlt, i.total)} %. ${p(s['formulaires/champ-sans-nom'], n)} % des sites ont un champ de formulaire sans étiquette, et ${p(s['accessibilite/zoom-bloque'], n)} % interdisent d’agrandir le texte sur téléphone.</p>
+<p>${p(i.sitesConcernes, n)} % des sites montrent au moins une image sans texte alternatif. À l’échelle des images, l’oubli est plus rare : ${nombre(i.sansAlt)} sur ${nombre(i.total)}, soit ${p(i.sansAlt, i.total)} %. ${p(s['formulaires/champ-sans-nom'], n)} % des sites ont un champ de formulaire sans étiquette, et ${p(s['accessibilite/zoom-bloque'], n)} % interdisent d’agrandir le texte sur téléphone. Et le vôtre ? <a href="tester-accessibilite-site.html">Testez son accessibilité</a>.</p>
 <p>La bonne nouvelle : ${100 - p(s['page/telephone'], n)} % des sites déclarent un affichage adapté au téléphone.</p>
 
 <h2>Cookies : une mesure prudente</h2>

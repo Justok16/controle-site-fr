@@ -15,17 +15,17 @@ const FAQ = [
 export default ({ partIncompletes, partSansDirecteur, partArticle6, partSansMentions, analyses }) => {
   const contenu = `<div class="reponse"><p>Pour vérifier des mentions légales, cherchez <strong>six informations</strong> : qui édite le site, son adresse, son téléphone, son numéro d’inscription, le nom du directeur de la publication, et l’hébergeur avec son adresse et son téléphone. L’outil en contrôle quatre, plus le SIRET et l’article de loi cité. Le reste se relit à l’œil.</p></div>
 <h2>Ce que l’outil vérifie, et ce qu’il vous laisse</h2>
-<div class="defile"><table>
+<table class="fiches">
 <thead><tr><th scope="col">Information</th><th scope="col">L’outil</th><th scope="col">Vous</th></tr></thead>
 <tbody>
-<tr><td>Page « Mentions légales »</td><td>Cherche son lien dans le code</td><td>Le lien est-il en bas de toutes les pages ?</td></tr>
-<tr><td>Nom ou raison sociale, adresse</td><td>Ne les juge pas</td><td>Sont-ils complets et à jour ? « EI » à côté du nom d’un entrepreneur individuel ?</td></tr>
-<tr><td>Téléphone</td><td>Cherche un numéro</td><td>Est-ce le vôtre ?</td></tr>
-<tr><td>Numéro d’inscription</td><td>Contrôle la clé, puis interroge l’annuaire de l’État</td><td>L’entreprise trouvée est-elle la bonne ?</td></tr>
-<tr><td>Directeur de la publication</td><td>Cherche la mention</td><td>Est-ce le nom d’une personne ?</td></tr>
-<tr><td>Hébergeur</td><td>Cherche la mention</td><td>Nom, adresse et téléphone sont-ils là ?</td></tr>
-<tr><td>Article de loi cité</td><td>Repère l’ancien article 6</td><td>Rien à faire</td></tr>
-</tbody></table></div>
+<tr><th scope="row">Page « Mentions légales »</th><td data-nom="L’outil">Cherche son lien dans le code</td><td data-nom="Vous">Le lien est-il en bas de toutes les pages ?</td></tr>
+<tr><th scope="row">Nom ou raison sociale, adresse</th><td data-nom="L’outil">Ne les juge pas</td><td data-nom="Vous">Sont-ils complets et à jour ? « EI » à côté du nom d’un entrepreneur individuel ?</td></tr>
+<tr><th scope="row">Téléphone</th><td data-nom="L’outil">Cherche un numéro</td><td data-nom="Vous">Est-ce le vôtre ?</td></tr>
+<tr><th scope="row">Numéro d’inscription</th><td data-nom="L’outil">Contrôle la clé, puis interroge l’annuaire de l’État</td><td data-nom="Vous">L’entreprise trouvée est-elle la bonne ?</td></tr>
+<tr><th scope="row">Directeur de la publication</th><td data-nom="L’outil">Cherche la mention</td><td data-nom="Vous">Est-ce le nom d’une personne ?</td></tr>
+<tr><th scope="row">Hébergeur</th><td data-nom="L’outil">Cherche la mention</td><td data-nom="Vous">Nom, adresse et téléphone sont-ils là ?</td></tr>
+<tr><th scope="row">Article de loi cité</th><td data-nom="L’outil">Repère l’ancien article 6</td><td data-nom="Vous">Rien à faire</td></tr>
+</tbody></table>
 <p>La liste vient de l’<a href="${ARTICLE}">article 1-1 de la loi n° 2004-575</a> (LCEN). La <a href="${FICHE}">fiche officielle de Service Public Entreprendre</a> y ajoute l’adresse e-mail et, s’il existe, le numéro de TVA. Le détail par statut est dans notre guide des <a href="mentions-legales-obligatoires.html">mentions légales obligatoires</a>.</p>
 <h2>Les oublis les plus fréquents</h2>
 <p>En décembre 2026, nous avons relu ${analyses} sites d’entreprises du bâtiment, tirés au hasard dans une liste publique :</p>

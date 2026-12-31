@@ -42,7 +42,7 @@ export function telecharger(nom, texte, type) {
 
 /**
  * Lit un service qui répond ligne par ligne (une ligne = un objet JSON) et appelle recevoir pour chacun, dans l'ordre.
- * Une erreur claire du serveur est rendue telle quelle ({ clair: true }).
+ * Une erreur claire du serveur est rendue telle quelle ({ clair: true }). Si recevoir rend false, la lecture s'arrête là.
  */
 export async function lireAuFilDeLEau(adresse, recevoir, signal) {
   const reponse = await fetch(adresse, { signal });
@@ -58,7 +58,7 @@ export async function lireAuFilDeLEau(adresse, recevoir, signal) {
     reste += done ? decodeur.decode() : decodeur.decode(value, { stream: true });
     const lignes = reste.split('\n');
     reste = lignes.pop();
-    for (const ligne of lignes) if (ligne) await recevoir(JSON.parse(ligne));
+    for (const ligne of lignes) if (ligne && await recevoir(JSON.parse(ligne)) === false) { await lecteur.cancel(); return; }
     if (done) break;
   }
 }

@@ -1,12 +1,13 @@
 // Page d'accueil : lance le contrôle, montre la lecture en cours, affiche le rapport.
 /* global ControleSiteFr */
 import { SERVICE } from '../../src/adresse.js';
-import { accord, bouton, confirmer, el, lireAuFilDeLEau } from './communs/dom.js';
+import { accord, confirmer, el } from './communs/dom.js';
 import { EXEMPLE } from './communs/exemple.js';
-import { plancheEnCours } from './communs/planche.js';
+import { ecranDeLecture, sansRapport, suivreSite } from './communs/lecture.js';
+import { chargerMoteur } from './communs/moteur.js';
 import { fabriquerRapport } from './communs/rapport.js';
 import { relirePageEnLigne } from './communs/relire-adresse.js';
-import { creerReleve, fusionner, nomDePage } from './communs/relire-site.js';
+import { creerReleve, fusionner } from './communs/relire-site.js';
 
 const IGNORES = /(^|\/)(node_modules|\.git|\.github|\.vscode)\//;
 const UTILES = /\.(html?|xml|txt|json|png|jpe?g|gif|webp|svg|avif|ico|pdf|css|js)$/i;
@@ -14,17 +15,6 @@ const FEUILLETS_MAX = 60;
 const $ = (id) => document.getElementById(id);
 const zone = $('resultat');
 const annonce = $('annonce');
-// L'outil complet pèse 360 Ko : il n'est chargé qu'au premier geste, pour que la page s'affiche sans attendre.
-const { moteur: ADRESSE_MOTEUR } = document.currentScript.dataset;
-let moteur = null;
-const chargerMoteur = () => (moteur ||= new Promise((pret, rate) => {
-  const s = document.createElement('script');
-  s.src = ADRESSE_MOTEUR;
-  s.onload = pret;
-  s.onerror = () => { moteur = null; s.remove(); rate(Object.assign(new Error('L’outil n’a pas pu se charger. Vérifiez votre connexion, puis recommencez.'), { clair: true })); };
-  document.head.append(s);
-}));
-for (const geste of ['pointerdown', 'focusin', 'dragenter']) document.addEventListener(geste, () => chargerMoteur().catch(() => {}), { once: true, passive: true });
 let lecture = null; // la lecture en cours, pour pouvoir l'arrêter
 
 /** Un rapport occupe toute la page : l'accueil se replie, seule reste l'adresse à relire. Une erreur, elle, laisse l'accueil en place. */
@@ -71,50 +61,23 @@ function occuper(texte) {
   b.textContent = texte || 'Relire le site';
 }
 
-/** Ce que l'on voit pendant la lecture : les feuillets se posent un à un sur la table. */
-function ecranDeLecture(adresse, arreter) {
-  const planche = plancheEnCours();
-  const titre = el('h2', '', 'Lecture en cours');
-  titre.tabIndex = -1;
-  const etape = el('p', 'etape', `Je cherche ${adresse}.`);
-  const stop = bouton('Arrêter ici', arreter, 'bouton');
-  montrer(el('div', 'cadre', el('div', 'table', el('div', 'lecture-tete', el('div', '', titre, etape), stop), planche.liste)), titre);
-  return { planche, dire: (t) => { etape.textContent = t; } };
-}
-
 async function relireSite(adresse) {
   lecture?.abort();
   const arret = new AbortController();
   lecture = arret;
   let releve = null;
-  let limite = 25;
-  let dernier = 0;
   const ecran = ecranDeLecture(adresse, () => arret.abort());
+  montrer(ecran.noeud, ecran.titre);
   annonce.textContent = 'Lecture du site en cours.';
   occuper('Lecture…');
   try {
     await chargerMoteur();
     releve = creerReleve(ControleSiteFr);
-    await lireAuFilDeLEau(`${SERVICE}api/site?url=${encodeURIComponent(adresse)}`, async (e) => {
-      const page = releve.recevoir(e);
-      if (e.type === 'depart') limite = e.limite;
-      if (e.type === 'erreur') throw Object.assign(new Error(e.message), { clair: true });
-      if (page) {
-        ecran.planche.attendre(Math.min(limite, e.connues));
-        ecran.planche.poser(page, page.problemes);
-        ecran.dire(`Page ${releve.pages.length} : ${page.nom}`);
-        // Laisse le navigateur dessiner entre deux pages.
-        if (Date.now() - dernier > 30) { await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok))); dernier = Date.now(); }
-      }
-      if (e.type === 'liens') ecran.dire(`${accord(e.verifies, 'lien vérifié', 'liens vérifiés')} sur ${e.total}, vers ce site et vers les autres.`);
-      if (e.type === 'constat' && e.code) ecran.dire(`Lien cassé : ${nomDePage(e.adresse)}`);
-    }, arret.signal);
+    await suivreSite(adresse, { releve, ecran, signal: arret.signal });
   } catch (e) {
     if (lecture !== arret) return; // une autre lecture a pris la place
-    if (!releve?.pages.length || (e.name !== 'AbortError' && !e.clair && releve.pages.length < 2)) {
-      erreur(e.name === 'AbortError' ? 'Lecture arrêtée avant la première page.' : e.clair ? e.message : 'Impossible de lire ce site pour le moment. Réessayez dans un instant.');
-      return;
-    }
+    const message = sansRapport(e, releve?.pages.length || 0);
+    if (message) { erreur(message); return; }
     // Arrêt demandé ou coupure : on montre ce qui a été lu.
   } finally {
     if (lecture === arret) { lecture = null; occuper(''); }

@@ -4,7 +4,8 @@
 
 - Rapport en ligne : les corrections se lisent tout de suite. Les pages tiennent sur une rangée, les plus en faute d’abord, et le bilan passe à la fin. L’accueil se replie pendant la lecture.
 - Rapport en ligne et serveur pour assistants IA : à gravité égale, les alertes les plus urgentes passent d’abord (site interdit à Google, site sans https, texte de brouillon, numéro faux).
-- Site : page d’accueil plus courte sur téléphone.
+- **Nouvelle page** [Tester l’accessibilité d’un site](https://controle-site.dig16.fr/tester-accessibilite-site) : 15 défauts cherchés sur 25 pages, chacun à sa ligne, avec le critère WCAG et le critère RGAA. Elle dit aussi ce qu’aucun robot ne voit, et comment le vérifier à la main.
+- Site : page d’accueil plus courte sur téléphone. Les tableaux des guides s’y lisent en fiches, sans glisser le doigt de côté, et « e-mail » ou « doit-il » ne se coupent plus en fin de ligne.
 
 ## 0.16.0 — 30 décembre 2026
 

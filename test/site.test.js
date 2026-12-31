@@ -9,7 +9,8 @@ import { parse } from 'node-html-parser';
 import { CATALOGUE, controlerDossier } from '../src/index.js';
 import { ancre, URL_DOC } from '../src/catalogue.js';
 import { siretValide, sirenValide } from '../src/regles/legal.js';
-import { construire } from '../site/construire.js';
+import { construire, motsEntiers } from '../site/construire.js';
+import { A_LA_MAIN, RGAA, VUS } from '../site/accessibilite.js';
 import { EXPLICATIONS } from '../site/explications.js';
 import { EN_LIGNE, EXPLICATIONS_EN_LIGNE } from '../site/regles-en-ligne.js';
 import { FAMILLES } from '../site/familles.js';
@@ -194,4 +195,20 @@ test('rapport : le code cité n’est jamais retouché par le correcteur typogra
   const t = 'robots.txt contient « Disallow: / » : tout est bloqué.';
   assert.equal(morceaux(t).map((m) => m.texte).join(''), t);
   assert.ok(morceaux(t).some((m) => m.code && m.texte.includes('Disallow: /')));
+});
+
+test('accessibilité : chaque règle WCAG a son critère RGAA, et les 25 critères essentiels de l’État sont tous traités', () => {
+  // Liste relue le 31/12/2026 sur https://design.numerique.gouv.fr/outils/audit-rapide/
+  const essentiels = ['1.1', '3.1', '4.1', '4.10', '5.3', '5.7', '6.1', '6.2', '7.1', '7.3', '8.3', '8.4', '8.5', '9.1', '10.3', '10.6', '10.7', '11.1', '11.2', '11.5', '11.6', '11.9', '11.10', '12.8', '12.9'];
+  assert.deepEqual(Object.keys(RGAA).sort(), Object.keys(CATALOGUE).filter((id) => CATALOGUE[id].ref?.startsWith('WCAG')).sort());
+  const vus = VUS.map(([n]) => n);
+  assert.deepEqual([...vus, ...A_LA_MAIN.flatMap(([, , criteres]) => criteres)].sort(), [...essentiels].sort(), 'chaque critère une fois, vu par l’outil ou à la main');
+  for (const n of vus) assert.ok(Object.values(RGAA).includes(n), `le critère ${n} est annoncé comme testé : aucune règle ne le regarde`);
+  const page = html.get('tester-accessibilite-site.html');
+  assert.match(page, new RegExp(`${Object.keys(RGAA).length} défauts d’accessibilité`), 'le nombre annoncé est le vrai');
+});
+
+test('site : « e-mail » et « doit-il » restent entiers, sans toucher au code ni aux titres', () => {
+  assert.equal(motsEntiers('<p title="e-mail">Votre e-mail doit-il, a-t-il ?</p>'), '<p title="e-mail">Votre <span class="uni">e-mail</span> <span class="uni">doit-il</span>, <span class="uni">a-t-il</span> ?</p>');
+  for (const intact of ['<title>Doit-il ?</title>', '<pre>e-mail</pre>', '<option>e-mail</option>', '<p>mise en ligne, rendez-vous-y, sous-titres</p>']) assert.equal(motsEntiers(intact), intact);
 });

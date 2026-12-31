@@ -27,6 +27,8 @@ export const DESSINS = {
   image: '<rect class="v-image" x="18" y="14" width="58" height="42" rx="1.2"/><path class="v-bois" d="M24 52V44h9v-8h9v-8h9v-8h12v32z"/>' + trait('M17 16C16 10 70 9 77 14 80 26 80 48 76 57 60 61 24 61 17 56 14 44 15 26 18 13') + main(18, 74, 9.5, 'Escalier') + main(18, 86, 9.5, 'en chêne') + lignes(18, 93, 48),
   // L'espace qui retient le signe.
   espace: titre(18, 14, 28) + mot(18.5, 45, 25, '15') + mot(58, 45, 25, '€') + trait('M41.5 39.5v7.5h12.5v-7.5', 2) + lignes(18, 62, 56, 50, 58, 34) + lignes(18, 84, 52, 28),
+  // La touche Tab, et le cadre qui montre où l'on est.
+  acces: titre(18, 14, 42) + lignes(18, 26, 54) + '<rect class="v-plein" x="24" y="38" width="34" height="13" rx="2"/>' + T(31, 43.7, 20, 1.8, 'v-clair') + trait('M20 34.5C33 33 50 33 62 34.5 63.5 40 63.5 49 62 54.8 48 56.3 33 56.3 20 54.8 18.500 49 18.500 40 20 34') + '<rect class="v-champ" x="18" y="62" width="22" height="15" rx="2.500"/>' + mot(21.7, 72.6, 8.5, 'Tab') + main(47, 73, 10, 'vu !') + lignes(18, 85, 56, 48, 34),
   // La note ne dit pas tout.
   outils: titre(18, 14, 40) + '<path class="v-arc" d="M25 58a22 22 0 1 1 44 0"/><path class="v-arc plein" pathLength="100" stroke-dasharray="84 100" d="M25 58a22 22 0 1 1 44 0"/>' + `<text class="v-titre" x="47" y="59" font-size="17" text-anchor="middle">100</text>` + main(20, 80, 9.5, 'et le reste ?') + lignes(18, 89, 54, 40),
   // Une balise jamais fermée.

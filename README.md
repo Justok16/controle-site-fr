@@ -8,7 +8,7 @@ controle-site-fr est un logiciel libre et gratuit qui relit un site internet en 
 
 Une commande, zéro réglage : l'outil lit toutes les pages HTML d'un dossier et signale ce qu'un relecteur pressé laisse passer — le « lorem ipsum » oublié, le lien cassé, la photo floue, le numéro de téléphone qu'on ne peut pas toucher du doigt, l'espace qui manque avant le point d'interrogation, le SIRET avec une faute de frappe.
 
-**Sans rien installer :** la [version en ligne](https://controle-site.dig16.fr/) relit un site entier à partir de son adresse (pages, liens, serveur, SIRET), ou un dossier qui ne quitte pas l'ordinateur. Elle sait aussi [trouver les liens cassés](https://controle-site.dig16.fr/verifier-liens-casses) de tout un site et [vérifier ses mentions légales](https://controle-site.dig16.fr/verifier-mentions-legales).
+**Sans rien installer :** la [version en ligne](https://controle-site.dig16.fr/) relit un site entier à partir de son adresse (pages, liens, serveur, SIRET), ou un dossier qui ne quitte pas l'ordinateur. Elle sait aussi [trouver les liens cassés](https://controle-site.dig16.fr/verifier-liens-casses) de tout un site, [tester son accessibilité](https://controle-site.dig16.fr/tester-accessibilite-site) et [vérifier ses mentions légales](https://controle-site.dig16.fr/verifier-mentions-legales).
 
 [![Page d'accueil de la version en ligne : une copie corrigée au crayon rouge](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site.dig16.fr/)
 

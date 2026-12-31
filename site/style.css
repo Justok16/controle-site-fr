@@ -182,7 +182,8 @@ caption { text-align: left; color: var(--encre-douce); padding-bottom: .5rem; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; padding-left: 1rem; }
 pre { margin: 0 0 1.4rem; padding: 1.1rem 1.25rem; background: var(--bleu-nuit); color: #e9effc; border-radius: 4px; overflow-x: auto; line-height: 1.6; }
 pre.sortie { white-space: pre-wrap; overflow-wrap: anywhere; }
-@media (min-width: 46rem) { .reponse code { white-space: nowrap; } }
+@media (min-width: 46rem) { .reponse code, :lang(en) li code { white-space: nowrap; } }
+.uni, .fiches code { white-space: nowrap; }
 .chapo code { background: none !important; padding: 0 !important; }
 :not(pre) > code { background: var(--bleu-pale); padding: .1em .35em; border-radius: 3px; }
 .commande { display: flex; align-items: stretch; margin: 0 0 1.4rem; border-radius: 4px; overflow: hidden; background: var(--bleu-nuit); }
@@ -238,6 +239,13 @@ form.adresse label { color: #fff; }
 .en-rapport .une h1 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); max-width: none; }
 .en-rapport .une .adresse { margin-top: 1rem; }
 .en-rapport .une .une-page { margin-bottom: 0; }
+
+/* Sur une page intérieure : le titre se réduit, l'article laisse la place. */
+.interieure.en-rapport main { margin-top: 0; }
+.en-rapport :is(.article, .ensuite), .en-rapport .titre-page :is(.fil, .chapo, .vignette, .garantie) { display: none; }
+.interieure.en-rapport .titre-page { min-height: 0; padding-block: .5rem 1.75rem; }
+.en-rapport .titre-page h1 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); max-width: none; }
+.en-rapport .titre-page .adresse { margin-top: 1rem; }
 
 /* L'épreuve corrigée */
 .epreuve { --papier: #fff; --encre: #0f1b33; --rouge: #c91c34; --marge: #f0a9b2; position: relative; background: #fff; color: #0f1b33; border-radius: 3px; box-shadow: 0 30px 60px -28px rgb(4 12 34 / .85); display: grid; grid-template-columns: minmax(0, 1fr) clamp(7.2rem, 34%, 11.5rem); font-size: 1rem; line-height: 1.35; }
@@ -526,6 +534,9 @@ form.adresse label { color: #fff; }
   .constat-corps { padding-left: 9.5rem; }
 }
 .rapport .fin { margin-top: 2rem; }
+.a-la-main p { margin: .6rem 0 0; max-width: 44em; }
+.a-la-main ol { margin: 1.1rem 0 0; padding-left: 1.5rem; max-width: 46rem; }
+.a-la-main li { margin-bottom: .8rem; padding-left: .3rem; }
 .recommencer { margin: 1.5rem 0 0; }
 .rapport .outils-rapport:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
 .rapport .constats + .point { margin-top: clamp(2.5rem, 5vw, 4rem); }
@@ -555,6 +566,7 @@ form.adresse label { color: #fff; }
   .vt-liste { view-transition-name: vt-liste; }
   .vt-image { view-transition-name: vt-image; }
   .vt-espace { view-transition-name: vt-espace; }
+  .vt-acces { view-transition-name: vt-acces; }
   .vt-outils { view-transition-name: vt-outils; }
   .vt-code { view-transition-name: vt-code; }
   .vt-liens { view-transition-name: vt-liens; }

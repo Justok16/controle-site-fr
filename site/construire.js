@@ -80,6 +80,9 @@ export const adressesPropres = (texte) => texte
   .replace(PAGE_CITEE, (_, site, page) => adressePublique(page))
   .replace(/(<a\s[^>]*?href=")(?![a-z]+:|\/\/)([^"#?]*?)([\w-]+)\.html(?=["#?])/g, (_, debut, dossier, page) => debut + (page === 'index' ? dossier || './' : dossier + page));
 
+/** « e-mail » et « doit-il » ne se coupent pas en fin de ligne (« doit- / il »). Le code et les listes à choix restent tels quels. */
+export const motsEntiers = (html) => html.replace(/<(script|title|pre|option|textarea)\b[\s\S]*?<\/\1>|<[^>]+>|\be-mails?\b|(?<![\p{L}-])\p{L}+(?:-t)?-(?:ils?|elles?|on|vous|nous|je|tu)(?![\p{L}-])/giu, (m) => (m[0] === '<' ? m : `<span class="uni">${m}</span>`));
+
 const compacter = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}');
 
 export async function construire(sortie = chemin('../web')) {
@@ -119,8 +122,8 @@ export async function construire(sortie = chemin('../web')) {
   for (const page of corps.values()) {
     const cible = path.join(sortie, page.chemin);
     fs.mkdirSync(path.dirname(cible), { recursive: true });
-    const html = adressesPropres(gabarit(page, infos));
-    fs.writeFileSync(cible, page.langue === 'fr' ? corrigerHtml(html).html : html);
+    const html = motsEntiers(adressesPropres(gabarit(page, infos)));
+    fs.writeFileSync(cible, page.langue === 'fr' ? corrigerHtml(html).html.replace(/(<template\b[^>]*>)([\s\S]*?)(?=<\/template>)/g, (_, balise, dedans) => balise + corrigerHtml(dedans).html) : html);
   }
 
   // Plan du site, llms.txt, chiffres de l'étude : fabriqués, donc jamais en retard.
