@@ -667,10 +667,13 @@ form.adresse label { color: #fff; }
 /* Page des règles */
 .recherche { display: grid; gap: 1rem 2rem; align-items: end; margin-bottom: 1rem; }
 @media (min-width: 52rem) { .recherche { grid-template-columns: minmax(0, 1fr) auto; } }
-.regle { padding: 1.9rem 0; border-top: 1px solid var(--trait); display: grid; gap: .4rem 2.5rem; scroll-margin-top: 1rem; }
+.regle { border-top: 1px solid var(--trait); scroll-margin-top: 1rem; }
 .regle:target { background: linear-gradient(90deg, var(--bleu-pale), transparent 80%); box-shadow: -1rem 0 0 var(--bleu-pale); }
-.regle h3 { font-size: 1.5rem; line-height: 1.15; }
+.regle h3 { font-size: 1.3rem; line-height: 1.2; min-width: 0; }
+.regle .fois { font: 500 1rem/1 var(--texte); color: var(--encre-douce); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .regle p { margin: .6rem 0 0; max-width: 42em; }
+.regle-corps { display: grid; gap: .4rem 2.5rem; padding-bottom: 1.9rem; }
+.regle-corps > div > p:first-child { margin-top: 0; }
 .regle .cle { font-family: var(--code); font-size: .95rem; color: var(--encre-douce); overflow-wrap: anywhere; }
 .regle .cote { font-size: .98rem; color: var(--encre-douce); }
 .regle .cote p { margin-top: .5rem; }
@@ -678,7 +681,8 @@ form.adresse label { color: #fff; }
 .regle .exemple pre { margin: 0; padding: .7rem 1rem; white-space: pre-wrap; background: var(--vert-pale); color: var(--encre); overflow-wrap: anywhere; }
 .regle .exemple .avant { background: var(--rouge-pale); }
 .regle .exemple span { font: 600 .9rem/1.2 var(--texte); color: var(--encre-douce); display: block; margin-bottom: .2rem; }
-@media (min-width: 62rem) { .regle { grid-template-columns: minmax(0, 1fr) 15rem; } }
+@media (min-width: 52rem) { .regle-corps { padding-left: 9.5rem; } }
+@media (min-width: 74rem) { .regle-corps { grid-template-columns: minmax(0, 1fr) 15rem; } }
 .famille > h2 { font-size: clamp(1.9rem, 1.5rem + 1.7vw, 2.8rem); margin: 3.25rem 0 1.25rem; }
 .feuille > .famille:first-child > h2 { margin-top: 0; }
 .famille { scroll-margin-top: 0; }

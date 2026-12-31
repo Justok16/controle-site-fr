@@ -44,6 +44,7 @@ export function copieCorrigee({ fautesDe, source, local, versLaCorrection }) {
   const cadre = el('iframe');
   cadre.title = 'Aperçu de la page relue';
   cadre.tabIndex = -1;
+  cadre.inert = true; // le clavier passe au-dessus, dans tous les navigateurs
   cadre.setAttribute('aria-hidden', 'true'); // tout ce qu'il montre se lit dans la marge et dans les corrections
   cadre.setAttribute('sandbox', 'allow-same-origin'); // sans « allow-scripts » : rien du site relu ne s'exécute
   // Ses images arrivent sans cookie, là où le navigateur le permet. Les fichiers d'un dossier, eux, ne se liraient plus.
@@ -132,7 +133,9 @@ export function copieCorrigee({ fautesDe, source, local, versLaCorrection }) {
       return el('li', m.niveau, b, suite);
     }));
     const ailleurs = fautes.length - new Set(marques.map((m) => m.faute)).size;
-    reste.textContent = ailleurs ? `${ailleurs > 1 ? `${ailleurs} autres remarques sur cette page, invisibles à l’écran ou déjà montrées, sont` : 'Une autre remarque sur cette page, invisible à l’écran ou déjà montrée, est'} dans la liste.` : '';
+    const apercu = local ? '' : 'Aperçu sans les scripts du site : ses polices et ses animations peuvent changer.';
+    const autres = ailleurs ? `${ailleurs > 1 ? `${ailleurs} autres remarques sur cette page, invisibles à l’écran ou déjà montrées, sont` : 'Une autre remarque sur cette page, invisible à l’écran ou déjà montrée, est'} dans la liste. ` : '';
+    reste.textContent = autres + apercu;
     pas.hidden = marques.length < 2;
     page.scrollTop = 0;
     aller(0, marques[0].place.y * echelle > page.clientHeight * 0.8, false);

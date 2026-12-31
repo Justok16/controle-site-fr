@@ -84,7 +84,7 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
   <div class="cadre vitrine-tete">
     <h2>Votre vraie page, corrigée dans la marge</h2>
     <div>
-      <p class="intro">Le rapport montre votre site tel qu’il est, avec chaque faute entourée et un mot pour la corriger. Ici, le site d’essai d’une menuiserie : ${v.alertes} alertes, ${v.attention} points à vérifier, ${v.conseils} conseils.</p>
+      <p class="intro">Le rapport ouvre votre vraie page, entoure chaque faute et dit comment la corriger. Ici, le site d’essai d’une menuiserie : ${v.alertes} alertes, ${v.attention} points à vérifier, ${v.conseils} conseils.</p>
       <p><button type="button" class="bouton plein" data-exemple>Ouvrir ce rapport</button></p>
     </div>
   </div>

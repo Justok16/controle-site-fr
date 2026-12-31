@@ -19,23 +19,25 @@ export default ({ regles, nbControles, nbRegles, nbEnLigne, explications, etude 
   const fiche = ([id, r]) => {
     const [pourquoi, corriger, exemple] = explications[id];
     const f = frequence(id, etude);
-    return `<article class="regle ${r.niveau}" id="${ancre(id)}" data-niveau="${r.niveau}">
+    const part = f && `${pourCent(f.n, f.total) || 'moins de 1'} %`;
+    return `<article class="regle ${r.niveau}" id="${ancre(id)}" data-niveau="${r.niveau}"><details class="pli">
+<summary><span class="niveau">${NIVEAUX[r.niveau]}</span><h3${id === 'brouillon/texte-oublie' ? ' data-controle="ignorer"' : ''}>${enHtml(r.fr.replace(/\.$/, ''))}</h3><span class="fois">${f ? `${part} des ${f.quoi === 'sites' ? 'sites' : 'mentions'}` : ''}</span></summary>
+<div class="regle-corps">
 <div>
-<h3${id === 'brouillon/texte-oublie' ? ' data-controle="ignorer"' : ''}>${enHtml(r.fr.replace(/\.$/, ''))}</h3>
 <p>${enHtml(pourquoi)}</p>
 <p><strong>Corriger.</strong> ${enHtml(corriger)}</p>
 ${exemple ? `<div class="exemple" data-controle="ignorer">${exemple[0] ? `<div><span>Avant</span><pre class="avant"><code>${enCode(exemple[0])}</code></pre></div>` : ''}<div><span>Après</span><pre><code>${enCode(exemple[1])}</code></pre></div></div>` : ''}
 </div>
 <div class="cote">
-<span class="niveau">${NIVEAUX[r.niveau]}</span>
 <p class="cle">${id}</p>
-${f ? `<p>Vu sur ${pourCent(f.n, f.total) || 'moins de 1'} % des ${nombre(f.total)} ${f.quoi} de <a href="etude-sites-artisans.html">notre étude</a>.</p>` : ''}
+${f ? `<p>Vu sur ${part} des ${nombre(f.total)} ${f.quoi} de <a href="etude-sites-artisans.html">notre étude</a>.</p>` : ''}
 ${r.ref ? `<p>${/^WCAG/.test(r.ref) ? `<a href="https://www.w3.org/Translations/WCAG22-fr/">${r.ref.replace(' — ', ', critère ')}</a>` : r.ref.replace(' / GDPR', '')}</p>` : ''}
 </div>
-</article>`;
+</div>
+</details></article>`;
   };
   return {
-    chemin: 'regles.html', langue: 'fr', type: 'Article', publie: '2026-12-29', modifie: '2026-12-30', nomCourt: 'Les contrôles',
+    chemin: 'regles.html', langue: 'fr', type: 'Article', publie: '2026-12-29', modifie: '2026-12-31', nomCourt: 'Les contrôles',
     traductions: { fr: 'regles.html', en: 'en/rules.html' }, scripts: ['regles.js'],
     titre: `Les ${nbControles} erreurs à chercher sur un site, et leur correction`,
     description: `Accessibilité, mentions légales, liens, images, référencement, typographie : ${nbControles} erreurs de site expliquées, avec le code corrigé et leur fréquence réelle.`,

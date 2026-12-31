@@ -62,6 +62,18 @@ async function essayerAccessibilite(onglet, verifier) {
   await onglet.unroute('**/api/site?*');
 }
 
+/** Les contrôles, repliés sur une ligne : un lien vers l'un d'eux l'ouvre, une recherche aussi, et tout reste lisible déplié. */
+async function essayerRegles(onglet, verifier, ou) {
+  await onglet.evaluate(() => { location.hash = 'imagesfichier-absent'; });
+  await onglet.waitForFunction(() => document.querySelector('#imagesfichier-absent .pli').open, null, { timeout: 5000 }).catch(() => defauts.push(`${ou} : le lien vers une règle ne l’ouvre pas`));
+  await onglet.fill('#filtre', ou.startsWith('en/') ? 'security headers' : 'hsts');
+  const vues = await onglet.evaluate(() => [...document.querySelectorAll('.regle:not([hidden])')].map((r) => r.querySelector('.pli').open));
+  if (!vues.length || vues.length > 3 || vues.includes(false)) defauts.push(`${ou} : la recherche n’ouvre pas sa réponse (${vues.length} règles)`);
+  await onglet.fill('#filtre', '');
+  await onglet.evaluate(() => { for (const d of document.querySelectorAll('.pli')) d.open = true; });
+  await verifier('règles dépliées');
+}
+
 /** La page corrigée du rapport d'exemple : elle s'affiche, on passe d'une faute à l'autre, chacune mène à sa correction. */
 async function essayerCopie(onglet, verifier, ou) {
   const copie = onglet.locator('.copie');
@@ -120,6 +132,7 @@ async function relire(navigateur, ecran) {
     ou = `${page} (${ecran.nom})`;
     await onglet.goto(base + page.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, ''), { waitUntil: 'load' });
     await verifier(page);
+    if (/(regles|rules)\.html$/.test(page)) await essayerRegles(onglet, verifier, ou);
     if (page === 'tester-accessibilite-site.html') await essayerAccessibilite(onglet, verifier);
     if (page !== 'index.html') continue;
     // Le rapport d'exemple : la partie la plus riche du site, fabriquée par le vrai outil.
