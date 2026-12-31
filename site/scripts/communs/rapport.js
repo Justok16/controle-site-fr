@@ -1,5 +1,6 @@
 // Le rapport : le verdict, une rangée de pages, chaque correction avec son passage recopié, puis le bilan point par point.
 /* global ControleSiteFr */
+import { remedes } from './remedes.js';
 import { SITE } from '../../../src/adresse.js';
 import { FAMILLES } from '../../familles.js';
 import { copieCorrigee } from './copie.js';
@@ -46,7 +47,7 @@ function ou(p, plusieurs) {
   // Un oubli (« pas de description ») n'a pas d'endroit : « ligne 1 » n'aiderait personne.
   const lignes = endroitsDe(p).map((e) => e.ligne);
   const oubli = !p.ligne || (!p.extrait && p.ligne === 1);
-  const ligne = oubli ? (plusieurs ? '' : 'toute la page') : lignes.length > 1 ? `lignes ${lignes.slice(0, 4).join(', ')}${lignes.length > 4 ? '…' : ''}` : `ligne ${p.ligne}`;
+  const ligne = oubli ? (plusieurs ? '' : 'toute la page') : lignes.length > 1 ? `lignes ${lignes.slice(0, 4).join(', ')}${lignes.length > 4 ? '…' : ''}` : `ligne\u00a0${p.ligne}`;
   return el('div', 'ou', plusieurs && lienDePage(p.fichier), plusieurs && ligne && ', ', ligne);
 }
 
@@ -87,6 +88,14 @@ function constat({ regle, niveau, liste }, source, plusieurs, ouvert, critere) {
     }, { once: true });
     corps.append(reste);
   }
+  const aides = remedes(regle).map(([page, nom]) => {
+    const a = el('a', '', nom);
+    a.href = page.replace('.html', '');
+    a.target = '_blank'; // le rapport reste ouvert
+    a.rel = 'noopener';
+    return a;
+  });
+  if (aides.length) corps.append(el('p', 'remedes', ...aides));
   const lien = el('a', '', 'La règle en détail');
   lien.href = `regles#${ControleSiteFr.ancre(regle)}`;
   lien.target = '_blank'; // le rapport reste ouvert

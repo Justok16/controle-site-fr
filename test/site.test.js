@@ -16,6 +16,8 @@ import { EN_LIGNE, EXPLICATIONS_EN_LIGNE } from '../site/regles-en-ligne.js';
 import { FAMILLES } from '../site/familles.js';
 import { enClair, SITE } from '../site/gabarit.js';
 import { EXEMPLES } from '../site/dynamiques/exemples-mentions.js';
+import { LIEUX, USAGES, MESSAGERIES, MESURES, SERVICES, TRANSFERTS, confidentialite, enHtml as politiqueEnHtml, enTexte as politiqueEnTexte, phraseHtml } from '../site/scripts/communs/confidentialite.js';
+import { REGLES_AIDEES, remedes } from '../site/scripts/communs/remedes.js';
 import { enHtml, mentions } from '../site/scripts/communs/mentions.js';
 import { morceaux } from '../site/scripts/communs/texte.js';
 import { empreinteCopie, empreinteImage, nomImage } from '../scripts/apercus.mjs';
@@ -182,6 +184,80 @@ test('générateur : la page produite passe nos propres contrôles', () => {
   assert.deepEqual(mentions({ type: 'ei', nom: 'C', ...commun, siret: '73282932000075', ...hebergeur }, outils).manques, ['SIRET valide']);
   assert.ok(mentions({ type: 'societe' }, outils).manques.length >= 8);
   assert.match(enHtml(mentions({ type: 'ei', nom: '<script>', ...commun, ...hebergeur }, outils)), /&lt;script&gt;/);
+});
+
+test('politique de confidentialité : tout est dit, rien d’inutile, et la page passe nos propres contrôles', () => {
+  const champs = { nom: 'Durand & Fils', adresse: '12 rue des Artisans, 16700 Ruffec', courriel: 'contact@dig16.fr', hebergeur: 'OVH SAS', transfert: 'europe', messagerie: 'europe', jour: '31 décembre 2026' };
+  const simple = confidentialite({ ...champs, usages: ['contact'] });
+  assert.deepEqual(simple.manques, []);
+  const texte = politiqueEnTexte(simple);
+  for (const attendu of [/trois ans/, /OVH SAS, qui héberge/, /Vous pouvez aussi vous opposer, à tout moment/, /récupérer celles que vous nous avez données/, /prestataires qui s’occupent de notre site et de notre messagerie/, /cnil\.fr\/fr\/plaintes/, /délai d’un mois/]) assert.match(texte, attendu);
+  assert.doesNotMatch(texte, /Google|États-Unis|Cookies|undefined|\[/);
+  // Tout coché, avec un hébergeur hors de l'Union européenne : une seule ligne par société, et le lien pour changer d'avis.
+  const tout = politiqueEnTexte(confidentialite({ ...champs, hebergeur: 'Vercel Inc.', transfert: 'cadre', groupe: 'Vercel', messagerie: 'google', usages: Object.keys(USAGES), mesure: 'google', services: Object.keys(SERVICES) }));
+  assert.equal(tout.match(/^- Google,/gm).length, 1);
+  assert.match(tout, /Vercel, Google, Meta, Stripe, Calendly et Mailchimp peuvent/);
+  assert.equal(tout.match(/^- Calendly,/gm)[0], '- Calendly,');
+  assert.doesNotMatch(tout, /pour la prise de rendez-vous et pour la prise/);
+  // Brevo travaille aussi hors d'Europe : la page le dit, et la personne peut demander une copie des garanties.
+  assert.match(tout, /Brevo peut faire traiter des données aux États-Unis et en Inde[\s\S]*copie de ces garanties/);
+  // Chaque service soumis à l'accord du visiteur dit aussi ses données, sa base légale et sa durée ; Meta est responsable avec l'entreprise.
+  for (const attendu of [/Afficher une carte, afficher des vidéos et bloquer les robots\n- Données/, /Meta Platforms Ireland est responsable avec nous/, /après votre dernière visite, deux ans au plus pour les cookies/, /Afficher l’agenda des rendez-vous\n- Données/, /archivés cinq ans au plus/, /les factures dix ans/]) assert.match(tout, attendu);
+  assert.equal(tout.match(/^- Base légale/gm).length, Object.keys(USAGES).length + 4);
+  assert.match(tout, /retirer votre consentement/);
+  assert.doesNotMatch(tout, /undefined|\[/);
+  // Un outil à nommer se demande ; un hébergeur hors de l'Union européenne dit ce qui l'autorise.
+  assert.deepEqual(confidentialite({ ...champs, usages: ['contact'], mesure: 'accord' }).manques, ['nom de l’outil de mesure', 'durée des cookies et des données', 'où votre outil de mesure traite les données']);
+  assert.match(politiqueEnTexte(confidentialite({ ...champs, mesure: 'accord', outil: 'Clarity', 'duree-outil': 'un an', 'outil-transfert': 'cadre' })), /Clarity peut traiter des données aux États-Unis/);
+  // La messagerie est un destinataire comme un autre : Gmail et Outlook se disent, un autre service se demande.
+  assert.deepEqual(confidentialite({ ...champs, usages: ['contact'], messagerie: '' }).manques, ['où arrivent vos e-mails']);
+  assert.match(politiqueEnTexte(confidentialite({ ...champs, usages: ['contact'], messagerie: 'microsoft' })), /- Microsoft, pour nos e-mails\.[\s\S]*Microsoft peut traiter des données aux États-Unis/);
+  assert.deepEqual(confidentialite({ ...champs, usages: ['contact'], messagerie: 'autre' }).manques, ['nom du service de messagerie', 'où votre messagerie traite les données']);
+  // Un service coché sans l'usage qui va avec dirait qui reçoit les données, sans dire pourquoi.
+  assert.deepEqual(confidentialite({ ...champs, usages: ['contact'], services: ['stripe', 'comptable', 'agenda'] }).manques, ['l’usage «\u00a0Clients, commandes et factures\u00a0», qui va avec Stripe et Expert-comptable', 'l’usage «\u00a0Prise de rendez-vous\u00a0», qui va avec Calendly']);
+  assert.match(politiqueEnTexte(confidentialite({ ...champs, usages: ['rendezvous'] })), /intérêt légitime à vous retrouver[\s\S]*Vous pouvez aussi vous opposer/);
+  assert.match(politiqueEnTexte(confidentialite({ ...champs, mesure: 'dispensee', outil: 'Matomo' })), /- Outil\u00a0: Matomo\.[\s\S]*treize mois/);
+  assert.match(politiqueEnTexte(confidentialite({ ...champs, transfert: 'suisse' })), /OVH SAS est établi en Suisse/);
+  const hebergeurs = JSON.parse(fs.readFileSync(new URL('../site/hebergeurs.json', import.meta.url), 'utf8')).liste;
+  assert.match(politiqueEnTexte(confidentialite({ ...champs, transfert: 'clauses' })), /selon les clauses types[\s\S]*eur-lex\.europa\.eu/);
+  for (const cle of Object.keys(LIEUX)) assert.ok(['europe', 'cadre'].includes(cle) || TRANSFERTS[cle], `${cle} : rien à dire dans la page`);
+  assert.ok(Object.values(MESSAGERIES).filter((m) => m.usa).every((m) => m.societe));
+  for (const h of hebergeurs) {
+    for (const t of (h.transfert || '').split(' ').filter(Boolean)) assert.ok(t === 'cadre' || TRANSFERTS[t], `${h.id} : ${t}`);
+    assert.ok(h.transfert || /France|Allemagne|Chypre/.test(h.adresse), `${h.id} : dire ce qui autorise le transfert`);
+  }
+  assert.ok(Object.values(MESURES).every((m) => m.duree || m.champs.includes('duree-outil')));
+  assert.deepEqual(confidentialite({}).manques, ['nom de l’entreprise', 'e-mail', 'adresse', 'ce que fait votre site', 'hébergeur']);
+  assert.match(politiqueEnHtml(confidentialite({ ...champs, nom: '<script>' })), /&lt;script&gt;/);
+
+  // La page, et le formulaire avec sa phrase, dans un vrai site : aucune faute.
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'confidentialite-'));
+  const page = (titre, corps) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${titre}</title><meta name="description" content="${titre} de la menuiserie."></head><body>${corps}</body></html>`;
+  const phrase = phraseHtml(simple.phrases[0]).replace('/politique-de-confidentialite', 'politique-de-confidentialite.html');
+  fs.writeFileSync(path.join(dossier, 'index.html'), page('Accueil', `<h1>Menuiserie</h1><form method="post" action="/envoi"><label>E-mail <input type="email" name="courriel"></label><button>Envoyer</button></form>${phrase}`));
+  fs.writeFileSync(path.join(dossier, 'politique-de-confidentialite.html'), page('Politique de confidentialité', politiqueEnHtml(simple)));
+  const { problemes } = controlerDossier(dossier, { ignorer: ['referencement', 'legal'] });
+  fs.rmSync(dossier, { recursive: true, force: true });
+  assert.deepEqual(problemes.map((p) => `${p.regle} ${p.message}`), []);
+});
+
+test('phrases sous les formulaires : une par formulaire, une case seulement pour la lettre d’information', () => {
+  const page = parse(html.get('mention-rgpd-formulaire-contact.html'));
+  const phrases = page.querySelectorAll('#phrases > [data-phrase]');
+  assert.deepEqual(phrases.map((p) => p.getAttribute('data-phrase')), Object.keys(USAGES));
+  assert.deepEqual(page.querySelectorAll('#formulaire option').map((o) => o.getAttribute('value')), Object.keys(USAGES));
+  assert.deepEqual(phrases.filter((p) => p.querySelector('.case')).map((p) => p.getAttribute('data-phrase')), ['lettre']);
+  assert.equal(phrases.filter((p) => !p.hasAttribute('hidden')).length, 1);
+  assert.doesNotMatch(page.innerHTML, /type=\\?"checkbox\\?"[^>]*checked/);
+});
+
+test('remèdes : chaque règle aidée existe, chaque page aussi', () => {
+  for (const regle of REGLES_AIDEES) {
+    assert.ok(CATALOGUE[regle] || EN_LIGNE[regle], regle);
+    for (const [cible] of remedes(regle)) assert.ok(html.has(cible), cible);
+  }
+  assert.deepEqual(remedes('typo/guillemets-droits').map(([p]) => p), ['corriger-typographie.html']);
+  assert.deepEqual(remedes('liens/vide'), []);
 });
 
 test('exemples de mentions légales : complets, et modèles vides à copier', () => {

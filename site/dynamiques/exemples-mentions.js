@@ -3,7 +3,7 @@ import { HEBERGEURS } from './hebergeurs.js';
 import { siretValide, sirenValide } from '../../src/regles/legal.js';
 import { enHtml, enTexte, mentions } from '../scripts/communs/mentions.js';
 
-const MODIFIE = '2026-12-29';
+const MODIFIE = '2026-12-31';
 const outils = { siretValide, sirenValide };
 const ovh = HEBERGEURS.liste.find((h) => h.id === 'ovhcloud') || HEBERGEURS.liste.find((h) => /OVH/.test(h.nom));
 const HEBERGEUR = { hSociete: ovh.societe, hAdresse: ovh.adresse, hTelephone: ovh.telephone };
@@ -53,7 +53,7 @@ ${rempli(champs)}</div>
 <p>Le <a href="generateur-mentions-legales.html">générateur gratuit</a> pose les questions, vérifie votre SIRET et écrit la page. Rien ne quitte votre navigateur.</p>
 
 <h2 id="autres">Ce que ces modèles ne couvrent pas</h2>
-<p>Vente en ligne, profession réglementée, assurance décennale, médiateur de la consommation, politique de confidentialité : ces mentions dépendent de votre activité. La <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F37351">fiche officielle de Service Public Entreprendre</a> les liste, et <a href="mentions-legales-obligatoires.html">notre guide</a> explique la loi.</p>
+<p>Vente en ligne, profession réglementée, assurance décennale, médiateur de la consommation, <a href="generateur-politique-confidentialite.html">politique de confidentialité</a> : ces mentions dépendent de votre activité. La <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F37351">fiche officielle de Service Public Entreprendre</a> les liste, et <a href="mentions-legales-obligatoires.html">notre guide</a> explique la loi.</p>
 <p>Méfiez-vous des vieux modèles : dans <a href="etude-sites-artisans.html">notre étude de {{analyses}} sites</a>, {{partArticle6}} % des pages qui citent la loi citent un article remplacé en 2024. Ces modèles n’en citent aucun, la loi ne le demande pas.</p>
 <p class="discret">Personnes et entreprises inventées. Cette page est une aide, pas un avis juridique.</p>`);
   return {

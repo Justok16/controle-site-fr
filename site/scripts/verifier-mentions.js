@@ -2,8 +2,9 @@
 /* global ControleSiteFr */
 import { SERVICE } from '../../src/adresse.js';
 import { accord, bouton, copier, el } from './communs/dom.js';
-import { aCorriger, bilanEnTexte, bilanMentions, TROP_COURT } from './communs/bilan-mentions.js';
+import { bilanMentions, TROP_COURT } from './communs/bilan-mentions.js';
 import { numerosDe } from './communs/numeros.js';
+import { aCorriger, bilanEnTexte, listeDePoints } from './communs/points.js';
 
 const $ = (id) => document.getElementById(id);
 const zone = $('resultat');
@@ -35,9 +36,6 @@ function erreur(message) {
   zone.scrollIntoView({ block: 'center' });
 }
 
-const ETAT = { bon: 'En ordre', info: 'À savoir', avertissement: 'À corriger', alerte: 'À corriger' };
-const ligne = (p) => el('li', 'casse', el('span', `etat ${p.etat}`, ETAT[p.etat]), el('div', '', el('h3', 'point', p.nom), el('p', 'point-texte', p.texte, p.page && ' ', p.page && lien(p.page.replace(/\.html$/, ''), 'Copier l’adresse de l’hébergeur'), p.page && '.')));
-
 function presenter({ titre, phrase, points = [], url, demande }) {
   const enOrdre = points.length > 0 && !aCorriger(points);
   const h2 = el('h2', '', titre);
@@ -49,9 +47,9 @@ function presenter({ titre, phrase, points = [], url, demande }) {
   generer.className = enOrdre ? '' : 'bouton plein';
   montrer(
     el('div', 'rapport-tete', el('div', '', h2, el('p', 'discret', ...phrase))),
-    ...(points.length ? [el('ul', 'casses points', ...points.map(ligne)), aRelire] : []),
+    ...(points.length ? [listeDePoints(points, (p) => (p.page ? [' ', lien(p.page.replace(/\.html$/, ''), 'Copier l’adresse de l’hébergeur'), '.'] : [])), aRelire] : []),
     el('div', 'outils-rapport', el('div', 'actions', generer,
-      points.length > 0 && bouton('Copier le bilan', (b) => copier(b, bilanEnTexte(url, points))),
+      points.length > 0 && bouton('Copier le bilan', (b) => copier(b, bilanEnTexte(`Mentions légales de ${url}`, points))),
       points.length > 0 && bouton('Imprimer ou PDF', () => window.print()),
       bouton('Copier le lien', (b) => copier(b, partage, 'Lien copié')),
       lien(`./?url=${encodeURIComponent(demande)}`, 'Relire tout le site'))),

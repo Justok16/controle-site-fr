@@ -95,6 +95,10 @@ test('site entier : robots.txt respecté, pages et liens limités', async () => 
   assert.equal(ferme.fin.bloque, true);
   assert.equal(ferme.fin.pages, 1);
   assert.equal(ferme.rapport().problemes.filter((p) => p.regle === 'referencement/robots-bloque-tout').length, 1);
+  // Page « absent de Google » : aucun lien n'est ouvert, mais le plan et robots.txt sont là.
+  const sansLiens = await relire({ limites: { liens: 0 } });
+  assert.equal(sansLiens.constats.length, 0);
+  assert.equal(sansLiens.fin.plan, 3);
   const court = await relire({ limites: { pages: 2, liens: 3 } });
   assert.deepEqual([court.fin.pages, court.fin.complet], [2, false]);
   assert.ok(court.fin.liens.verifies <= 3);

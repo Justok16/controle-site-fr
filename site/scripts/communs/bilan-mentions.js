@@ -47,10 +47,3 @@ export function bilanMentions({ problemes, texte, professionnel = true, entrepri
   point('Article de loi', 'article-perime', 'Aucune référence périmée.', 'La page cite l’ancien article 6 de la LCEN. Depuis le 23 mai 2024, c’est l’article 1-1.');
   return points;
 }
-
-export const aCorriger = (points) => points.filter((p) => p.etat === 'alerte' || p.etat === 'avertissement' || p.regle).length;
-
-export function bilanEnTexte(url, points) {
-  const SIGNE = { bon: 'OK', info: 'À savoir', avertissement: 'À corriger', alerte: 'À corriger' };
-  return [`Mentions légales de ${url}`, '', ...points.map((p) => `- ${SIGNE[p.etat]} : ${p.nom}. ${p.texte}`)].join('\n');
-}

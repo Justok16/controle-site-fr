@@ -1,6 +1,7 @@
 import { echapper, nombre, pourCent } from '../gabarit.js';
 import { ancre } from '../../src/catalogue.js';
 import { FAMILLES, sommaireFamilles } from '../familles.js';
+import { remedes } from '../scripts/communs/remedes.js';
 import { morceaux } from '../scripts/communs/texte.js';
 
 const NIVEAUX = { alerte: 'Alerte', avertissement: 'Attention', info: 'Conseil' };
@@ -26,7 +27,7 @@ export default ({ regles, nbControles, nbRegles, nbEnLigne, explications, etude 
 <div>
 <p>${enHtml(pourquoi)}</p>
 <p><strong>Corriger.</strong> ${enHtml(corriger)}</p>
-${exemple ? `<div class="exemple" data-controle="ignorer">${exemple[0] ? `<div><span>Avant</span><pre class="avant"><code>${enCode(exemple[0])}</code></pre></div>` : ''}<div><span>Après</span><pre><code>${enCode(exemple[1])}</code></pre></div></div>` : ''}
+${remedes(id).length ? `<p class="remedes">${remedes(id).map(([page, nom]) => `<a href="${page}">${nom}</a>`).join(' ')}</p>\n` : ''}${exemple ? `<div class="exemple" data-controle="ignorer">${exemple[0] ? `<div><span>Avant</span><pre class="avant"><code>${enCode(exemple[0])}</code></pre></div>` : ''}<div><span>Après</span><pre><code>${enCode(exemple[1])}</code></pre></div></div>` : ''}
 </div>
 <div class="cote">
 <p class="cle">${id}</p>

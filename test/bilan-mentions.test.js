@@ -1,7 +1,8 @@
 // Page « Vérifier ses mentions légales » : ce que le bilan affirme, et ce qu'il se garde d'affirmer.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aCorriger, bilanEnTexte, bilanMentions } from '../site/scripts/communs/bilan-mentions.js';
+import { bilanMentions } from '../site/scripts/communs/bilan-mentions.js';
+import { aCorriger, bilanEnTexte } from '../site/scripts/communs/points.js';
 import { parleDeMentions } from '../site/scripts/communs/lien-mentions.js';
 import { moteur } from '../serveur/moteur.js';
 

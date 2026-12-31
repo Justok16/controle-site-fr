@@ -23,7 +23,7 @@ function versLaPage(adresse, texte = nomDePage(adresse)) {
 function citation(c) {
   const li = el('li', '', versLaPage(c.page));
   if (c.texte) li.append(', dans le lien « ', el('q', '', c.texte), ' »');
-  else if (c.ligne) li.append(`, ligne ${c.ligne}`);
+  else if (c.ligne) li.append(`, ligne\u00a0${c.ligne}`);
   return li;
 }
 

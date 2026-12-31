@@ -62,6 +62,27 @@ async function essayerAccessibilite(onglet, verifier) {
   await onglet.unroute('**/api/site?*');
 }
 
+/** « Absent de Google » : un site fermé, puis un site ouvert. Le plus grave se lit d'abord, et la recherche « site: » porte le bon nom. */
+async function essayerGoogle(onglet, verifier) {
+  const texte = 'Menuisier à Ruffec, escaliers et fenêtres sur mesure. '.repeat(5);
+  const page = (chemin, titre, tete = '') => ({ type: 'page', url: `https://www.essai.test${chemin}`, html: `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${titre}</title>${tete}</head><body><h1>${titre}</h1><p>${texte}</p></body></html>`, connues: 2 });
+  const fin = (robots, plan) => ({ type: 'fin', url: 'https://www.essai.test/', robots, mentions: null, bloque: false, pages: 2, connues: 2, refusees: 0, plan, liens: { trouves: 2, verifies: 2, externes: 0 } });
+  const essais = [
+    [[page('/', 'Accueil', '<meta name="robots" content="noindex">'), page('/contact', 'Contact'), fin('User-agent: PerplexityBot\nDisallow: /', null)], 'Votre site est fermé à Google', 2, 'Corrigez d’abord'],
+    [[page('/', 'Durand, menuisier à Ruffec'), page('/contact', 'Contact'), fin(null, 2)], 'Rien n’empêche Google de lire votre site', 0, 'Rien ne le bloque'],
+  ];
+  for (const [evenements, titre, fautes, conseil] of essais) {
+    await onglet.route('**/api/site?*', (r) => r.fulfill({ contentType: 'application/x-ndjson', headers: { 'access-control-allow-origin': '*' }, body: `${evenements.map((e) => JSON.stringify(e)).join('\n')}\n` }));
+    await onglet.fill('#url', 'essai.test');
+    await onglet.click('#lancer');
+    await onglet.waitForFunction((t) => document.querySelector('#resultat h2')?.textContent === t, titre, { timeout: 15000 });
+    await verifier(`bilan Google : ${titre}`);
+    const vu = await onglet.evaluate(() => ({ etats: [...document.querySelectorAll('#resultat .etat')].map((e) => e.textContent), lien: document.querySelector('#resultat [data-recherche]').href, suite: document.querySelector('#resultat .et-maintenant dl').textContent, article: Boolean(document.querySelector('.article').offsetParent) }));
+    if (vu.etats.filter((e) => e === 'À corriger').length !== fautes || (fautes && vu.etats[0] !== 'À corriger') || !vu.lien.endsWith('?q=site%3Aessai.test') || !vu.suite.includes(conseil) || !vu.article) defauts.push(`bilan Google : inattendu, ${JSON.stringify(vu)}`);
+    await onglet.unroute('**/api/site?*');
+  }
+}
+
 /** Les contrôles, repliés sur une ligne : un lien vers l'un d'eux l'ouvre, une recherche aussi, et tout reste lisible déplié. */
 async function essayerRegles(onglet, verifier, ou) {
   await onglet.evaluate(() => { location.hash = 'imagesfichier-absent'; });
@@ -72,6 +93,36 @@ async function essayerRegles(onglet, verifier, ou) {
   await onglet.fill('#filtre', '');
   await onglet.evaluate(() => { for (const d of document.querySelectorAll('.pli')) d.open = true; });
   await verifier('règles dépliées');
+}
+
+/** Du générateur de mentions légales à celui de la politique : les coordonnées suivent, puis disparaissent de l'adresse ; tout se remplit. */
+async function essayerConfidentialite(onglet, verifier, ou) {
+  await onglet.goto(`${base}generateur-mentions-legales`);
+  for (const [id, valeur] of [['nom', 'Camille Durand'], ['adresse', '12 rue des Artisans, 16700 Ruffec'], ['courriel', 'contact@essai.test']]) await onglet.fill(`#${id}`, valeur);
+  await onglet.selectOption('#hebergeur', 'vercel');
+  await onglet.click('#vers-confidentialite');
+  await onglet.waitForSelector('#donnees');
+  await onglet.selectOption('#messagerie', 'europe');
+  await onglet.waitForSelector('#manques.bon', { timeout: 5000 }).catch(() => defauts.push(`${ou} : les coordonnées ne suivent pas`));
+  if (await onglet.evaluate(() => location.hash)) defauts.push(`${ou} : les coordonnées restent dans l’adresse`);
+  for (const v of ['lettre', 'candidatures', 'maps', 'stripe']) await onglet.check(`input[value="${v}"]`);
+  // Un service sans l'usage qui va avec est signalé ; la messagerie est demandée.
+  if (!/Clients, commandes et factures.*Stripe/.test(await onglet.textContent('#manques'))) defauts.push(`${ou} : Stripe sans « Clients » n’est pas signalé`);
+  await onglet.check('input[value="clients"]');
+  await onglet.selectOption('#messagerie', 'google');
+  await onglet.selectOption('#mesure', 'google');
+  const vu = await onglet.evaluate(() => ({ texte: document.querySelector('#apercu').textContent, phrases: document.querySelectorAll('#phrases .phrase').length, manque: document.querySelectorAll('#apercu .manque, #phrases .manque').length, bandeau: !document.querySelector('#alerte-accord').hidden }));
+  if (!/Vercel.*Google.*Stripe peuvent/.test(vu.texte) || vu.phrases !== 4 || vu.manque || !vu.bandeau) defauts.push(`${ou} : politique inattendue, ${JSON.stringify(vu).slice(0, 300)}`);
+  await verifier('politique remplie');
+  // Un autre outil, un autre hébergeur : le formulaire demande ce qui manque, et la page le dit.
+  await onglet.selectOption('#mesure', 'accord');
+  await onglet.selectOption('#hebergeur', 'autre');
+  await onglet.waitForSelector('#autre-transfert', { timeout: 3000 }).catch(() => defauts.push(`${ou} : le pays de l’hébergeur n’est pas demandé`));
+  await verifier('politique, questions en plus');
+  for (const [id, valeur] of [['outil', 'Hotjar'], ['duree-outil', 'un an'], ['autre-hebergeur', 'Essai Hosting']]) await onglet.fill(`#${id}`, valeur);
+  for (const [id, valeur] of [['autre-transfert', 'clauses'], ['outil-transfert', 'cadre']]) await onglet.selectOption(`#${id}`, valeur);
+  const suite = await onglet.evaluate(() => ({ bon: document.querySelector('#manques').classList.contains('bon'), texte: document.querySelector('#apercu').textContent }));
+  if (!suite.bon || !/Essai Hosting peut traiter des données hors/.test(suite.texte) || !/Hotjar/.test(suite.texte)) defauts.push(`${ou} : questions en plus ignorées`);
 }
 
 /** La page corrigée du rapport d'exemple : elle s'affiche, on passe d'une faute à l'autre, chacune mène à sa correction. */
@@ -113,7 +164,8 @@ async function relire(navigateur, ecran) {
   const contexte = await navigateur.newContext({ ...ecran, bypassCSP: false });
   const onglet = await contexte.newPage();
   let ou = '';
-  onglet.on('pageerror', (e) => defauts.push(`${ou} : erreur de script, ${e.message}`));
+  // L'animation d'une page à l'autre est un décor : sur une machine chargée, le navigateur y renonce et le dit. Ce n'est pas une panne.
+  onglet.on('pageerror', (e) => { if (!/^Transition was (?:aborted|skipped)/.test(e.message)) defauts.push(`${ou} : erreur de script, ${e.message}`); });
   onglet.on('console', (m) => { if (m.type() === 'error') defauts.push(`${ou} : console, ${m.text().slice(0, 200)}`); });
   const verifier = async (quoi) => {
     ou = `${quoi} (${ecran.nom})`;
@@ -134,6 +186,8 @@ async function relire(navigateur, ecran) {
     await verifier(page);
     if (/(regles|rules)\.html$/.test(page)) await essayerRegles(onglet, verifier, ou);
     if (page === 'tester-accessibilite-site.html') await essayerAccessibilite(onglet, verifier);
+    if (page === 'mon-site-n-apparait-pas-sur-google.html') await essayerGoogle(onglet, verifier);
+    if (page === 'generateur-politique-confidentialite.html') await essayerConfidentialite(onglet, verifier, ou);
     if (page !== 'index.html') continue;
     // Le rapport d'exemple : la partie la plus riche du site, fabriquée par le vrai outil.
     await onglet.click('#exemple');

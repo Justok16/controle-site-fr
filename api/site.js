@@ -1,9 +1,9 @@
 // Version en ligne : relit un site entier et raconte au fur et à mesure, une ligne JSON par évènement. Voir serveur/site.js
-// ?url=… : l'adresse. ?mode=liens : plus de pages, sans leur code (page « liens cassés »).
+// ?url=… : l'adresse. ?mode=liens : plus de pages, sans leur code (page « liens cassés »). ?mode=google : les pages, sans ouvrir leurs liens.
 import { relireSite } from '../serveur/site.js';
 import { preparer, TROP_SOUVENT, tropSouvent } from '../serveur/service.js';
 
-const MODES = { site: { pages: 25, liens: 220, budget: 45_000 }, liens: { pages: 60, liens: 500, budget: 100_000, avecHtml: false } };
+const MODES = { site: { pages: 25, liens: 220, budget: 45_000 }, liens: { pages: 60, liens: 500, budget: 100_000, avecHtml: false }, google: { pages: 25, liens: 0, budget: 45_000 } };
 
 export default async function handler(req, res) {
   const { demande, parametres } = preparer(req, res, 'application/x-ndjson; charset=utf-8');
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     if (!res.write(`${JSON.stringify(evenement)}\n`)) await new Promise((ok) => { res.once('drain', ok); res.once('close', ok); });
   };
   try {
-    await relireSite(demande, envoyer, { signal: arret.signal, ...MODES[parametres.get('mode') === 'liens' ? 'liens' : 'site'] });
+    await relireSite(demande, envoyer, { signal: arret.signal, ...(Object.hasOwn(MODES, parametres.get('mode')) ? MODES[parametres.get('mode')] : MODES.site) });
   } catch (erreur) {
     if (!commence) {
       res.setHeader('content-type', 'application/json; charset=utf-8');

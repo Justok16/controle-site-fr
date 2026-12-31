@@ -12,9 +12,12 @@
   "etude-sites-artisans.html": "d8a1a857e2d5",
   "exemples-mentions-legales.html": "f766b352255d",
   "generateur-mentions-legales.html": "063f2e4eb85a",
+  "generateur-politique-confidentialite.html": "fd1ba27c2542",
   "guides.html": "958897e54764",
   "index.html": "8fe821896981",
+  "mention-rgpd-formulaire-contact.html": "4b5c47b37496",
   "mentions-legales-obligatoires.html": "e5af9a878a6f",
+  "mon-site-n-apparait-pas-sur-google.html": "4728ac1b07dd",
   "outils-gratuits-tester-site.html": "97ce7623e51e",
   "regles.html": "52cb659e2f7b",
   "tester-accessibilite-site.html": "f1d9f5575ac1",
@@ -23,5 +26,5 @@
   "verifier-liens-casses.html": "9e0e2c55807e",
   "verifier-mentions-legales.html": "a75fb02c8bad",
   "verifier-siret.html": "9ca4a9be4825",
-  "copie": "b782a05f7aef"
+  "copie": "992df75d33c3"
 }

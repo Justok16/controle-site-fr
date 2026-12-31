@@ -1,6 +1,7 @@
 // Page generateur-mentions-legales.html : tout se passe dans le navigateur, rien n'est envoyé.
 /* global ControleSiteFr */
 import { enHtml, enTexte, mentions } from './communs/mentions.js';
+import { copierAvec } from './communs/copier.js';
 
 const $ = (id) => document.getElementById(id);
 const NBSP = '\u00a0';
@@ -32,6 +33,9 @@ function dessiner() {
   const v = $('manques');
   v.className = `verdict${c.manques.length ? '' : ' bon'}`;
   v.textContent = c.manques.length ? `Il reste à remplir${NBSP}: ${c.manques.join(', ')}.` : 'Tout est rempli. Vous pouvez copier la page.';
+  // Les mêmes coordonnées pour la politique de confidentialité : après le « # », que le navigateur n'envoie jamais.
+  const vers = { nom: $('commercial').value || $(t === 'ei' ? 'nom' : 'raison').value, adresse: $('adresse').value, courriel: $('courriel').value, hebergeur: $('hebergeur').value, autre: $('hebergeur').value === 'autre' ? $('h-societe').value : '' };
+  $('vers-confidentialite').href = `generateur-politique-confidentialite#${new URLSearchParams(Object.entries(vers).filter(([, x]) => x.trim()))}`;
   return c;
 }
 
@@ -44,11 +48,6 @@ $('hebergeur').addEventListener('change', (ev) => {
 });
 formulaire.addEventListener('input', dessiner);
 formulaire.addEventListener('submit', (ev) => ev.preventDefault());
-for (const [id, fabrique] of [['copier-texte', enTexte], ['copier-html', enHtml]]) {
-  const nom = $(id).textContent;
-  $(id).addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(fabrique(contenu())); $(id).textContent = 'Copié'; } catch { $(id).textContent = 'Copie impossible'; }
-    setTimeout(() => { $(id).textContent = nom; }, 1800);
-  });
-}
+copierAvec($('copier-texte'), () => enTexte(contenu()));
+copierAvec($('copier-html'), () => enHtml(contenu()));
 dessiner();

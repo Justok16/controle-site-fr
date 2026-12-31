@@ -2,6 +2,10 @@
 
 ## À paraître
 
+- **Nouvelle page** [Mon site n’apparaît pas sur Google](https://controle-site.dig16.fr/mon-site-n-apparait-pas-sur-google) : on donne l’adresse, l’outil cherche ce qui ferme le site (robots.txt, noindex, mot de passe, adresse d’origine), vérifie que ChatGPT, Claude et Perplexity peuvent le lire, puis mène à la recherche « site: ».
+- **Nouvelle page** [Générer sa politique de confidentialité](https://controle-site.dig16.fr/generateur-politique-confidentialite) : on coche ce que fait le site, la page s’écrit d’après les exemples et les durées de la CNIL. Tout se passe dans le navigateur. Les coordonnées suivent depuis le générateur de mentions légales.
+- **Nouvelle page** [La phrase RGPD d’un formulaire](https://controle-site.dig16.fr/mention-rgpd-formulaire-contact) : contact, commande, candidature, lettre d’information, et quand il faut une case à cocher.
+- Rapport en ligne et liste des contrôles : chaque correction mène à la page qui aide à la faire (phrase à copier, générateur, guide).
 - **Rapport en ligne : la vraie page, corrigée.** La page relue s’affiche dans le rapport, chaque faute entourée ou soulignée au crayon, avec un mot dans la marge et le lien vers la correction. En version ordinateur ou téléphone, page par page, pour un site en ligne comme pour un dossier. Aucun script du site relu ne s’exécute.
 - Site : [les 88 contrôles](https://controle-site.dig16.fr/regles) tiennent sur une ligne chacun, à déplier, avec la part des vrais sites concernés. Une recherche ouvre la réponse. Même chose en anglais.
 - Site : un menu « Outils » et, sur l’accueil, un outil par question (liens cassés, mentions légales, accessibilité, SIRET, typographie).

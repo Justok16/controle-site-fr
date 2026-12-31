@@ -18,12 +18,12 @@ export function ecranDeLecture(adresse, arreter) {
 
 /**
  * releve : voir relire-site.js. garder : ce qui compte sur un feuillet (toutes les fautes, sinon).
- * pagesSeules : s'arrête quand les pages sont lues, sans attendre la vérification des liens.
+ * mode : ce que le serveur lit, voir api/site.js. pagesSeules : s'arrête quand les pages sont lues, sans attendre la vérification des liens.
  */
-export async function suivreSite(adresse, { releve, ecran, signal, garder = () => true, pagesSeules = false }) {
+export async function suivreSite(adresse, { releve, ecran, signal, garder = () => true, pagesSeules = false, mode = '' }) {
   let limite = 25;
   let dernier = 0;
-  await lireAuFilDeLEau(`${SERVICE}api/site?url=${encodeURIComponent(adresse)}`, async (e) => {
+  await lireAuFilDeLEau(`${SERVICE}api/site?url=${encodeURIComponent(adresse)}${mode && `&mode=${mode}`}`, async (e) => {
     if (pagesSeules && e.type === 'liens') return false;
     const page = releve.recevoir(e);
     if (e.type === 'depart') limite = e.limite;
@@ -35,7 +35,7 @@ export async function suivreSite(adresse, { releve, ecran, signal, garder = () =
       // Laisse le navigateur dessiner entre deux pages.
       if (Date.now() - dernier > 30) { await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok))); dernier = Date.now(); }
     }
-    if (e.type === 'liens') ecran.dire(`${accord(e.verifies, 'lien vérifié', 'liens vérifiés')} sur ${e.total}, vers ce site et vers les autres.`);
+    if (e.type === 'liens' && mode !== 'google') ecran.dire(`${accord(e.verifies, 'lien vérifié', 'liens vérifiés')} sur ${e.total}, vers ce site et vers les autres.`);
     if (e.type === 'constat' && e.code) ecran.dire(`Lien cassé : ${nomDePage(e.adresse)}`);
     return true;
   }, signal);

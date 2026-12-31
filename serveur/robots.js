@@ -16,8 +16,8 @@ function correspond(motif, chemin) {
   return !fin || position === chemin.length;
 }
 
-/** Rend { permis: (url) => vrai ou faux, plans: [adresses de sitemap] }. */
-export function lireRegles(texte) {
+/** robot : à qui l'on pense, notre outil par défaut. Rend { permis: (url) => vrai ou faux, plans: [adresses de sitemap] }. */
+export function lireRegles(texte, robot = NOTRE_NOM) {
   const groupes = [];
   const plans = [];
   let groupe = null;
@@ -38,7 +38,7 @@ export function lireRegles(texte) {
     }
   }
   const pour = (nom) => groupes.filter((g) => g.noms.includes(nom));
-  const choisis = pour(NOTRE_NOM).length ? pour(NOTRE_NOM) : pour('*');
+  const choisis = pour(robot.toLowerCase()).length ? pour(robot.toLowerCase()) : pour('*');
   const regles = choisis.flatMap((g) => g.regles);
   const permis = (adresse) => {
     const { pathname, search } = new URL(adresse);

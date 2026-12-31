@@ -11,6 +11,12 @@ const main = (x, y, taille, texte) => mot(x, y, taille, texte, 'v-main');
 export const DESSINS = {
   // Un formulaire qui se remplit, coché ligne à ligne.
   generateur: titre(18, 14, 40) + [30, 48, 66].map((y, i) => `${T(18, y, [16, 22, 13][i])}<rect class="v-champ" x="18" y="${y + 4}" width="48" height="8" rx="1.2"/>${T(21, y + 7.3, [30, 24, 34][i], 1.6, 'v-e')}`).join('') + [38, 56, 74].map((y) => coche(68, y)).join('') + '<rect class="v-plein" x="18" y="88" width="26" height="9" rx="1.4"/>',
+  // La recherche « site: », et la place qui reste vide dans les résultats.
+  google: '<rect class="v-champ" x="18" y="13" width="58" height="12" rx="6"/>' + mot(24, 21.6, 7.5, 'site:durand.fr') + [33, 78].map((y) => T(18, y, 40, 2.4, 'v-l') + lignes(18, y + 5.6, 56, 46)).join('') + main(25, 63.5, 11, 'et moi ?') + trait('M25 50.5C38 47.3 60 47.3 70 50.5 78.5 53.5 78.5 65.5 70 68.8 57 72 35 72 23 68.8 14.5 65.5 15 54 27 50.2 31 49 35 48.6 40 48.6'),
+  // Un cadenas au crayon sur la page qui dit tout.
+  confidentialite: titre(18, 14, 44) + lignes(18, 26, 56, 48) + '<rect class="v-image" x="28" y="54" width="38" height="28" rx="3"/>' + trait('M35 54V46C35 34 59 34 59 46V54', 2.4) + trait('M27 53C40 51.500 56 51.500 67 53.500 68 62 68 74 66.500 83 54 84.500 40 84.500 27.500 83 26 73 26 62 27 52') + coche(43, 68, 1.35) + lignes(18, 92, 50, 34),
+  // Le formulaire, et la phrase ajoutée dessous.
+  formulaire: [14, 32].map((y, i) => `${T(18, y, [16, 22][i])}<rect class="v-champ" x="18" y="${y + 4}" width="58" height="${[8, 16][i]}" rx="1.2"/>`).join('') + '<rect class="v-plein" x="18" y="58" width="26" height="9" rx="1.4"/>' + lignes(18, 78, 52, 46) + T(18, 86.6, 34, 1.8, 'v-l') + trait('M14.500 74C30 71.500 60 71.500 74 74.500 77 80 76 88 72 91.500 54 94 30 94 16 91.500 12 87 12 79 15.500 73'),
   // La ligne qui manque dans la page.
   obligatoires: titre(18, 14, 46) + lignes(18, 28, 56, 48) + lignes(18, 40, 52, 58) + main(24, 65, 9.5, 'manque') + trait('M17 62C15 52.5 34 51 50 51.5 68 52 75 56 73 62 71 69.5 50 71 36 70.5 24 70 18 68 17.300 60.5') + lignes(18, 80, 44, 54, 30),
   // La page relue ligne à ligne : tout y est, sauf une mention.

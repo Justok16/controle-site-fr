@@ -198,6 +198,7 @@ caption { text-align: left; color: var(--encre-douce); padding-bottom: .5rem; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; padding-left: 1rem; }
 pre { margin: 0 0 1.4rem; padding: 1.1rem 1.25rem; background: var(--bleu-nuit); color: #e9effc; border-radius: 4px; overflow-x: auto; line-height: 1.6; }
 pre.sortie { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reponse code { background: var(--papier); }
 @media (min-width: 46rem) { .reponse code, :lang(en) li code { white-space: nowrap; } }
 .uni, .fiches code { white-space: nowrap; }
 .chapo code { background: none !important; padding: 0 !important; }
@@ -630,6 +631,8 @@ form.adresse label { color: #fff; }
 /* D'une page à l'autre, la feuille du guide glisse de la liste jusqu'au titre. */
 @media (prefers-reduced-motion: no-preference) {
   .vt-generateur { view-transition-name: vt-generateur; }
+  .vt-confidentialite { view-transition-name: vt-confidentialite; }
+  .vt-formulaire { view-transition-name: vt-formulaire; }
   .vt-mentions { view-transition-name: vt-mentions; }
   .vt-obligatoires { view-transition-name: vt-obligatoires; }
   .vt-exemples { view-transition-name: vt-exemples; }
@@ -641,6 +644,7 @@ form.adresse label { color: #fff; }
   .vt-acces { view-transition-name: vt-acces; }
   .vt-outils { view-transition-name: vt-outils; }
   .vt-code { view-transition-name: vt-code; }
+  .vt-google { view-transition-name: vt-google; }
   .vt-liens { view-transition-name: vt-liens; }
   .vt-siret { view-transition-name: vt-siret; }
   .vt-typographie { view-transition-name: vt-typographie; }
@@ -658,6 +662,18 @@ form.adresse label { color: #fff; }
 .point-texte { margin: .3rem 0 0; max-width: 44em; overflow-wrap: anywhere; }
 .etat.bon { color: var(--vert); }
 .points .etat { padding-top: .12rem; }
+/* La suite du bilan : une recherche à ouvrir, et ce que chaque réponse veut dire. */
+.et-maintenant { display: grid; gap: 1.5rem 3rem; margin: 2.25rem 0 0; padding: 1.5rem 1.4rem; background: var(--bleu-pale); border-radius: 4px; }
+.et-maintenant h3 { font: 700 1.6rem/1.15 var(--titre); margin: 0 0 .5rem; }
+.et-maintenant p { margin: 0 0 1rem; }
+.et-maintenant p:last-child { margin: 0; }
+.et-maintenant .bouton span { font-weight: 500; overflow-wrap: anywhere; }
+@media (max-width: 40rem) { .et-maintenant .bouton { display: block; text-align: center; } .et-maintenant .bouton span { display: block; margin-top: .15rem; } }
+.et-maintenant dl { margin: 0; align-self: center; }
+.et-maintenant dt { font-weight: 700; }
+.et-maintenant dd { margin: .2rem 0 1rem; }
+.et-maintenant dd:last-child { margin-bottom: 0; }
+@media (min-width: 52rem) { .et-maintenant { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); padding: 1.9rem 2rem; } }
 .a-relire { margin: 2rem 0 0; padding: 1.25rem 1.4rem; background: var(--bleu-pale); border-radius: 4px; }
 .apres-questions { margin-top: 1.75rem !important; }
 .a-relire h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
@@ -714,6 +730,34 @@ form.adresse label { color: #fff; }
 .apercu > :last-child { margin-bottom: 0; }
 .apercu .manque, .rouge { color: var(--rouge); font-weight: 600; }
 .article-corps .apercu + .boutons { margin-top: 1rem; }
+.apercu h4 { font: 700 1.05rem/1.3 var(--titre); margin: 1.1rem 0 .3rem; }
+.apercu ul { margin: .3rem 0 .8rem; padding-left: 1.2rem; }
+.apercu strong { font-weight: 600; }
+/* Une page longue se relit dans son cadre : les boutons restent sous les yeux. */
+.apercu.haut { max-height: 34rem; overflow-y: auto; overscroll-behavior: contain; }
+@media (min-width: 62rem) { .apercu.haut { max-height: max(20rem, calc(100vh - 21rem)); } }
+.apercu.haut + .boutons { margin-top: 1rem; }
+
+/* La phrase posée sous un formulaire : les champs et le bouton sont esquissés, la phrase se lit. */
+.sous-formulaires { margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: clamp(1.75rem, 3vw, 2.5rem); border-top: 2px solid var(--encre); }
+.sous-formulaires h2 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.3rem); margin: 0 0 .5rem; }
+.chapo-court { max-width: 46rem; margin: 0 0 1.5rem; }
+.phrases { display: grid; gap: 2rem 2.5rem; margin-bottom: 1.4rem; }
+#outil .champs { margin-bottom: 1.1rem; }
+@media (min-width: 52rem) { .sous-formulaires .phrases { grid-template-columns: 1fr 1fr; } }
+.phrases h3 { font-size: 1.2rem !important; margin: 0 0 .6rem !important; }
+.phrase { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem .7rem; margin: 0 !important; padding: 1.1rem 1.25rem 1.2rem; border: 1px solid var(--trait); border-radius: 4px; background: var(--papier); line-height: 1.5; }
+.phrase:not(.cocher) > span { grid-column: 1 / -1; }
+/* Le bouton du formulaire, pour voir où va la phrase : au-dessus d'elle, ou dessous s'il y a une case à cocher. */
+.phrase::before { content: "Envoyer" / ""; grid-column: 1 / -1; justify-self: start; padding: .6rem 1.1rem; border-radius: 4px; background: var(--bleu); color: #fff; font-weight: 600; font-size: .95rem; line-height: 1.2; }
+.phrase.cocher::before { content: "S’inscrire" / ""; order: 1; }
+.phrase .case { flex: none; width: 1.2rem; height: 1.2rem; margin-top: .15rem; border: 2px solid var(--encre-douce); border-radius: 3px; }
+.phrase .manque { color: var(--rouge); font-weight: 600; }
+.lien-montre { color: var(--lien); text-decoration: underline; text-underline-offset: .2em; }
+.copies { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin: .3rem 0 0 !important; }
+.copies .lien { min-height: 2.75rem; padding-right: 0; }
+.remedes { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-weight: 600; }
+.remedes a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .appel { background: var(--bleu); color: #fff; border-radius: 4px; padding: clamp(1.4rem, 3vw, 2.2rem); margin-top: 3rem; }
 .appel h2 { margin: 0 0 .8rem !important; font-size: 1.9rem !important; }
 .appel p { color: var(--sur-bleu-doux); }
@@ -723,6 +767,9 @@ form.adresse label { color: #fff; }
 fieldset { border: 0; margin: 0 0 1.5rem; padding: 0; }
 .choix label { display: flex; gap: .7rem; align-items: center; min-height: 2.75rem; font-weight: 400; margin: 0; cursor: pointer; }
 .choix input { width: 1.25rem; height: 1.25rem; accent-color: var(--lien); flex: none; }
+/* Deux colonnes, une seule sur un très petit écran. */
+.choix .colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(8.6rem, 40%), 1fr)); gap: 0 .75rem; }
+.choix .colonnes label { line-height: 1.25; }
 .aide { font-size: .95rem; color: var(--encre-douce); margin: .35rem 0 0; line-height: 1.4; }
 .resultat-mentions h2 { font-size: 2rem; }
 @media (min-width: 62rem) { .deux.generateur { grid-template-columns: 1fr 1fr; } .resultat-mentions { position: sticky; top: 1.5rem; align-self: start; } }
@@ -781,6 +828,8 @@ button.lien { background: none; border: 0; padding: .5rem .9rem .5rem 0; color: 
 /* D'une page à l'autre, la feuille du guide glisse de la liste jusqu'au titre. */
 @media (prefers-reduced-motion: no-preference) {
   .vt-generateur { view-transition-name: vt-generateur; }
+  .vt-confidentialite { view-transition-name: vt-confidentialite; }
+  .vt-formulaire { view-transition-name: vt-formulaire; }
   .vt-obligatoires { view-transition-name: vt-obligatoires; }
   .vt-exemples { view-transition-name: vt-exemples; }
   .vt-hebergeur { view-transition-name: vt-hebergeur; }
@@ -790,6 +839,7 @@ button.lien { background: none; border: 0; padding: .5rem .9rem .5rem 0; color: 
   .vt-espace { view-transition-name: vt-espace; }
   .vt-outils { view-transition-name: vt-outils; }
   .vt-code { view-transition-name: vt-code; }
+  .vt-google { view-transition-name: vt-google; }
   .vt-liens { view-transition-name: vt-liens; }
   .vt-siret { view-transition-name: vt-siret; }
   .vt-typographie { view-transition-name: vt-typographie; }

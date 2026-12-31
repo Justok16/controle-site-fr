@@ -7,6 +7,7 @@ import { lirePlan } from '../src/regles/referencement.js';
 import { POIDS_MAX } from '../src/regles/images.js';
 import { enToutesLettres } from '../site/scripts/communs/dates.js';
 import { estPageDeMentions, lienMentions } from '../site/scripts/communs/lien-mentions.js';
+import { cacheeAGoogle, resumer } from '../site/scripts/communs/resumer.js';
 import { chercherEntreprise, estHebergeur, numerosDe } from './annuaire.js';
 import { controlerHebergement, vitesse } from './hebergement.js';
 import { A_NE_PAS_OUVRIR, disparue, SORTES } from './liens.js';
@@ -153,7 +154,7 @@ export async function relireSite(demande, envoyer, { outils = OUTILS, signal: ar
     const c = cle(page.url);
     connues.add(c);
     if (lues.has(c) || hote(new URL(page.url)) !== site) return;
-    const noindex = /noindex/i.test(page.entetes['x-robots-tag'] || '');
+    const noindex = cacheeAGoogle(page.entetes['x-robots-tag']);
     lues.set(c, { url: page.url, noindex });
     durees.push(page.duree);
     octets += page.texte.length;
@@ -304,7 +305,7 @@ export async function relireSite(demande, envoyer, { outils = OUTILS, signal: ar
   const rapide = vitesse(durees);
   constats.push(...rapide.constats);
   vus.push(...rapide.vus);
-  if (/noindex/i.test(`${pageAccueil?.entetes['x-robots-tag'] || ''} ${pageAccueil ? lirePage(pageAccueil.texte).tous('meta[name="robots" i], meta[name="googlebot" i]').map((m) => m.getAttribute('content')).join(' ') : ''}`)) constats.push({ regle: 'en-ligne/accueil-noindex', niveau: 'alerte', message: 'La page d’accueil demande à Google de ne pas l’afficher (« noindex »).' });
+  if (pageAccueil && (cacheeAGoogle(pageAccueil.entetes['x-robots-tag']) || resumer(pageAccueil.texte).noindex)) constats.push({ regle: 'en-ligne/accueil-noindex', niveau: 'alerte', message: 'La page d’accueil demande à Google de ne pas l’afficher (« noindex »).' });
   if (!plan && lues.size > 1) constats.push({ regle: 'referencement/plan-absent', niveau: 'info', message: 'Pas de plan du site : ni dans robots.txt, ni à /sitemap.xml.' });
   else if (plan) vus.push(`Plan du site trouvé : ${plan.adresses.length} ${plan.adresses.length > 1 ? 'pages citées' : 'page citée'}`);
   const entreprises = await Promise.all(numerosDe(texteMentions).slice(0, 4).map((n) => outils.chercherEntreprise(n)));

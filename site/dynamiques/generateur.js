@@ -11,13 +11,13 @@ const FAQ = [
 ];
 
 export default () => ({
-  chemin: 'generateur-mentions-legales.html', langue: 'fr', type: 'WebApplication', publie: '2026-12-29', modifie: '2026-12-30', nomCourt: 'Générateur', scripts: ['controle.js', 'generateur.js'],
+  chemin: 'generateur-mentions-legales.html', langue: 'fr', type: 'WebApplication', publie: '2026-12-29', modifie: '2026-12-31', nomCourt: 'Générateur', scripts: ['controle.js', 'generateur.js'],
   titre: 'Générateur de mentions légales gratuit, à jour de la loi SREN',
   description: 'Remplissez, copiez : des mentions légales à jour de l’article 1-1 de la LCEN. SIRET vérifié, adresse de l’hébergeur déjà remplie. Gratuit, sans compte.',
   h1: 'Générez vos mentions légales',
   chapo: 'Le texte suit l’article 1-1 de la LCEN, en vigueur depuis mai 2024. Votre SIRET est vérifié, l’adresse de votre hébergeur est déjà remplie, et rien ne quitte votre navigateur.',
   schemas: [
-    { '@type': 'WebApplication', '@id': `${SITE}generateur-mentions-legales.html#outil`, name: 'Générateur de mentions légales', url: `${SITE}generateur-mentions-legales.html`, description: 'Génère une page de mentions légales à jour de l’article 1-1 de la LCEN, avec vérification du SIRET et coordonnées de l’hébergeur.', applicationCategory: 'BusinessApplication', operatingSystem: 'Navigateur', isAccessibleForFree: true, inLanguage: 'fr', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: EDITEUR, dateModified: '2026-12-30' },
+    { '@type': 'WebApplication', '@id': `${SITE}generateur-mentions-legales.html#outil`, name: 'Générateur de mentions légales', url: `${SITE}generateur-mentions-legales.html`, description: 'Génère une page de mentions légales à jour de l’article 1-1 de la LCEN, avec vérification du SIRET et coordonnées de l’hébergeur.', applicationCategory: 'BusinessApplication', operatingSystem: 'Navigateur', isAccessibleForFree: true, inLanguage: 'fr', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: EDITEUR, dateModified: '2026-12-31' },
     { '@type': 'FAQPage', mainEntity: FAQ.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r } })) },
   ],
   corps: `<div class="cadre feuille">
@@ -58,6 +58,7 @@ export default () => ({
     <button type="button" class="bouton" id="copier-html">Copier le code HTML</button>
   </div>
   <p class="discret">Dans WordPress, Wix ou Jimdo, collez le texte. Dans un site écrit à la main, collez le code.</p>
+  <p>Votre site a un formulaire ? <a id="vers-confidentialite" href="generateur-politique-confidentialite.html">Faites aussi votre politique de confidentialité</a>, avec les mêmes coordonnées.</p>
 </div>
 </div>
 </div>

@@ -7,6 +7,9 @@ const BLOCS = { H1: 'h1', H2: 'h2', H3: 'h3', H4: 'h3', P: 't', LI: 't', BLOCKQU
 const SAUTES = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'HEAD']);
 const PASSIFS = [['script[src]', 'src'], ['link[rel~="stylesheet"]', 'href'], ['iframe[src]', 'src'], ['img[src]', 'src']];
 
+/** Une consigne « robots » (balise ou en-tête) cache-t-elle la page à Google ? « none » vaut noindex ; « max-image-preview: none » et « bingbot: noindex » ne le concernent pas. */
+export const cacheeAGoogle = (consigne) => /\b(?:noindex|none)\b/i.test((consigne || '').replace(/\b(?!googlebot\b)[a-z][\w-]*\s*:\s*[\w-]+/gi, ''));
+
 export function resumer(html, url = '') {
   const page = lirePage(html);
   const contenu = (selecteur, attribut) => (page.un(selecteur)?.getAttribute(attribut) || '').replace(/\s+/g, ' ').trim();
@@ -29,7 +32,7 @@ export function resumer(html, url = '') {
     titre: (page.un('title')?.text || '').replace(/\s+/g, ' ').trim(),
     description: contenu('meta[name="description" i]', 'content'),
     canonique: contenu('link[rel="canonical" i]', 'href'),
-    noindex: /noindex/i.test(contenu('meta[name="robots" i]', 'content')),
+    noindex: ['robots', 'googlebot'].some((nom) => page.tous(`meta[name="${nom}" i]`).some((m) => cacheeAGoogle(m.getAttribute('content')))),
     blocs, mixtes,
   };
 }
