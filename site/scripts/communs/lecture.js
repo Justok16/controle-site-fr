@@ -35,7 +35,7 @@ export async function suivreSite(adresse, { releve, ecran, signal, garder = () =
       // Laisse le navigateur dessiner entre deux pages.
       if (Date.now() - dernier > 30) { await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok))); dernier = Date.now(); }
     }
-    if (e.type === 'liens' && mode !== 'google') ecran.dire(`${accord(e.verifies, 'lien vérifié', 'liens vérifiés')} sur ${e.total}, vers ce site et vers les autres.`);
+    if (e.type === 'liens' && e.total && !['google', 'vente'].includes(mode)) ecran.dire(`${accord(e.verifies, 'lien vérifié', 'liens vérifiés')} sur ${e.total}, vers ce site et vers les autres.`);
     if (e.type === 'constat' && e.code) ecran.dire(`Lien cassé : ${nomDePage(e.adresse)}`);
     return true;
   }, signal);

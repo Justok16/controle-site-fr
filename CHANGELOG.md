@@ -2,17 +2,19 @@
 
 ## À paraître
 
+- **Nouvelle page** [Bouton de rétractation](https://controle-site.dig16.fr/bouton-retractation-obligatoire) : obligatoire depuis le 19 juin 2026 pour vendre en ligne à des particuliers. On donne l’adresse de la boutique, l’outil cherche le lien, le formulaire et la phrase des conditions de vente. Un exemple à essayer, les textes à copier, et une mesure sur 359 boutiques en « .fr » : 14 % ont un lien clair dès l’accueil.
+- Version en ligne : nouveau contrôle `en-ligne/retractation-absente`. Une boutique sans aucun moyen de se rétracter en ligne est signalée. Il se tait au moindre doute.
 - **Nouvelle page** [Mon site n’apparaît pas sur Google](https://controle-site.dig16.fr/mon-site-n-apparait-pas-sur-google) : on donne l’adresse, l’outil cherche ce qui ferme le site (robots.txt, noindex, mot de passe, adresse d’origine), vérifie que ChatGPT, Claude et Perplexity peuvent le lire, puis mène à la recherche « site: ».
 - **Nouvelle page** [Générer sa politique de confidentialité](https://controle-site.dig16.fr/generateur-politique-confidentialite) : on coche ce que fait le site, la page s’écrit d’après les exemples et les durées de la CNIL. Tout se passe dans le navigateur. Les coordonnées suivent depuis le générateur de mentions légales.
 - **Nouvelle page** [La phrase RGPD d’un formulaire](https://controle-site.dig16.fr/mention-rgpd-formulaire-contact) : contact, commande, candidature, lettre d’information, et quand il faut une case à cocher.
 - Rapport en ligne et liste des contrôles : chaque correction mène à la page qui aide à la faire (phrase à copier, générateur, guide).
 - **Rapport en ligne : la vraie page, corrigée.** La page relue s’affiche dans le rapport, chaque faute entourée ou soulignée au crayon, avec un mot dans la marge et le lien vers la correction. En version ordinateur ou téléphone, page par page, pour un site en ligne comme pour un dossier. Aucun script du site relu ne s’exécute.
-- Site : [les 88 contrôles](https://controle-site.dig16.fr/regles) tiennent sur une ligne chacun, à déplier, avec la part des vrais sites concernés. Une recherche ouvre la réponse. Même chose en anglais.
+- Site : [les 89 contrôles](https://controle-site.dig16.fr/regles) tiennent sur une ligne chacun, à déplier, avec la part des vrais sites concernés. Une recherche ouvre la réponse. Même chose en anglais.
 - Site : un menu « Outils » et, sur l’accueil, un outil par question (liens cassés, mentions légales, accessibilité, SIRET, typographie).
 - Rapport en ligne : les corrections se lisent tout de suite. Les pages tiennent sur une rangée, les plus en faute d’abord, et le bilan passe à la fin. L’accueil se replie pendant la lecture.
 - Rapport en ligne et serveur pour assistants IA : à gravité égale, les alertes les plus urgentes passent d’abord (site interdit à Google, site sans https, texte de brouillon, numéro faux).
 - **Nouvelle page** [Tester l’accessibilité d’un site](https://controle-site.dig16.fr/tester-accessibilite-site) : 15 défauts cherchés sur 25 pages, chacun à sa ligne, avec le critère WCAG et le critère RGAA. Elle dit aussi ce qu’aucun robot ne voit, et comment le vérifier à la main.
-- Site : page d’accueil plus courte sur téléphone. Les tableaux des guides s’y lisent en fiches, sans glisser le doigt de côté, et « e-mail » ou « doit-il » ne se coupent plus en fin de ligne.
+- Site : page d’accueil plus courte sur téléphone. Les outils et les guides s’y rangent trois par rangée, comme des applications. Les tableaux des guides s’y lisent en fiches, sans glisser le doigt de côté, et « e-mail » ou « doit-il » ne se coupent plus en fin de ligne.
 
 ## 0.16.0 — 30 décembre 2026
 

@@ -4,6 +4,7 @@ const MENTIONS = ['generateur-mentions-legales.html', 'Générer une page à jou
 const COOKIES = ['bandeau-cookies-obligatoire.html', 'Bandeau cookies\u00a0: ce qui est obligatoire'];
 const ALT = ['texte-alternatif-image.html', 'Texte alternatif\u00a0: des exemples'];
 const GOOGLE = ['mon-site-n-apparait-pas-sur-google.html', 'Site absent de Google\u00a0: quoi faire'];
+const RETRACTATION = ['bouton-retractation-obligatoire.html', 'Bouton de rétractation\u00a0: les textes à copier'];
 const REMEDES = {
   'referencement/robots-bloque-tout': [GOOGLE],
   'en-ligne/accueil-noindex': [GOOGLE],
@@ -16,6 +17,7 @@ const REMEDES = {
   'legal/telephone-absent': [['adresse-hebergeur-mentions-legales.html', 'Le téléphone de votre hébergeur']],
   'legal/numero-invalide': [['verifier-siret.html', 'Vérifier ce numéro']],
   'vie-privee/traceur-sans-consentement': [COOKIES],
+  'en-ligne/retractation-absente': [RETRACTATION],
   'images/alt-absent': [ALT],
   'images/alt-inutile': [ALT],
   'images/alt-vide-dans-lien': [ALT],

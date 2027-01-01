@@ -11,6 +11,8 @@ const main = (x, y, taille, texte) => mot(x, y, taille, texte, 'v-main');
 export const DESSINS = {
   // Un formulaire qui se remplit, coché ligne à ligne.
   generateur: titre(18, 14, 40) + [30, 48, 66].map((y, i) => `${T(18, y, [16, 22, 13][i])}<rect class="v-champ" x="18" y="${y + 4}" width="48" height="8" rx="1.2"/>${T(21, y + 7.3, [30, 24, 34][i], 1.6, 'v-e')}`).join('') + [38, 56, 74].map((y) => coche(68, y)).join('') + '<rect class="v-plein" x="18" y="88" width="26" height="9" rx="1.4"/>',
+  // Le pied de page d'une boutique, et le lien que le crayon ajoute.
+  retractation: titre(18, 13, 30) + [26, 47, 68].map((x) => `<rect class="v-champ" x="${x - 8}" y="23" width="17" height="13" rx="1.2"/>`).join('') + T(18, 42.5, 59, .9, 'v-e') + main(18.5, 56, 10.4, 'renoncer ici') + trait('M19 60.5c17 1.8 38 1.3 53-1.1') + lignes(18, 69, 59, 46, 52),
   // Une recherche, et la place qui reste vide dans les résultats.
   google: '<rect class="v-champ" x="18" y="13" width="58" height="12" rx="6"/>' + mot(24, 22, 8.6, 'durand.fr') + '<circle class="v-champ" cx="67.5" cy="18.3" r="2.3"/><path class="v-champ" d="M69.2 20.1l2.3 2.4"/>' + [33, 78].map((y) => T(18, y, 40, 2.4, 'v-l') + lignes(18, y + 5.6, 56, 46)).join('') + main(25, 63.5, 11, 'et moi ?') + trait('M25 50.5C38 47.3 60 47.3 70 50.5 78.5 53.5 78.5 65.5 70 68.8 57 72 35 72 23 68.8 14.5 65.5 15 54 27 50.2 31 49 35 48.6 40 48.6'),
   // Un cadenas au crayon sur la page qui dit tout.

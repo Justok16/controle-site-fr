@@ -24,7 +24,7 @@ export function fusionner(problemes) {
 }
 
 /**
- * moteur : { controlerTexte, controlerMentions, lienMentions, robotsBloqueTout, resumer }
+ * moteur : { controlerTexte, controlerMentions, lienMentions, robotsBloqueTout, resumer, sansRetractation }
  * recevoir(evenement) range chaque évènement et rend la page relue, s'il s'agit d'une page.
  * rapport() rend { url, titre, pages, problemes, total, note, vus, sources, fin }.
  */
@@ -84,6 +84,9 @@ export function creerReleve(moteur) {
       problemes.push({ fichier: 'robots.txt', regle: 'referencement/robots-bloque-tout', niveau: 'alerte', ligne, message: 'Le fichier robots.txt interdit tout le site aux moteurs de recherche.', extrait: 'Disallow: /' });
     }
     for (const c of serveur.constats) problemes.push({ ...c, fichier: c.mentions && fin?.mentions ? fin.mentions : url, ligne: null, site: !c.mentions });
+
+    const vente = pages.length && !fin?.bloque && moteur.sansRetractation?.(pages.map((p) => ({ url: p.url, html: sources[p.url] })));
+    if (vente) problemes.push({ regle: 'en-ligne/retractation-absente', niveau: 'avertissement', message: vente, fichier: url, ligne: null, site: true });
 
     const uniques = fusionner(problemes);
     const total = { alerte: 0, avertissement: 0, info: 0 };

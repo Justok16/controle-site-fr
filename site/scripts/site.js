@@ -19,6 +19,8 @@ const large = matchMedia('(min-width: 62rem)');
 const deplier = () => { for (const d of document.querySelectorAll('.sommaire details')) d.open = large.matches; };
 deplier();
 large.addEventListener('change', deplier);
+// Sur téléphone, l'exemple ouvert d'une liste de familles se replie : la liste tient alors sur un écran.
+if (matchMedia('(max-width: 45.99rem)').matches) for (const d of document.querySelectorAll('details[name="familles"][open]')) d.open = false;
 
 const anglais = document.documentElement.lang === 'en';
 for (const b of document.querySelectorAll('[data-copier], [data-car]')) {

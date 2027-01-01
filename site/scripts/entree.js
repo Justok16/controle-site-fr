@@ -41,5 +41,6 @@ export { robotsBloqueTout } from '../../src/regles/referencement.js';
 export { corrigerHtml, corrigerTexte } from '../../src/corriger.js';
 export { ancre } from '../../src/catalogue.js';
 export { resumer } from './communs/resumer.js';
+export { bilanRetractation, sansRetractation } from './communs/retractation.js';
 export const CATALOGUE = { ...REGLES, ...EN_LIGNE };
 export const EXPLICATIONS = { ...DU_CODE, ...EXPLICATIONS_EN_LIGNE };

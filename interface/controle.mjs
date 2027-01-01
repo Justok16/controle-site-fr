@@ -83,6 +83,34 @@ async function essayerGoogle(onglet, verifier) {
   }
 }
 
+/** Le bouton de rétractation : une boutique sans lien, une boutique en règle, puis l'exemple que l'on essaie dans la page. */
+async function essayerRetractation(onglet, verifier) {
+  const page = (chemin, corps, pied = '') => ({ type: 'page', url: `https://www.essai.test${chemin}`, html: `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Durand Céramique</title></head><body><a href="/panier">Panier</a>${corps}<footer>${pied}</footer></body></html>`, connues: 2 });
+  const achat = '<h1>Bols</h1><button>Ajouter au panier</button>';
+  const lien = '<a href="/retractation">Renoncer au contrat ici</a>';
+  const formulaire = '<h1>Renoncer au contrat</h1><form><label>Nom <input name="nom"></label><label>Commande <input name="commande"></label><label>E-mail <input name="email"></label><button>Confirmer la rétractation</button></form>';
+  const fin = { type: 'fin', url: 'https://www.essai.test/', robots: null, mentions: null, bloque: false, pages: 2, connues: 2, refusees: 0, plan: null, liens: { trouves: 0, verifies: 0, externes: 0 } };
+  const essais = [
+    [[page('/', achat), page('/cgv', '<h1>CGV</h1><p>14 jours.</p>'), fin], 'Pas de bouton de rétractation trouvé', 'À corriger', true],
+    [[page('/', achat, lien), page('/retractation', formulaire, lien), fin], 'Le bouton de rétractation est en place', null, false],
+  ];
+  for (const [evenements, titre, premier, textes] of essais) {
+    await onglet.route('**/api/site?*', (r) => r.fulfill({ contentType: 'application/x-ndjson', headers: { 'access-control-allow-origin': '*' }, body: `${evenements.map((e) => JSON.stringify(e)).join('\n')}\n` }));
+    await onglet.fill('#url', 'essai.test');
+    await onglet.click('#lancer');
+    await onglet.waitForFunction((t) => document.querySelector('#resultat h2')?.textContent === t, titre, { timeout: 15000 });
+    await verifier(`bilan rétractation : ${titre}`);
+    const vu = await onglet.evaluate(() => ({ etats: [...document.querySelectorAll('#resultat .etat')].map((e) => e.textContent), textes: Boolean(document.querySelector('#resultat a[href="#copier"]')) }));
+    if ((premier ? vu.etats[0] !== premier : vu.etats.includes('À corriger')) || vu.textes !== textes) defauts.push(`bilan rétractation : inattendu, ${JSON.stringify(vu)}`);
+    await onglet.unroute('**/api/site?*');
+  }
+  await onglet.fill('#d-nom', 'Alix <b>Martin</b>');
+  await onglet.click('#d-confirmer');
+  const recu = await onglet.textContent('#d-accuse');
+  if (!recu.includes('Alix <b>Martin</b>') || !recu.includes(String(new Date().getFullYear()))) defauts.push(`exemple de rétractation : accusé inattendu, ${recu.slice(0, 200)}`);
+  await verifier('exemple de rétractation');
+}
+
 /** Les contrôles, repliés sur une ligne : un lien vers l'un d'eux l'ouvre, une recherche aussi, et tout reste lisible déplié. */
 async function essayerRegles(onglet, verifier, ou) {
   await onglet.evaluate(() => { location.hash = 'imagesfichier-absent'; });
@@ -187,6 +215,7 @@ async function relire(navigateur, ecran) {
     if (/(regles|rules)\.html$/.test(page)) await essayerRegles(onglet, verifier, ou);
     if (page === 'tester-accessibilite-site.html') await essayerAccessibilite(onglet, verifier);
     if (page === 'mon-site-n-apparait-pas-sur-google.html') await essayerGoogle(onglet, verifier);
+    if (page === 'bouton-retractation-obligatoire.html') await essayerRetractation(onglet, verifier);
     if (page === 'generateur-politique-confidentialite.html') await essayerConfidentialite(onglet, verifier, ou);
     if (page !== 'index.html') continue;
     // Le rapport d'exemple : la partie la plus riche du site, fabriquée par le vrai outil.

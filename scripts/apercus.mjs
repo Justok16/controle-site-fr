@@ -31,6 +31,7 @@ const EXTRAITS = {
   'checklist-mise-en-ligne.html': ['Bienvenue chez ', 'Votre entreprise', 'Durand Menuiserie', ''],
   'texte-alternatif-image.html': ['alt="', 'IMG_2043', 'Escalier en chêne', '"'],
   'espace-insecable.html': ['À partir de 1', ' ', 'insécable', '200 € TTC'],
+  'bouton-retractation-obligatoire.html': ['', 'Retours', 'Renoncer au contrat ici', ''],
   'mon-site-n-apparait-pas-sur-google.html': ['Visibilité du site\u00a0: ', 'privé', 'public', '.'],
   'verifier-liens-casses.html': ['mon-site.fr/', 'tarif', 'tarifs', '.html'],
   'tester-accessibilite-site.html': ['<button>', ' ', 'Envoyer', '</button>'],

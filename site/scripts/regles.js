@@ -1,4 +1,4 @@
-// Les 88 contrôles, une ligne chacun : recherche, filtres, et ouverture de la règle visée par un lien. Sans script, tout se déplie à la main.
+// Les contrôles, une ligne chacun : recherche, filtres, et ouverture de la règle visée par un lien. Sans script, tout se déplie à la main.
 const nu = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const anglais = document.documentElement.lang === 'en';
 const fiches = [...document.querySelectorAll('.regle')].map((noeud) => ({ noeud, pli: noeud.querySelector('.pli'), texte: nu(noeud.textContent), niveau: noeud.dataset.niveau }));

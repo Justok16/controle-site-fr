@@ -6,6 +6,7 @@ import { controlerDossier, controlerHtml, compter } from '../src/index.js';
 import { robotsBloqueTout } from '../src/regles/referencement.js';
 import { lienMentions, parleDeMentions, seulementLegal } from '../site/scripts/communs/lien-mentions.js';
 import { resumer } from '../site/scripts/communs/resumer.js';
+import { sansRetractation } from '../site/scripts/communs/retractation.js';
 
 function controlerTexte(html, options = {}) {
   const problemes = controlerHtml(html, options);
@@ -24,4 +25,4 @@ function controlerMentions(accueil, html) {
   }
 }
 
-export const moteur = { controlerTexte, controlerMentions, lienMentions, parleDeMentions, robotsBloqueTout, resumer };
+export const moteur = { controlerTexte, controlerMentions, lienMentions, parleDeMentions, robotsBloqueTout, resumer, sansRetractation };

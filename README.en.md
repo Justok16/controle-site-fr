@@ -10,7 +10,7 @@ One command, zero configuration: the tool reads every HTML page in a folder and 
 
 It is built for small business websites — craftspeople, shops, associations — where every detail shows. Reports are written in plain French, because the people who fix these sites usually speak French.
 
-**No install needed:** the [online version](https://controle-site.dig16.fr/) (in French) checks a whole live site from its address (pages, links, server, company number), or a folder that never leaves your computer.
+**No install needed:** the [online version](https://controle-site.dig16.fr/) (in French) checks a whole live site from its address (pages, links, server, company number), or a folder that never leaves your computer. It can also check whether an online shop has the [withdrawal button](https://controle-site.dig16.fr/bouton-retractation-obligatoire) required in the EU since 19 June 2026.
 
 [![Online version home page: a proof sheet corrected in red pencil](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site.dig16.fr/)
 
@@ -223,7 +223,7 @@ Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide
 
 ## Project quality
 
-More than 160 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 22 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
+More than 170 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 22 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
 
 ## Contributing
 

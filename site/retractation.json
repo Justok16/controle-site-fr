@@ -1,0 +1,13 @@
+{
+  "date": "2027-01-01",
+  "liste": "https://tranco-list.eu/",
+  "domaines": 10544,
+  "tires": 3000,
+  "ouverts": 2051,
+  "boutiques": 359,
+  "clair": 52,
+  "vague": 49,
+  "ailleurs": 36,
+  "rien": 222, "sansConditions": 25,
+  "ecartees": { "professionnels": 8, "illisibles": 38 }
+}
