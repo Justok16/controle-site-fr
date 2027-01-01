@@ -50,12 +50,20 @@ ${groupe((p) => ['regles.html', 'etude-sites-artisans.html'].includes(p.chemin))
 
 ## Guides (français)
 
-${groupe((p) => p.langue !== 'en' && !outils.includes(p.chemin) && !['regles.html', 'etude-sites-artisans.html'].includes(p.chemin))}
+${groupe((p) => p.langue === 'fr' && !outils.includes(p.chemin) && !['regles.html', 'etude-sites-artisans.html'].includes(p.chemin))}
 
 ## English
 
 ${groupe((p) => p.langue === 'en')}
 - [EU withdrawal button, JSON](${SITE}en/eu-withdrawal-button.json): official wording in 24 languages and start dates in 24 countries, with sources.
+
+## Español
+
+${groupe((p) => p.langue === 'es')}
+
+## Deutsch
+
+${groupe((p) => p.langue === 'de')}
 
 ${chiffres(infos)}
 ## Code

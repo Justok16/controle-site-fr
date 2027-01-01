@@ -1,13 +1,8 @@
 // La page en anglais du bouton de rétractation : toute l'Union, ses 24 langues et ses lois nationales.
-import fs from 'node:fs';
-import { SITE, EDITEUR, avecSommaire, sommaire, echapper, enClair, nombre, pourCent } from '../gabarit.js';
+import { SITE, EDITEUR, avecSommaire, sommaire, echapper, enClair, nombre } from '../gabarit.js';
+import { BOUTIQUES, MESURES, OVALE, PAYS, PHRASES, TRADUCTIONS, barres, copier, ecartees, enPage, message, mesure, tableauDesPays } from '../retractation-page.js';
 import { LIBELLES, NATIONAUX } from '../scripts/communs/retractation-libelles.js';
 
-const lire = (f) => JSON.parse(fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
-const PHRASES = lire('retractation-phrases.json');
-const PAYS = lire('retractation-pays.json');
-const EUROPE = lire('retractation-europe.json');
-const FRANCE = lire('retractation.json');
 const CHEMIN = 'en/eu-withdrawal-button-checker.html';
 const JOUR = '2027-01-01';
 const DIRECTIVE = 'https://eur-lex.europa.eu/eli/dir/2023/2673/oj/eng';
@@ -16,10 +11,6 @@ const ROME = 'https://eur-lex.europa.eu/eli/reg/2008/593/oj/eng';
 const NOTIFIEES = 'https://eur-lex.europa.eu/legal-content/EN/NIM/?uri=CELEX:32023L2673';
 const VISER = 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62008CJ0585';
 const LUXEMBOURG = 'https://www.chd.lu/fr/dossier/8758';
-
-const enAttribut = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '&#10;');
-const enPage = (t) => echapper(t).replace(/\[[^\]]+\]/g, '<span class="manque">$&</span>');
-const copier = (texte, nom) => `<p class="copies"><button type="button" class="lien" data-copier="${enAttribut(texte)}">${nom}</button></p>`;
 
 /** Les 24 langues, avec les mots de la loi nationale quand elle a changé ceux de la directive, et l'Irlande à la suite de l'anglais. */
 const MOTS = LIBELLES.flatMap((l) => [NATIONAUX.find((n) => n[0] === l[0]) || l, ...NATIONAUX.filter((n) => n[0].startsWith(`${l[0]}-`))]).map(([code, nom, propre, texte, confirmer]) => ({ code, nom, propre, texte, confirmer }));
@@ -87,10 +78,6 @@ const exposants = (t) => t.replace(/[⁰¹²³⁴-⁹]+/g, (e) => `<sup>${[...e]
 const phraseDate = (d) => enClair(d, 'en').replace(/\u00a0/g, ' ').replace(' ', '\u00a0');
 
 export default () => {
-  const mesures = [...Object.entries(EUROPE.pays).map(([nom, m]) => ({ nom, ...m })), { nom: 'France', ...FRANCE }].sort((a, b) => b.clair / b.boutiques - a.clair / a.boutiques);
-  const total = mesures.reduce((n, m) => n + m.boutiques, 0);
-  const part = (nom) => { const m = mesures.find((x) => x.nom === nom); return pourCent(m.clair, m.boutiques); };
-  const somme = (champ) => mesures.reduce((n, m) => n + m.ecartees[champ], 0);
   const contenu = `<div class="reponse"><p>Since <strong>19 June 2026</strong>, EU law requires online shops that sell to consumers to let them cancel online: a clear link such as “withdraw from contract here”, a short form, a “confirm withdrawal” button, then a dated acknowledgement. In ${TARD} of the ${PAYS.liste.length} national laws we read, the date is later, up to ${phraseDate(PAYS.liste.at(-1).date)} in ${PAYS.liste.at(-1).pays}. Shops outside the EU are covered too when they target EU consumers.</p></div>
 <h2 id="copier">The official words, in your customer’s language</h2>
 <p>The link should be in the language of your shop. Choose one: the words below come from the Official Journal of the European Union, not from a translation tool.</p>
@@ -98,29 +85,28 @@ export default () => {
 <select id="langue">${MOTS.map((m) => `<option value="${m.code}"${m === DEPART ? ' selected' : ''}>${m.nom}${m.propre && m.propre !== m.nom ? ` – ${m.propre}` : ''}</option>`).join('')}</select></div>
 <div class="etapes-client mots-officiels" id="demonstration">
 <section class="ecran"><h3>1. A link, for example at the bottom of every page</h3>
-<div class="vue bas-de-page"><p>Durand Ceramics</p><ul><li>Delivery</li><li>Terms of sale</li><li class="entoure"><a href="#renoncer" id="d-lien" lang="de">${DEPART.texte}</a><svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M22 34C14 14 60 5 108 6c52 1 86 10 84 26-2 17-46 24-94 23C52 54 12 48 12 32 12 18 44 9 78 8"/></svg></li><li>Contact</li></ul></div>
-<p class="copies"><button type="button" class="lien" id="c-lien" data-copier="${enAttribut(DEPART.texte)}">Copy the link text</button></p></section>
+<div class="vue bas-de-page"><p>Durand Ceramics</p><ul><li>Delivery</li><li>Terms of sale</li><li class="entoure"><a href="#renoncer" id="d-lien" lang="de">${DEPART.texte}</a>${OVALE}</li><li>Contact</li></ul></div>
+${copier(DEPART.texte, 'Copy the link text', 'c-lien')}</section>
 <section class="ecran" id="renoncer" tabindex="-1"><h3>2. A short form, and a clear last button</h3>
 <div class="vue"><label for="d-nom">Full name</label><input type="text" id="d-nom" value="Camille Durand" autocomplete="off" maxlength="60">
 <label for="d-commande">Order number</label><input type="text" id="d-commande" value="1042" autocomplete="off" maxlength="30">
 <label for="d-courriel">E-mail for the acknowledgement</label><input type="text" id="d-courriel" value="camille@example.com" autocomplete="off" inputmode="email" maxlength="80">
 <button type="button" class="bouton plein" id="d-confirmer" lang="de">${DEPART.confirmer}</button>
 <p class="recu-le" id="d-recu" role="status"></p></div>
-<p class="copies"><button type="button" class="lien" id="c-confirmer" data-copier="${enAttribut(DEPART.confirmer)}">Copy the button text</button></p></section>
+${copier(DEPART.confirmer, 'Copy the button text', 'c-confirmer')}</section>
 <section class="ecran"><h3>3. A sentence in your terms of sale</h3>
 <div class="vue"><p id="d-phrase" lang="de">${enPage(PHRASES.de)}</p></div>
-<p class="copies"><button type="button" class="lien" id="c-phrase" data-copier="${enAttribut(PHRASES.de)}">Copy the sentence</button></p></section>
+${copier(PHRASES.de, 'Copy the sentence', 'c-phrase')}</section>
 </div>
-<p>The sentence comes from the EU’s model withdrawal instructions. Add it to your clause on withdrawal, and put the address of your withdrawal page between the brackets.</p>
+<p>The sentence comes from the EU’s model withdrawal instructions. Add it to your clause on withdrawal, and replace the brackets, and what is inside them, with the address of your withdrawal page.</p>
 <h3>The form</h3>
 <pre class="a-copier"><code>${enPage(FORMULAIRE)}</code></pre>
 ${copier(FORMULAIRE, 'Copy the form')}
 <p>This code only shows the form. You also need something that sends it to you and answers the customer. On a hosted platform, rebuild it with the form tool: three fields, and the official words on the button.</p>
 <h3>The acknowledgement e-mail</h3>
-<div class="apercu">${ACCUSE.split('\n\n').map((p) => `<p>${enPage(p)}</p>`).join('')}</div>
-${copier(ACCUSE, 'Copy the e-mail')}
+${message(ACCUSE, 'Copy the e-mail')}
 <h2 id="words">The wording in all 24 EU languages</h2>
-<table class="fiches langues">
+<table class="fiches langues" id="table-words">
 <caption>The link comes first, then the last button.</caption>
 <thead><tr><th scope="col">Language</th><th scope="col">The link</th><th scope="col">The last button</th></tr></thead>
 <tbody>
@@ -140,8 +126,9 @@ ${MOTS.map((m) => `<tr data-langue="${m.code}"><th scope="row">${m.nom}</th><td 
 </ol>
 <p>The first step is in article 6(1)(h) of the Consumer Rights Directive, the others in article 11a, both as changed by <a href="${DIRECTIVE}">Directive (EU) 2023/2673</a>. Its recitals 36 and 37 add that withdrawing should not be harder than buying, and that customers should not have to download an app to do it if they did not buy through one.</p>
 <h2 id="dates">When it starts, country by country</h2>
+<p>Two countries have their own guide, in their language: <a href="../de/widerrufsbutton-pruefen.html" hreflang="de" lang="de">Widerrufsbutton prüfen</a> for Germany and Austria, and <a href="../es/boton-de-desistimiento.html" hreflang="es" lang="es">botón de desistimiento</a> for Spain.</p>
 <p>A directive does not apply by itself: each country writes it into its own law. We read ${PAYS.liste.length} of these laws one by one: ${A_TEMPS} apply from 19&nbsp;June 2026, ${TARD} from a later date.</p>
-<table class="fiches dates-pays">
+<table class="fiches dates-pays" id="table-dates">
 <thead><tr><th scope="col">Country</th><th scope="col">Required from</th><th scope="col">National law</th></tr></thead>
 <tbody>
 ${PAYS.liste.map((p) => `<tr><th scope="row">${p.pays}</th><td data-nom="Required from"><strong>${phraseDate(p.date)}</strong></td><td data-nom="National law"><a href="${p.source}">${exposants(p.article)}</a>${p.note ? `<small>${p.note}</small>` : ''}</td></tr>`).join('\n')}
@@ -169,7 +156,7 @@ ${PAYS.liste.map((p) => `<tr><th scope="row">${p.pays}</th><td data-nom="Require
 <ul>
 <li>sealed goods that cannot be returned for health or hygiene reasons, until the customer opens them;</li>
 <li>digital content, once the download or streaming has started, if the customer agreed to start at once, accepted losing the right, and received your confirmation of both;</li>
-<li>a service, once it is complete, if the customer agreed to this beforehand.</li>
+<li>a service, once it is complete, if the customer asked you to start early and acknowledged that this would end the right.</li>
 </ul>
 <p>The full list is in <a href="${DROITS}">articles 3(3) and 16 of the Consumer Rights Directive</a>. Passenger transport, package holidays, healthcare and gambling are left out too.</p>
 <h3>Selling from outside the EU</h3>
@@ -182,26 +169,23 @@ ${PAYS.liste.map((p) => `<tr><th scope="row">${p.pays}</th><td data-nom="Require
 ${OUTILS.map(([nom, comment, source]) => `<tr data-outil="${nom}"><th scope="row"><a href="${source}">${nom}</a></th><td data-nom="What to do">${comment}</td></tr>`).join('\n')}
 </tbody></table>
 <p class="discret">Official help pages read on ${enClair(JOUR, 'en')}.</p>
-<h2 id="study">We checked ${nombre(total, 'en')} shops in five countries</h2>
-<p>On ${enClair(JOUR, 'en')} we opened the home page of ${nombre(total, 'en')} online shops picked at random. In Germany, ${part('Germany')}% showed a clear withdrawal link. In Spain, where the law only starts on 25&nbsp;January 2027, ${part('Spain')}% did.</p>
-<ul class="barres">
-${mesures.map((m) => { const p = pourCent(m.clair, m.boutiques); return `<li><span class="quoi">${m.nom}<small>${m.clair} of ${m.boutiques} shops show a clear link on their home page</small></span><span class="part">${p}%</span><span class="piste" aria-hidden="true"><i data-l="${p}"></i></span></li>`; }).join('\n')}
-</ul>
+<h2 id="study">We checked ${nombre(BOUTIQUES, 'en')} shops in five countries</h2>
+<p>On ${enClair(JOUR, 'en')} we opened the home page of ${nombre(BOUTIQUES, 'en')} online shops picked at random. In Germany, ${mesure('Germany').part}% showed a clear withdrawal link. In Spain, where the law only starts on 25&nbsp;January 2027, ${mesure('Spain').part}% did.</p>
+${barres({}, (m) => `${m.clair} of ${m.boutiques} shops show a clear link on their home page`)}
 <details class="methode"><summary>How we counted, and the limits</summary>
 <p>For each country, 3,000 addresses were drawn at random from the national domain names (.de, .fr, .it, .nl, .es) in the <a href="https://tranco-list.eu/">Tranco</a> ranking of the most visited sites. We kept the sites that had a shopping cart and whose home page our tool could read. A link counts as clear when its words say what it does, such as “withdraw from contract here”. “Right of withdrawal” alone does not.</p>
-<table class="fiches chiffrees-pays"><thead><tr><th scope="col">Country</th><th scope="col" class="n">Shops</th><th scope="col" class="n">Clear</th><th scope="col" class="n">Vague</th><th scope="col" class="n">Elsewhere</th><th scope="col" class="n">None</th></tr></thead>
-<tbody>${mesures.map((m) => `<tr><th scope="row">${m.nom}</th><td class="n" data-nom="Shops">${m.boutiques}</td><td class="n" data-nom="Clear link">${m.clair}</td><td class="n" data-nom="Vague link">${m.vague}</td><td class="n" data-nom="Only in the terms or help">${m.ailleurs}</td><td class="n" data-nom="No link found">${m.rien}</td></tr>`).join('')}</tbody></table>
-<p>Shops with no clear link in their code were opened again in a real browser, scripts included, from the United States: we may have missed a button shown only to European visitors. We left out ${somme('professionnels')} shops that only sell to businesses, and ${somme('illisibles')} that could not be opened in the browser.</p>
+${tableauDesPays({}, ['Country', 'Shops', 'Clear link', 'Vague link', 'Only in the terms or help', 'No link found'], ['Country', 'Shops', 'Clear', 'Vague', 'Elsewhere', 'None'])}
+<p>Shops with no clear link in their code were opened again in a real browser, scripts included, from the United States: we may have missed a button shown only to European visitors. We left out ${ecartees('professionnels')} shops that only sell to businesses, and ${ecartees('illisibles')} that could not be opened in the browser.</p>
 <p>These figures do not say how many shops break the law. Some only sell exempt products, others keep the button in the customer area. No shop is named.</p></details>
 <h2>What you risk</h2>
 <p>Customers who were not told about their right of withdrawal have <strong>12 more months</strong> to use it. This information now includes where the withdrawal function is. If you give it in the meantime, they have 14 days from that moment (<a href="${DROITS}">article 10</a>).</p>
 <p>Each country sets its own fines. For infringements handled jointly by several countries, the maximum must be at least 4% of the trader’s yearly turnover in the countries concerned, or €2&nbsp;million if the turnover is not known (<a href="${DROITS}">article 24</a>).</p>
 <h2>After a withdrawal</h2>
-<p>After a withdrawal, you refund the customer within 14 days, standard delivery included. For goods, you can wait until they are back, or until the customer proves that they were sent (<a href="${DROITS}">article 13</a>).</p>`;
+<p>After a withdrawal, you refund the customer within 14 days of being told, standard delivery included. For goods, you can wait until they are back, or until the customer proves that they were sent, unless you offered to collect them (<a href="${DROITS}">article 13</a>).</p>`;
   const { html, titres } = avecSommaire(contenu);
   return {
     chemin: CHEMIN, langue: 'en', type: 'WebApplication', publie: JOUR, modifie: JOUR, nomCourt: 'Withdrawal button', scripts: ['withdrawal-button.js'], moteur: 'controle.js',
-    traductions: { fr: 'bouton-retractation-obligatoire.html', en: CHEMIN, defaut: CHEMIN },
+    traductions: TRADUCTIONS,
     titre: 'EU withdrawal button checker: test your online shop',
     description: 'Free check: does your shop have the withdrawal button EU law requires? Official wording in 24 languages, start date in each country, texts to copy.',
     h1: 'Does your online shop have its EU withdrawal button?',
@@ -215,7 +199,7 @@ ${mesures.map((m) => { const p = pourCent(m.clair, m.boutiques); return `<li><sp
       <p class="garantie">Free. Reads shops in all 24 EU languages. No account, no cookies.</p>
     </form>`,
     schemas: [
-      { '@type': 'WebApplication', '@id': `${SITE}${CHEMIN.replace('.html', '')}#tool`, name: 'EU withdrawal button checker', url: `${SITE}${CHEMIN}`, description: `Looks for the withdrawal function required by article 11a of Directive 2011/83/EU on an online shop: link, form, confirmation button and terms of sale, in the 24 official languages of the European Union. Measured on ${enClair(JOUR, 'en')}: ${mesures.map((m) => `${pourCent(m.clair, m.boutiques)}% of shops in ${m.nom}`).join(', ')} show a clear link on their home page.`, applicationCategory: 'BusinessApplication', operatingSystem: 'Web browser', inLanguage: 'en', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }, publisher: EDITEUR },
+      { '@type': 'WebApplication', '@id': `${SITE}${CHEMIN.replace('.html', '')}#tool`, name: 'EU withdrawal button checker', url: `${SITE}${CHEMIN}`, description: `Looks for the withdrawal function required by article 11a of Directive 2011/83/EU on an online shop: link, form, confirmation button and terms of sale, in the 24 official languages of the European Union. Measured on ${enClair(JOUR, 'en')}: ${MESURES.map((m) => `${m.part}% of shops in ${m.nom}`).join(', ')} show a clear link on their home page.`, applicationCategory: 'BusinessApplication', operatingSystem: 'Web browser', inLanguage: 'en', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }, publisher: EDITEUR },
       { '@type': 'FAQPage', mainEntity: FAQ.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r } })) },
     ],
     corps: `<p class="hors-vue" id="annonce" role="status"></p>

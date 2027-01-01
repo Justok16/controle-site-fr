@@ -122,6 +122,8 @@ code { overflow-wrap: anywhere; }
   .tiroir { position: relative; }
   .tiroir ul { position: absolute; z-index: 6; top: calc(100% + .6rem); left: -1.25rem; width: 19rem; padding: .6rem 0; background: var(--papier); color: var(--encre); border-radius: 4px; box-shadow: var(--ombre); }
   .tiroir ul::before { content: ''; position: absolute; inset: 0 auto 0 1.1rem; width: 2px; background: var(--marge); }
+  /* Les langues sont au bord droit : leur tiroir s'ouvre vers la gauche. */
+  .langue.tiroir ul { left: auto; right: -1.25rem; width: 12rem; }
   .tiroir li a { padding: .6rem 1.25rem .6rem 2rem; border: 0; }
   .tiroir li a:hover { background: var(--bleu-pale); color: var(--lien); }
   .tiroir li a[aria-current] { font-weight: 700; color: var(--lien); }
@@ -202,7 +204,7 @@ sup { font-size: .7em; line-height: 0; }
   .fiches tbody th { font-size: 1.08em; margin-bottom: .3rem; }
   .fiches td[data-nom] { margin-top: .3rem; color: var(--encre-douce); }
   .fiches td[data-nom]::before { content: attr(data-nom) " : "; font-weight: 600; }
-  .fiches:lang(en) td[data-nom]::before { content: attr(data-nom) ": "; }
+  .fiches:not(:lang(fr)) td[data-nom]::before { content: attr(data-nom) ": "; }
   /* Tableau de chiffres : la part en grand, puis le détail. */
   .chiffrees tr { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: .1rem .4rem; }
   .chiffrees tbody th { grid-column: 1 / -1; font-weight: 400; font-size: 1em; }
@@ -830,10 +832,10 @@ form.adresse label { color: #fff; }
 .article-corps .bas-de-page ul { list-style: none; display: flex; flex-wrap: wrap; gap: .1rem 1.3rem; margin: 0; padding: 0; font-size: .97rem; }
 .bas-de-page li { margin: 0 !important; display: flex; align-items: center; min-height: 2.5rem; color: #b9c6e2; }
 .bas-de-page a { color: #fff; font-weight: 600; }
-.entoure { position: relative; }
-.entoure svg { position: absolute; left: -.9rem; top: -.15rem; width: calc(100% + 1.8rem); height: calc(100% + .3rem); max-width: none; pointer-events: none; overflow: visible; }
+.entoure { position: relative; margin-inline: .9rem !important; }
+.entoure svg { position: absolute; left: -1.35rem; top: -.35rem; width: calc(100% + 2.7rem); height: calc(100% + .7rem); max-width: none; pointer-events: none; overflow: visible; }
 .entoure path { fill: none; stroke: #ff8c99; stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.entoure.deux-lignes { padding-left: .8rem; border-left: 3px solid #ff8c99; border-radius: 2px; }
+.entoure.deux-lignes { margin-inline: 0 !important; padding-left: .8rem; border-left: 3px solid #ff8c99; border-radius: 2px; }
 .entoure.deux-lignes svg { display: none; }
 .ecran .courriel p { margin: 0 0 .85rem; line-height: 1.5; }
 .ecran .courriel p:first-child { padding-bottom: .7rem; border-bottom: 1px solid var(--trait); font-weight: 700; }
@@ -867,6 +869,22 @@ pre.a-copier { white-space: pre-wrap; overflow-wrap: break-word; margin-bottom: 
   .fiches.langues td[data-nom]::before { content: none; }
 }
 .dates-pays strong { white-space: nowrap; }
+/* Sur téléphone, un pays tient en deux lignes : son nom et la date, puis sa loi. */
+@media (max-width: 40rem) {
+  .dates-pays tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; padding: .7rem 0; align-items: baseline; }
+  .dates-pays tbody th { margin: 0; }
+  .dates-pays td[data-nom] { margin: 0; }
+  .dates-pays td[data-nom]:nth-child(2) { color: var(--encre); }
+  .dates-pays td[data-nom]:last-child { grid-column: 1 / -1; }
+  .fiches.dates-pays td[data-nom]::before { content: none; }
+}
+/* Trouver sa ligne dans un long tableau : voir communs/tableau.js. */
+.fiches tr[hidden], .fiches[hidden] { display: none; }
+.chercher-ligne { margin: 0 0 1.1rem; }
+.chercher-ligne input { max-width: 24rem; }
+.chercher-ligne .discret { margin: .5rem 0 0; }
+.chercher-ligne .discret:empty { display: none; }
+.suite-tableau { margin-top: -.6rem; }
 .dates-pays small { display: block; color: var(--encre-douce); font-size: .92em; }
 .phrases dt { font-weight: 700; margin-top: 1.1rem; }
 .phrases dd { margin: .2rem 0 0; }

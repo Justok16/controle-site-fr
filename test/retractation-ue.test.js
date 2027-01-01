@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { LIBELLES, NATIONAUX } from '../site/scripts/communs/retractation-libelles.js';
+import { DIRE } from '../site/scripts/communs/retractation-dire.js';
 import { PAGE_DE_VENTE_UE, UNION, bilanUnion } from '../site/scripts/communs/retractation-ue.js';
-import { boutique, formulaireRetractation, liensRetractation } from '../site/scripts/communs/retractation.js';
+import { FRANCAIS, boutique, formulaireRetractation, liensRetractation, simple } from '../site/scripts/communs/retractation.js';
 
 const BASE = 'https://www.boutique.test';
 const PHRASES = JSON.parse(fs.readFileSync(new URL('../site/retractation-phrases.json', import.meta.url), 'utf8'));
@@ -60,4 +61,54 @@ test('rétractation dans l’Union : bilan en anglais, boutique en règle puis b
   for (const b of [bon, vague, absent]) assert.doesNotMatch(JSON.stringify([b.verdict, b.points]), /\b(?:rétractation|boutique n|aucun|pages? lues?)\b/i, 'aucune phrase française');
   const irlande = formulaireRetractation(`${formulaire('Confirm cancellation')}<p>Cancel contract here</p>`, UNION);
   assert.equal(irlande?.confirme, true, 'l’Irlande a choisi ses propres mots');
+});
+
+test('rétractation : le bilan se lit en espagnol et en allemand, avec les mêmes clés qu’en français', () => {
+  for (const [langue, dire] of Object.entries(DIRE)) {
+    assert.deepEqual(Object.keys(dire).sort(), Object.keys(FRANCAIS.dire).sort(), langue);
+    assert.deepEqual(Object.keys(dire.verdicts).sort(), Object.keys(FRANCAIS.dire.verdicts).sort(), langue);
+  }
+  const page = (chemin, corps, pied = '') => ({ url: BASE + chemin, html: `<!doctype html><html lang="es"><body><a href="/carrito">Carrito</a><button>Añadir al carrito</button>${corps}<footer><a href="/condiciones-de-venta">Condiciones de venta</a>${pied}</footer></body></html>` });
+  const pied = '<a href="/desistimiento">Desistir del contrato aquí</a>';
+  const form = '<h1>Desistir del contrato</h1><form><label>Nombre y apellidos <input name="nombre"></label><label>Número de pedido <input name="pedido"></label><label>Correo electrónico <input type="email" name="correo"></label><button>Confirmar desistimiento</button></form>';
+  const condiciones = (texte) => page('/condiciones-de-venta', `<h1>Condiciones de venta</h1><p>${texte}</p>`, pied);
+  const bon = bilanUnion([page('/', '<h1>Cuencos</h1>', pied), page('/desistimiento', form, pied), condiciones('También puede ejercer su derecho de desistimiento en línea en www.boutique.test/desistimiento.')], 'es');
+  assert.equal(bon.verdict, 'El botón de desistimiento está en su sitio', JSON.stringify(bon.points));
+  assert.ok(bon.points.every((p) => p.etat === 'bon'));
+  // Le lien du bas de page ne suffit pas : les conditions doivent le dire elles-mêmes.
+  const muet = bilanUnion([page('/', '<h1>Cuencos</h1>', pied), page('/desistimiento', form, pied), condiciones('Tiene 14 días para cambiar de idea.')], 'es');
+  assert.equal(etat(muet, 'Las condiciones de venta'), 'avertissement');
+  assert.equal(muet.verdict, 'El botón está, con 1 punto por corregir');
+  assert.equal(bilanUnion([page('/', '<h1>Cuencos</h1>')], 'es').verdict, 'No se ha encontrado el botón de desistimiento');
+  const allemand = bilanUnion([page('/', '<h1>Schalen</h1>', '<a href="/w">Widerrufsrecht</a>')], 'de');
+  assert.equal(allemand.verdict, 'Es gibt einen Link, aber er ist nicht eindeutig genug');
+  assert.match(allemand.points[0].texte, /„Widerrufsrecht“ auf der Startseite gefunden/);
+});
+
+test('rétractation : un modèle à télécharger n’est pas un bouton', () => {
+  for (const t of ['Download Widerrufsformular', 'Descargar formulario de desistimiento', 'Formulaire de rétractation (PDF)', 'Scarica il modulo di recesso']) assert.equal(lien(t)?.papier, true, t);
+  assert.equal(lien('Vertrag widerrufen').papier, false);
+});
+
+test('rétractation : catalan, galicien et basque', () => {
+  for (const t of ['Desistir del contracte aquí', 'Desistir do contrato aquí', 'Formulari de desistiment', 'Formulario de desistimento', 'Kontratutik atzera egin hemen']) assert.equal(lien(t)?.clair, true, t);
+  for (const t of ['Dret de desistiment', 'Dereito de desistimento', 'Atzera egiteko eskubidea']) assert.equal(lien(t)?.clair, false, t);
+  for (const [panier, acheter] of [['/cistella', 'Afegeix a la cistella'], ['/carret', 'Afegir al carret'], ['/carrino', 'Engadir ao carriño'], ['/saskia', 'Saskira gehitu']]) assert.ok(boutique(`<a href="${panier}">0</a><button>${acheter}</button>`, UNION), acheter);
+});
+
+test('rétractation : la phrase officielle que l’on donne à copier est reconnue, dans les 24 langues', () => {
+  const dit = (t) => UNION.cgvEnParlent.test(simple(t));
+  // Le crochet du modèle contient souvent le mot « fonction » : on le remplace par une adresse, comme le fera la boutique.
+  for (const [code, phrase] of Object.entries(PHRASES)) assert.ok(dit(phrase.replace(/\[[^\]]*\]/g, 'www.boutique.test/abc').split(/(?<=abc)/)[0]), code);
+  for (const t of ['Puede desistir del contrato en línea desde su cuenta.', 'Sie können den Vertrag online unter www.boutique.test widerrufen.', 'You may withdraw from the contract online at www.boutique.test.']) assert.ok(dit(t), t);
+  // Le modèle ordinaire, d'avant le bouton : toutes les boutiques allemandes l'ont, il ne dit rien d'un retrait en ligne.
+  for (const t of ['Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.', 'Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen zurückzuzahlen.', 'Možete jednostrano raskinuti: odustati od ugovora u roku od 14 dana.']) assert.ok(!dit(t), t);
+  assert.ok(dit('Klicken Sie unten auf „Vertrag widerrufen“.'));
+  for (const t of ['Tiene 14 días para desistir. En las compras online, los gastos de envío corren a cargo del cliente.', 'Bei Online-Bestellungen haben Sie ein Widerrufsrecht von 14 Tagen.', 'For online purchases you have a right of withdrawal of 14 days.']) assert.ok(!dit(t), t);
+});
+
+test('rétractation : « Fußgängerbogen » n’est pas le « ånger » suédois, et une fiche produit n’est pas un formulaire de rétractation', () => {
+  assert.ok(!UNION.chemin.test('/fussgangerbogen/strassen-bogen.html'));
+  for (const c of ['/angerratt', '/kundservice/ångerrätt', '/angra-avtal/angerformular']) assert.ok(UNION.chemin.test(c), c);
+  assert.equal(formulaireRetractation('<form><label>Name auf dem Schild <input name="name"></label><label>Bestellmenge <input name="menge"></label><button>In den Warenkorb</button></form>', UNION), null);
 });

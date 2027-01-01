@@ -102,12 +102,53 @@ async function essayerBoutonUE(onglet, verifier) {
     if (/[«»]|\b(?:boutique|lecture|site refuse d|pages? lues?)\b|[éèêà]/.test(vu)) defauts.push(`bilan européen : du français dans la page anglaise, ${vu.slice(0, 300)}`);
     await onglet.unroute('**/api/site?*');
   }
+  const lignes = () => onglet.locator('#table-dates tbody tr:not([hidden])').count();
+  await onglet.fill('#table-dates-filtre', 'AUSTRIA');
+  if (await lignes() !== 1) defauts.push('tableau des pays : « AUSTRIA » devrait donner une ligne');
+  await onglet.fill('#table-dates-filtre', 'Atlantis');
+  await verifier('tableau des pays, sans réponse');
+  if (await onglet.isVisible('#table-dates')) defauts.push('tableau des pays : un tableau vide reste affiché');
+  await onglet.fill('#table-dates-filtre', '');
+  const suite = onglet.locator('#table-dates + .suite-tableau button');
+  if (await suite.isVisible()) {
+    const avant = await lignes();
+    await suite.click();
+    if (avant !== 6 || await lignes() !== 24) defauts.push(`tableau des pays : ${avant} lignes, puis ${await lignes()}`);
+  } else if (await lignes() !== 24) defauts.push('tableau des pays : des lignes manquent sur ordinateur');
   await onglet.selectOption('#langue', 'pl');
   const mots = await onglet.evaluate(() => ['d-lien', 'd-confirmer', 'd-phrase'].map((i) => { const e = document.getElementById(i); return `${e.lang} ${e.textContent.slice(0, 24)}`; }));
   if (mots[0] !== 'pl odstąp od umowy tutaj' || !mots[1].startsWith('pl potwierdź') || !mots[2].startsWith('pl ')) defauts.push(`mots officiels : ${mots.join(' | ')}`);
   await onglet.click('#d-confirmer');
   await onglet.waitForTimeout(1500);
   await verifier('mots officiels en polonais');
+}
+
+/** Les pages d'un pays : une boutique sans bouton, un refus, puis l'exemple que l'on essaie. Aucun mot d'une autre langue. */
+async function essayerPays(onglet, verifier, langue) {
+  const t = {
+    es: { absent: 'No se ha encontrado el botón de desistimiento', aide: /Qué hacer con WooCommerce.+Desistimiento de pedidos.+Leer la ayuda oficial/, textes: '#copiar', accuse: /^Asunto: hemos recibido su desistimiento.+Alix <b>Martin<\/b>/, corps: '<a href="/carrito">Carrito</a><button>Añadir al carrito</button><h1>Cuencos</h1>', intrus: /\b(?:the|read|und|nicht|boutique|lecture|pages? lues?)\b|[èêà]/ },
+    de: { absent: 'Kein Widerrufsbutton gefunden', aide: /So geht es mit WooCommerce.+„Widerruf“.+Offizielle Hilfe lesen/, textes: '#muster', accuse: /^Betreff: Ihr Widerruf ist bei uns eingegangen.+Alix <b>Martin<\/b>/, corps: '<a href="/warenkorb">Warenkorb</a><button>In den Warenkorb</button><h1>Schalen</h1>', intrus: /\b(?:the|read|boutique|lecture|pages? lues?)\b|[éèêà]/ },
+  }[langue];
+  const fin = { type: 'fin', url: 'https://www.essai.test/', robots: null, mentions: null, bloque: false, pages: 1, connues: 1, refusees: 0, plan: null, liens: { trouves: 0, verifies: 0, externes: 0 } };
+  const page = { type: 'page', url: 'https://www.essai.test/', html: `<!doctype html><html lang="${langue}"><head><meta charset="utf-8"><title>Keramik</title><link rel="stylesheet" href="/wp-content/plugins/woocommerce/a.css"></head><body>${t.corps}</body></html>`, connues: 1 };
+  for (const evenements of [[page, fin], [{ type: 'erreur', erreur: 'Ce site refuse d’être lu automatiquement (code 403).' }]]) {
+    const lu = evenements.length > 1;
+    await onglet.route('**/api/site?*', (r) => r.fulfill({ contentType: 'application/x-ndjson', headers: { 'access-control-allow-origin': '*' }, body: `${evenements.map((e) => JSON.stringify(e)).join('\n')}\n` }));
+    await onglet.fill('#url', 'essai.test');
+    await onglet.click('#lancer');
+    await onglet.waitForFunction((titre) => (titre ? document.querySelector('#resultat h2')?.textContent === titre : document.querySelector('#url-erreur')?.textContent), lu ? t.absent : '', { timeout: 15000 });
+    await verifier(`${langue}, ${lu ? 'bilan' : 'refus'}`);
+    const vu = await onglet.textContent(lu ? '#resultat' : '#url-erreur');
+    if (lu && !t.aide.test(vu)) defauts.push(`${langue} : l’aide de WooCommerce manque`);
+    if (lu && !await onglet.evaluate((ancre) => document.querySelector(`#resultat a[href="${ancre}"]`) && document.querySelector(ancre), t.textes)) defauts.push(`${langue} : les textes à copier ne sont pas au bout du bouton`);
+    if (t.intrus.test(vu)) defauts.push(`${langue} : une autre langue dans le bilan, ${vu.slice(0, 300)}`);
+    await onglet.unroute('**/api/site?*');
+  }
+  await onglet.fill('#d-nom', 'Alix <b>Martin</b>');
+  await onglet.click('#d-confirmer');
+  const accuse = await onglet.textContent('#d-accuse');
+  if (!t.accuse.test(accuse)) defauts.push(`${langue} : accusé de réception inattendu, ${accuse.slice(0, 200)}`);
+  await verifier(`${langue}, exemple confirmé`);
 }
 
 /** Le bouton de rétractation : une boutique sans lien, une boutique en règle, puis l'exemple que l'on essaie dans la page. */
@@ -253,6 +294,7 @@ async function relire(navigateur, ecran) {
     if (page === 'mon-site-n-apparait-pas-sur-google.html') await essayerGoogle(onglet, verifier);
     if (page === 'bouton-retractation-obligatoire.html') await essayerRetractation(onglet, verifier);
     if (page === 'en/eu-withdrawal-button-checker.html') await essayerBoutonUE(onglet, verifier);
+    if (/^(?:es|de)\//.test(page)) await essayerPays(onglet, verifier, page.slice(0, 2));
     if (page === 'generateur-politique-confidentialite.html') await essayerConfidentialite(onglet, verifier, ou);
     if (page !== 'index.html') continue;
     // Le rapport d'exemple : la partie la plus riche du site, fabriquée par le vrai outil.

@@ -40,6 +40,8 @@ const CLAIR = /\brenonce[rz]? (?:ici\b|(?:a|au|aux)(?: \w+){0,2} (?:contrats?|ac
 /** Un lien qui en parle, sans dire qu'il sert à renoncer. « Annuler la commande » peut ne viser que les commandes pas encore parties. */
 const FLOU = /\bretrac(?:ta)?tion\b|\bwithdrawal\b|\bannuler (?:ma|la|une|votre) commande\b/;
 const PAPIER = /\.(?:pdf|docx?|odt|rtf)(?:[?#]|$)/i;
+/** « Download Widerrufsformular » : le mot le dit, même quand l'adresse ne finit pas par « .pdf ». */
+const A_TELECHARGER = /\b(?:telecharge\w*|download\w*|herunterladen|descarga\w*|scarica\w*|pobierz|pdf)\b/;
 /** Un module de rétractation est installé, même si son bouton n'apparaît qu'ensuite. */
 const MODULE = /\bwiderruf|\bwithdrawal[-_]|[-_]withdrawal\b|\bretractation[-_](?:form|modal|btn|button|popup)/i;
 
@@ -63,7 +65,7 @@ export function liensRetractation(code, base, mots = FRANCAIS) {
     if (!clair && !mots.flou.test(dit) && !mots.adresse.test(href)) continue;
     const adresse = href && !/^(?:javascript:|#$)/i.test(href) && URL.canParse(href, base) ? new URL(href, base).href : '';
     if (adresse.includes('#') && sommaire && memePage(adresse, base)) continue; // le sommaire des conditions de vente mène à un paragraphe, pas à un formulaire
-    trouves.push({ texte, adresse, clair, papier: PAPIER.test(adresse), cache: estCache(e), ligne: page.ligne(e) });
+    trouves.push({ texte, adresse, clair, papier: PAPIER.test(adresse) || A_TELECHARGER.test(dit), cache: estCache(e), ligne: page.ligne(e) });
   }
   return trouves.sort((a, b) => a.cache - b.cache || a.papier - b.papier || b.clair - a.clair);
 }
@@ -80,7 +82,7 @@ export function formulaireRetractation(code, mots = FRANCAIS) {
     if (champs.length < 2) continue;
     const bouton = f.querySelectorAll('button, input[type="submit"]').map((b) => (b.text || b.getAttribute('value') || '').replace(/\s+/g, ' ').trim()).filter(Boolean).at(-1) || '';
     const dit = simple(`${f.text} ${champs.map((c) => `${c.getAttribute('name') || ''} ${c.getAttribute('placeholder') || ''} ${c.getAttribute('type') || ''} ${c.getAttribute('aria-label') || ''}`).join(' ')}`);
-    if (!mots.commande.test(dit)) continue;
+    if (!mots.commande.test(dit) || mots.acheter.test(simple(bouton))) continue; // une fiche produit demande aussi une quantité et un nom
     return { nom: mots.nom.test(dit), commande: true, courriel: mots.courriel.test(dit), bouton: abreger(bouton), confirme: mots.confirme.test(simple(bouton)) };
   }
   return null;
@@ -154,7 +156,7 @@ export const FRANCAIS = {
 };
 
 /**
- * Le bilan des pages bouton-retractation-obligatoire.html et en/eu-withdrawal-button-checker.html. pages : [{ url, html }], la page demandée en premier.
+ * Le bilan des quatre pages sur le bouton de rétractation. pages : [{ url, html }], la page demandée en premier.
  * Rend { verdict, vente, trouve, points: [{ etat: 'bon' | 'info' | 'avertissement', nom, texte }] }.
  */
 export function bilanRetractation(pages, mots = FRANCAIS) {
@@ -194,9 +196,11 @@ export function bilanRetractation(pages, mots = FRANCAIS) {
     if (f.bouton) point(f.confirme ? 'bon' : 'info', dire.envoi, f.confirme ? dire.envoiBon(f.bouton) : dire.envoiAutre(f.bouton));
   } else if (clair) point('info', dire.formulaire, dire.formulaireIllisible);
 
-  const cgv = lues.find((p) => mots.cgv.test(chemin(p.url).replace(/[-_/]/g, ' ')) || mots.cgv.test(p.page.un('h1')?.text || ''));
-  if (!cgv) point('info', dire.conditions, dire.conditionsAbsentes);
-  else if (mots.cgvEnParlent.test(simple(cgv.page.texteSuivi()))) point('bon', dire.conditions, dire.conditionsBonnes);
+  // Les mots du lien, répétés au bas de chaque page, ne sont pas une clause : on compte ce que les conditions disent de plus que l'accueil.
+  const cgv = lues.filter((p) => !formulaires.some((x) => x.page === p.url) && (mots.cgv.test(chemin(p.url).replace(/[-_/]/g, ' ')) || mots.cgv.test(p.page.un('h1')?.text || '')));
+  const mentions = (p) => simple(p.page.texteSuivi()).match(new RegExp(mots.cgvEnParlent.source, 'gi'))?.length || 0;
+  if (!cgv.length) point('info', dire.conditions, dire.conditionsAbsentes);
+  else if (cgv.some((p) => mentions(p) > (p === lues[0] ? 0 : mentions(lues[0])))) point('bon', dire.conditions, dire.conditionsBonnes);
   else point(clair ? 'avertissement' : 'info', dire.conditions, dire.conditionsMuettes(Boolean(clair)));
 
   points.sort((a, b) => GRAVITE.indexOf(a.etat) - GRAVITE.indexOf(b.etat));

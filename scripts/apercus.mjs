@@ -44,6 +44,8 @@ const EXTRAITS = {
   'en/index.html': ['Devis gratuit et sans ', 'engagment', 'engagement', ', sous 48 h.'],
   'en/rules.html': ['<img src="chantier.jpg"', ' ', 'alt="…"', '>'],
   'en/eu-withdrawal-button-checker.html': ['Delivery\u2003Terms\u2003', 'Returns', 'withdraw from contract here', '\u2003Contact'],
+  'es/boton-de-desistimiento.html': ['Envíos\u2003Condiciones\u2003', 'Devoluciones', 'Desistir del contrato aquí', ''],
+  'de/widerrufsbutton-pruefen.html': ['Versand\u2003AGB\u2003', 'Widerrufsrecht', 'Vertrag widerrufen', '\u2003Impressum'],
   'en/study.html': ['Conformément à l’article ', '6', '1-1', ' de la loi n° 2004-575'],
 };
 /** Le rapport d'exemple, ouvert pour de vrai dans le site fabriqué : la page corrigée de l'accueil. */

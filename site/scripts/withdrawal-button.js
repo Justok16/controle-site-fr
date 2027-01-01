@@ -1,6 +1,8 @@
 // Page en/eu-withdrawal-button-checker.html : cherche le bouton dans une boutique, et montre les mots officiels dans la langue choisie.
 /* global ControleSiteFr */
 import { el } from './communs/dom.js';
+import { entourer as entourerLien } from './communs/exemple-retractation.js';
+import { rendreCherchable } from './communs/tableau.js';
 import { installerVerificateur } from './communs/verifier-retractation.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,8 +21,7 @@ const mots = Object.fromEntries([...document.querySelectorAll('tr[data-langue]')
 }));
 const aTrous = (texte) => texte.split(/(\[[^\]]+\])/).filter(Boolean).map((t) => (t[0] === '[' ? el('span', 'manque', t) : t));
 
-/** Un cercle ne peut pas entourer deux lignes sans barrer les mots : le crayon fait alors un trait dans la marge. */
-const entourer = () => $('d-lien').parentElement.classList.toggle('deux-lignes', $('d-lien').getClientRects().length > 1);
+const entourer = entourerLien($('d-lien'));
 
 function parler(langue, doux) {
   const { lien, confirmer, phrase } = mots[langue];
@@ -41,8 +42,6 @@ function parler(langue, doux) {
 const voulue = (navigator.languages || []).map((l) => (l === 'en-IE' ? l : l.slice(0, 2).toLowerCase())).find((l) => l !== 'en' && mots[l]);
 if (voulue) choix.value = voulue;
 parler(choix.value);
-addEventListener('resize', entourer);
-document.fonts?.ready.then(entourer);
 choix.addEventListener('change', () => parler(choix.value, true));
 $('d-lien').addEventListener('click', (ev) => { ev.preventDefault(); $('d-nom').focus(); });
 $('d-confirmer').addEventListener('click', () => {
@@ -50,3 +49,8 @@ $('d-confirmer').addEventListener('click', () => {
   const quand = `${maintenant.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${String(maintenant.getHours()).padStart(2, '0')}:${String(maintenant.getMinutes()).padStart(2, '0')}`;
   $('d-recu').textContent = `Received on ${quand}. Nothing was sent: this is an example.`;
 });
+
+// --- Les deux longs tableaux : 24 langues, 24 pays. ---
+const nombre = (un, plusieurs) => (n, total) => `${n} of ${total} ${n > 1 || total > 1 ? plusieurs : un}.`;
+rendreCherchable($('table-words'), { champ: 'Find a language or a label', exemple: 'Polish', tout: (n) => `Show all ${n} rows`, moins: 'Show fewer rows', compte: nombre('row', 'rows'), rien: 'No row matches. Try the English name of the language.' });
+rendreCherchable($('table-dates'), { champ: 'Find a country', nomSeul: true, exemple: 'Denmark', tout: (n) => `Show all ${n} countries`, moins: 'Show fewer countries', compte: nombre('country', 'countries'), rien: 'This country is not in the table. The note below says which laws are missing.' });

@@ -7,7 +7,7 @@ export function nomDePage(adresse) {
   const url = new URL(adresse);
   let chemin = url.pathname + url.search;
   try { chemin = decodeURI(chemin); } catch { /* adresse mal encodée : gardée telle quelle */ }
-  return chemin === '/' ? selon('Accueil', 'Home page') : chemin;
+  return chemin === '/' ? selon('Accueil', 'Home page', 'Página de inicio', 'Startseite') : chemin;
 }
 
 const memePage = (a, b) => { const n = (x) => x.replace(/^https?:\/\/(?:www\.)?/i, '').replace(/[#].*$/, '').replace(/\/+$/, ''); return n(a) === n(b); };

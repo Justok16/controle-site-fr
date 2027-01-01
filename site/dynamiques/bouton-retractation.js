@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { SITE, EDITEUR, avecSommaire, sommaire, enClair, nombre, pourCent } from '../gabarit.js';
+import { OVALE, TRADUCTIONS, copier, enPage } from '../retractation-page.js';
 import { accuse } from '../scripts/communs/accuse.js';
 
 const MESURE = JSON.parse(fs.readFileSync(new URL('../retractation.json', import.meta.url), 'utf8'));
@@ -19,10 +20,6 @@ const PROLONGE = article('LEGIARTI000044563199'); // L221-20
 const DIRECTIVE = 'https://eur-lex.europa.eu/eli/dir/2023/2673/oj/fra';
 const FICHE = 'https://www.francenum.gouv.fr/guides-et-conseils/developpement-commercial/gestion-de-la-relation-client/la-retractation-en-1-clic';
 const ACHAT = 'https://www.service-public.gouv.fr/particuliers/vosdroits/F10485';
-
-const enAttribut = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '&#10;');
-const enPage = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\[[^\]]+\]/g, '<span class="manque">$&</span>');
-const copier = (texte, nom) => `<p class="copies"><button type="button" class="lien" data-copier="${enAttribut(texte)}">${nom}</button></p>`;
 
 const LIEN = '<a href="/retractation">Renoncer au contrat ici</a>';
 const FORMULAIRE = `<h1>Renoncer au contrat</h1>
@@ -69,9 +66,9 @@ export default () => {
   const contenu = `<div class="reponse"><p>Depuis le <strong>19 juin 2026</strong>, un site qui vend en ligne à des particuliers doit leur permettre de se rétracter en ligne : un lien bien visible, comme « renoncer au contrat ici », un formulaire court, un bouton « confirmer la rétractation », puis un accusé de réception daté. Un site vitrine, sans vente en ligne, n’a rien à ajouter.</p></div>
 <h2 id="exemple">Ce que voit votre client</h2>
 <p>Essayez l’exemple : changez le nom ou la commande, puis confirmez. Rien n’est envoyé.</p>
-<div class="etapes-client" id="demonstration" data-controle="ignorer">
+<div class="etapes-client" id="demonstration" data-controle="ignorer" data-boutique="Durand Céramique" data-retour="notre atelier">
 <section class="ecran"><h3>1. Un lien, en bas de chaque page</h3>
-<div class="vue bas-de-page"><p>Durand Céramique</p><ul><li>Livraison</li><li>Conditions de vente</li><li class="entoure"><a href="#renoncer" id="vers-renoncer">Renoncer au contrat ici</a><svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M22 34C14 14 60 5 108 6c52 1 86 10 84 26-2 17-46 24-94 23C52 54 12 48 12 32 12 18 44 9 78 8"/></svg></li><li>Mentions légales</li></ul></div>
+<div class="vue bas-de-page"><p>Durand Céramique</p><ul><li>Livraison</li><li>Conditions de vente</li><li class="entoure"><a href="#renoncer" id="vers-renoncer">Renoncer au contrat ici</a>${OVALE}</li><li>Mentions légales</li></ul></div>
 <p class="main" aria-hidden="true">les mots officiels</p></section>
 <section class="ecran" id="renoncer" tabindex="-1"><h3>2. Un formulaire, trois lignes</h3>
 <div class="vue"><label for="d-nom">Nom et prénom</label><input type="text" id="d-nom" value="${exemple.nom}" autocomplete="off" maxlength="60">
@@ -114,7 +111,7 @@ export default () => {
 <p>D’autres ventes ouvrent ce droit, que le client peut perdre ensuite. <strong>Là, le bouton reste nécessaire :</strong></p>
 <ul>
 <li>un produit d’hygiène ou de santé livré scellé, tant que le client ne l’a pas ouvert ;</li>
-<li>un fichier à télécharger ou un service entièrement terminé : le droit ne se perd que si le client l’a accepté d’avance.</li>
+<li>un fichier à télécharger ou un service entièrement terminé : le droit ne se perd que si le client a demandé à commencer tout de suite et reconnu qu’il perdait ce droit.</li>
 </ul>
 <p>La liste des exceptions est dans <a href="${EXCEPTIONS}">l’article L221-28</a>. D’autres contrats sont hors de ces règles, comme les soins ou les voyages à forfait (<a href="${EXCLUS}">article L221-2</a>). Même sans droit de rétractation, prévenez le client avant l’achat.</p>
 <h2 id="copier">Les textes à copier</h2>
@@ -133,7 +130,7 @@ ${copier(ACCUSE, 'Copier l’e-mail')}
 <div class="apercu"><p>${enPage(PHRASE)}</p></div>
 ${copier(PHRASE, 'Copier la phrase')}
 </div>
-<p><strong>Vous vendez aussi à l’étranger ?</strong> Le lien se lit dans la langue de la boutique. Les mots officiels des 24 langues de l’Union, et la date où il devient obligatoire dans 24 pays, sont sur <a href="en/eu-withdrawal-button-checker.html" hreflang="en">notre page européenne</a>, en anglais.</p>
+<p><strong>Vous vendez aussi à l’étranger ?</strong> L’Allemagne et l’Autriche (<a href="de/widerrufsbutton-pruefen.html" hreflang="de">page en allemand</a>) et l’Espagne (<a href="es/boton-de-desistimiento.html" hreflang="es">page en espagnol</a>) ont chacune leur loi. Le lien se lit dans la langue de la boutique. Les mots officiels des 24 langues de l’Union, et la date où il devient obligatoire dans 24 pays, sont sur <a href="en/eu-withdrawal-button-checker.html" hreflang="en">notre page européenne</a>, en anglais.</p>
 <p>Cette phrase est celle du <a href="${MODELE}">modèle officiel</a>. Elle complète votre clause sur la rétractation, sans la remplacer. Vous devez dire au client, avant l’achat, que ce moyen existe et où le trouver (<a href="${INFORMER}">article L221-5</a>).</p>
 <h2 id="outils">Shopify, WooCommerce, PrestaShop, Wix, Squarespace</h2>
 <table class="fiches">
@@ -158,7 +155,7 @@ ${barre(m.rien, 'Aucun lien trouvé', 'Ni à l’accueil, ni dans les conditions
   const { html, titres } = avecSommaire(contenu);
   return {
     chemin: CHEMIN, langue: 'fr', type: 'WebApplication', publie: JOUR, modifie: JOUR, nomCourt: 'Bouton de rétractation', scripts: ['bouton-retractation.js'], moteur: 'controle.js',
-    traductions: { fr: CHEMIN, en: 'en/eu-withdrawal-button-checker.html', defaut: 'en/eu-withdrawal-button-checker.html' },
+    traductions: TRADUCTIONS,
     titre: 'Bouton de rétractation obligatoire : vérifiez votre site',
     description: 'Donnez l’adresse de votre boutique : l’outil cherche le bouton de rétractation, obligatoire depuis le 19 juin 2026. Textes à copier, Shopify, WooCommerce.',
     h1: 'Votre boutique a-t-elle son bouton de rétractation ?',

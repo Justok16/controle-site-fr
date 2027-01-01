@@ -32,7 +32,7 @@ export const confirmer = (b, texte) => {
   b.textContent = texte;
   setTimeout(() => { b.textContent = avant; }, 1800);
 };
-export const copier = async (b, texte, fait = selon('Copié', 'Copied')) => { try { await navigator.clipboard.writeText(texte); confirmer(b, fait); } catch { confirmer(b, selon('Copie impossible', 'Could not copy')); } };
+export const copier = async (b, texte, fait = selon('Copié', 'Copied', 'Copiado', 'Kopiert')) => { try { await navigator.clipboard.writeText(texte); confirmer(b, fait); } catch { confirmer(b, selon('Copie impossible', 'Could not copy', 'No se ha podido copiar', 'Kopieren nicht möglich')); } };
 export function telecharger(nom, texte, type) {
   const a = el('a');
   a.href = URL.createObjectURL(new Blob([texte], { type }));
@@ -49,7 +49,7 @@ export async function lireAuFilDeLEau(adresse, recevoir, signal) {
   const reponse = await fetch(adresse, { signal });
   if (!reponse.ok) {
     const { erreur } = await reponse.json().catch(() => ({}));
-    throw Object.assign(new Error(erreur || selon('Impossible de lire ce site.', 'This site cannot be read.')), { clair: Boolean(erreur) });
+    throw Object.assign(new Error(erreur || selon('Impossible de lire ce site.', 'This site cannot be read.', 'Esta web no se puede leer.', 'Diese Website lässt sich nicht lesen.')), { clair: Boolean(erreur) });
   }
   const lecteur = reponse.body.getReader();
   const decodeur = new TextDecoder();

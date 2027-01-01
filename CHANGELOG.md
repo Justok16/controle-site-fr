@@ -2,6 +2,11 @@
 
 ## À paraître
 
+- **Deux nouvelles pages, en espagnol et en allemand** : [Botón de desistimiento](https://controle-site.dig16.fr/es/boton-de-desistimiento) (loi espagnole, à partir du 25 janvier 2027) et [Widerrufsbutton prüfen](https://controle-site.dig16.fr/de/widerrufsbutton-pruefen) (Allemagne depuis le 19 juin 2026, Autriche depuis le 1er octobre). Chacune vérifie une boutique dans sa langue, donne les mots de sa propre loi, les textes à copier, et le réglage de plateformes courantes : Shopware, STRATO, SiteGround, WooCommerce, Shopify.
+- Bouton de rétractation : les boutiques en catalan, en galicien et en basque sont comprises. Le lien répété au bas de chaque page n’est plus pris pour une clause des conditions de vente, et toutes les pages de conditions lues comptent, pas seulement la première.
+- Bouton de rétractation : la phrase officielle à ajouter aux conditions de vente est reconnue dans les 24 langues de l’Union. Le modèle allemand d’avant le bouton (« wenn Sie diesen Vertrag widerrufen ») n’est plus pris pour elle. Un formulaire à télécharger n’est pas un bouton, et une fiche produit n’est pas un formulaire. Trouvé en relisant de vraies boutiques.
+- Page anglaise du bouton de rétractation : ses deux grands tableaux ont une recherche, et tiennent sur un téléphone.
+- Site : un menu des langues, quand une page existe dans plus de deux langues.
 - **Nouvelle page** [Ligne de commande](https://controle-site.dig16.fr/controler-site-ligne-de-commande) : la commande, ses options, et de quoi bloquer une mise en ligne fautive avec GitHub, GitLab ou Jenkins. L’accueil, plus court, y renvoie.
 - Rapport en ligne : les numéros posés sur la vraie page se touchent, et un trait les relie à leur annotation. « Tout le site » rassemble ce qui ne tient à aucune page. Les filtres restent en haut de l’écran. La correction la plus urgente est nommée dès le début.
 - Version en ligne : une adresse vide, incomplète, ou une adresse e-mail donnée à la place d’un site, se dit sous le champ, avec ce qu’il faut écrire.

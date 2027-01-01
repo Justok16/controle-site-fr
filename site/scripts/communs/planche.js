@@ -91,7 +91,7 @@ export function etatDe(problemes) {
   if (n.alerte) return ['alerte', accord(n.alerte, 'alerte')];
   if (n.avertissement) return ['avertissement', accord(n.avertissement, 'à vérifier', 'à vérifier')];
   if (n.info) return ['info', accord(n.info, 'conseil')];
-  return ['bon', selon('En ordre', 'Read')];
+  return ['bon', selon('En ordre', 'Read', 'Leída', 'Gelesen')];
 }
 
 /** Une longue adresse passe à la ligne après une barre, un tiret ou avant un point, pas au milieu d'un mot. */

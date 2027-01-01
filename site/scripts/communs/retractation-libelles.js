@@ -39,3 +39,13 @@ export const NATIONAUX = [
   ['hr', 'Croatian', 'hrvatski', 'raskid ugovora', 'potvrditi raskid ugovora'],
   ['cs', 'Czech', 'čeština', 'Odstoupit od smlouvy', 'Potvrdit odstoupení od smlouvy'],
 ];
+
+/** La phrase officielle que les conditions de vente doivent contenir (retractation-phrases.json) : les mots qui précèdent l'adresse, dans chaque langue. Un test vérifie qu'ils y sont bien. */
+export const CLAUSES = [
+  'правото си на отказ онлайн', 'pravo odustajanja možete ostvariti i putem interneta', 'právo odstoupit od smlouvy online', 'fortrydelsesret online',
+  'herroepingsrecht ook online', 'right of withdrawal online', 'right of cancellation online', 'taganemisõigust ka internetis', 'peruuttamisoikeuttanne myös verkossa',
+  'droit de rétractation en ligne', 'Widerrufsrecht auch online', 'δικαίωμα υπαναχώρησης ηλεκτρονικά', 'elállási jogát ön online', 'tarraingt siar a fheidhmiú ar líne',
+  'diritto di recesso online', 'Atteikuma tiesības varat izmantot arī tiešsaistē', 'teise atsisakyti sutarties internetu', 'ta\' reċess online', 'prawo do odstąpienia od umowy przez internet',
+  'direito de retratação em linha', 'dreptul de retragere și online', 'odstúpenie od zmluvy si môžete uplatniť aj online', 'odstopa od pogodbe lahko uveljavljate tudi na spletu',
+  'derecho de desistimiento en línea', 'ångerrätt online',
+];

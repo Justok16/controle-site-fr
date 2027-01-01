@@ -2,7 +2,8 @@
 import { el } from './dom.js';
 import { selon } from './langue.js';
 
-const ETAT = { bon: selon('En ordre', 'In order'), info: selon('À savoir', 'Good to know'), avertissement: selon('À corriger', 'To fix'), alerte: selon('À corriger', 'To fix') };
+const ETAT = { bon: selon('En ordre', 'In order', 'Correcto', 'In Ordnung'), info: selon('À savoir', 'Good to know', 'A saber', 'Gut zu wissen'), avertissement: selon('À corriger', 'To fix', 'Por corregir', 'Zu beheben') };
+ETAT.alerte = ETAT.avertissement;
 const DEUX_POINTS = selon(' :', ':');
 
 /** points : [{ etat, nom, texte }]. suite(point) rend ce qui s'ajoute après le texte : un lien, par exemple. */

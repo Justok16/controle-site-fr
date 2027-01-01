@@ -98,10 +98,29 @@ test('site : plan du site, adresses canoniques et langues réciproques', () => {
   }
   assert.equal((plan.match(/<loc>/g) || []).length, site.pages.length);
   for (const [url, autres] of langues) for (const a of autres) assert.ok(langues.get(a)?.includes(url), `${url} et ${a}`);
+  assert.equal(langues.get(`${SITE}de/widerrufsbutton-pruefen`).length, 5, 'quatre langues, et celle par défaut');
+});
+
+test('site : une page parle une seule langue, et tout ce que l’on y touche existe', () => {
+  const ETRANGERS = { es: /\b(?:the|and|your|und|der|nicht|les|vous|avec|pour|dans)\b/, de: /\b(?:the|your|and|para|los|usted|les|vous|avec|pour|dans)\b/ };
+  for (const [langue, motif] of Object.entries(ETRANGERS)) {
+    const pages = site.pages.filter((p) => p.chemin.startsWith(`${langue}/`));
+    assert.ok(pages.length, langue);
+    for (const { chemin } of pages) {
+      const page = parse(html.get(chemin));
+      assert.equal(page.querySelector('html').getAttribute('lang'), langue);
+      for (const e of page.querySelectorAll('.langue.tiroir ul, pre, script')) e.remove();
+      assert.doesNotMatch(page.querySelector('body').textContent, motif, chemin);
+      const ids = new Set(page.querySelectorAll('[id]').map((e) => e.getAttribute('id')));
+      for (const a of page.querySelectorAll('a[href^="#"]')) assert.ok(ids.has(a.getAttribute('href').slice(1)), `${chemin} : ${a.getAttribute('href')}`);
+      for (const id of ['formulaire', 'url', 'lancer', 'resultat', 'annonce', 'demonstration', 'vers-renoncer', 'd-nom', 'd-commande', 'd-courriel', 'd-confirmer', 'd-accuse', { es: 'copiar', de: 'muster' }[langue]]) assert.ok(ids.has(id), `${chemin} : #${id} manque au script`);
+    }
+  }
 });
 
 test('site : « 1er janvier », pas « 1 janvier »', () => {
   assert.deepEqual([enClair('2027-01-01'), enClair('2027-01-11'), enClair('2027-01-01', 'en')], ['1er\u00a0janvier\u00a02027', '11\u00a0janvier\u00a02027', '1\u00a0January\u00a02027']);
+  assert.deepEqual([enClair('2027-01-25', 'es'), enClair('2027-01-25', 'de')], ['25\u00a0de\u00a0enero\u00a0de\u00a02027', '25.\u00a0Januar\u00a02027']);
 });
 
 test('site : une image de partage à jour par page (sinon : node scripts/apercus.mjs)', () => {
