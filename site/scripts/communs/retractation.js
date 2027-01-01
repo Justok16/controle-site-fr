@@ -51,11 +51,12 @@ export function liensRetractation(code, base) {
   const page = lue(code);
   const trouves = [];
   const sommaire = PAGE_DE_VENTE.test(chemin(base)) && !/r[ée]tract|renoncer|withdraw/i.test(chemin(base));
-  for (const e of page.tous('a[href], button, input[type="submit"], input[type="button"], summary')) {
+  for (const e of page.tous('a[href], button, input[type="submit"], input[type="button"]')) {
     const texte = (e.text || e.getAttribute('value') || e.getAttribute('aria-label') || e.getAttribute('title') || '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
     const dit = simple(texte);
     const href = (e.getAttribute('href') || '').trim();
-    if (!dit || dit.length > 110 || !(CLAIR.test(dit) || FLOU.test(dit) || /retractation/i.test(href))) continue;
+    // Une question d'aide ou le titre d'un article en parlent, sans servir à se rétracter.
+    if (!dit || dit.length > 70 || dit.endsWith('?') || !(CLAIR.test(dit) || FLOU.test(dit) || /retractation/i.test(href))) continue;
     const adresse = href && !/^(?:javascript:|#$)/i.test(href) && URL.canParse(href, base) ? new URL(href, base).href : '';
     if (adresse.includes('#') && sommaire && memePage(adresse, base)) continue; // le sommaire des conditions de vente mène à un paragraphe, pas à un formulaire
     trouves.push({ texte, adresse, clair: CLAIR.test(dit), papier: PAPIER.test(adresse), cache: estCache(e), ligne: page.ligne(e) });
@@ -117,14 +118,14 @@ export function bilanRetractation(pages) {
   const flou = enLigne[0];
   const papier = liens.find((l) => l.papier && !l.cache);
 
-  if (!vente && !clair) {
+  const surAccueil = (l) => chemin(l.page) === '/' || memePage(l.page, pages[0].url);
+  if (!vente && !(clair && surAccueil(clair))) {
     point('info', 'Vente en ligne', 'L’outil n’a trouvé ni panier, ni bouton d’achat dans les pages lues. Un site qui présente un métier, avec un formulaire de contact ou de devis, n’a rien à ajouter.');
     point('info', 'À vérifier vous-même', 'Un client peut payer une réservation, un cours ou un abonnement sur votre site\u00a0? C’est aussi un contrat conclu en ligne\u00a0: lisez «\u00a0Qui est concerné\u00a0», plus bas.');
     return { verdict: 'Pas de boutique trouvée sur ce site', vente, points, trouve: null };
   }
   if (vente) point('bon', 'Vente en ligne', `Ce site a un panier${vente.outil ? `, avec ${vente.outil}` : ''}.${vente.pros ? ' Il dit vendre aux professionnels\u00a0: l’obligation ne joue que pour les ventes à des particuliers.' : ' L’obligation s’applique dès qu’un particulier peut commander, sauf si tous vos produits en sont exclus.'}`);
 
-  const surAccueil = (l) => chemin(l.page) === '/' || memePage(l.page, pages[0].url);
   if (clair) {
     const vu = enLigne.filter((l) => l.clair);
     const devant = vu.find(surAccueil);

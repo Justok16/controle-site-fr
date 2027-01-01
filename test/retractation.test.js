@@ -58,11 +58,16 @@ test('rétractation : bilan d’une boutique en règle, puis de celles à qui il
   assert.equal(bilanRetractation([page('/', ACHAT, '<div hidden><button>Se rétracter</button></div>')]).verdict, 'Un bouton caché, à vérifier');
 });
 
-test('rétractation : trois cas vus sur de vraies boutiques', () => {
+test('rétractation : des cas vus sur de vraies boutiques', () => {
   // Le sommaire des conditions de vente nomme un paragraphe : ce n'est pas un moyen de se rétracter.
   const sommaire = page('/cgv', '<h1>CGV</h1><a href="#art7">7. Droit de rétractation et formulaire de rétractation</a>');
   assert.equal(bilanRetractation([page('/', ACHAT), sommaire]).verdict, 'Pas de bouton de rétractation trouvé');
   assert.ok(sansRetractation([page('/', ACHAT), sommaire]));
+  // Une question d'aide ou le titre d'un article non plus, et un site vitrine qui en parle n'est pas une boutique.
+  const faq = '<details><summary>Peut-on se rétracter après avoir signé ?</summary></details><a href="/guide">Un artisan peut-il se rétracter ?</a><a href="/blog">Exercer son droit de rétractation après un achat en ligne : le guide complet</a>';
+  assert.deepEqual(liensRetractation(faq, `${BASE}/`), []);
+  const guide = [{ url: `${BASE}/`, html: '<h1>Création de sites</h1>' }, { url: `${BASE}/contrat`, html: '<h1>Le contrat</h1><a href="/x">Se rétracter</a>' }];
+  assert.equal(bilanRetractation(guide).verdict, 'Pas de boutique trouvée sur ce site');
   // Ailleurs, une ancre peut ouvrir une fenêtre : on la garde.
   assert.equal(liensRetractation('<a href="#retractation">Se rétracter</a>', `${BASE}/`).length, 1);
   // Un formulaire en plusieurs étapes ne demande pas tout d'un coup.
