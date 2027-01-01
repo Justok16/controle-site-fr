@@ -1,6 +1,7 @@
 // Page verifier-mentions-legales.html : trouve la page de mentions à partir de l'adresse du site, la relit, puis demande l'entreprise à l'annuaire de l'État.
 /* global ControleSiteFr */
 import { SERVICE } from '../../src/adresse.js';
+import { brancherAdresse } from './communs/champ-adresse.js';
 import { accord, bouton, copier, el } from './communs/dom.js';
 import { bilanMentions, TROP_COURT } from './communs/bilan-mentions.js';
 import { numerosDe } from './communs/numeros.js';
@@ -30,10 +31,8 @@ function montrer(...contenu) {
   zone.hidden = false;
 }
 function erreur(message) {
-  const p = el('p', 'erreur', message);
-  p.setAttribute('role', 'alert');
-  montrer(p);
-  zone.scrollIntoView({ block: 'center' });
+  zone.hidden = true;
+  champ.signaler(message);
 }
 
 function presenter({ titre, phrase, points = [], url, demande }) {
@@ -60,7 +59,6 @@ function presenter({ titre, phrase, points = [], url, demande }) {
 }
 
 async function verifier(demande) {
-  if (!demande) return erreur('Écrivez d’abord l’adresse de votre site, par exemple www.mon-site.fr');
   const mien = ++ticket;
   const professionnel = !$('personnel').checked;
   const etape = el('p', 'etape', 'J’ouvre la page.');
@@ -104,6 +102,4 @@ async function verifier(demande) {
   return undefined;
 }
 
-$('formulaire').addEventListener('submit', (ev) => { ev.preventDefault(); verifier($('url').value.trim()); });
-const partagee = new URLSearchParams(location.search).get('url');
-if (partagee) { $('url').value = partagee.slice(0, 2000); verifier($('url').value.trim()); }
+const champ = brancherAdresse(verifier);

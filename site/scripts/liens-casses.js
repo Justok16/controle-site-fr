@@ -1,5 +1,6 @@
 // Page verifier-liens-casses.html : parcourt le site, montre les liens cassés au fur et à mesure, puis le bilan.
 import { SERVICE } from '../../src/adresse.js';
+import { brancherAdresse } from './communs/champ-adresse.js';
 import { accord, bouton, copier, el, lireAuFilDeLEau, telecharger } from './communs/dom.js';
 import { enCsv, enTexte, erreurDe } from './communs/liens-texte.js';
 import { nomDePage } from './communs/relire-site.js';
@@ -46,10 +47,8 @@ function montrer(...contenu) {
   zone.hidden = false;
 }
 function erreur(message) {
-  const p = el('p', 'erreur', message);
-  p.setAttribute('role', 'alert');
-  montrer(p);
-  zone.scrollIntoView({ block: 'center' });
+  zone.hidden = true;
+  champ.signaler(message);
 }
 function occuper(oui) {
   $('lancer').disabled = oui;
@@ -82,7 +81,6 @@ function bilan({ casses, fin, depart, pages, partage }) {
 }
 
 async function chercher(adresse) {
-  if (!adresse) return erreur('Écrivez d’abord l’adresse de votre site, par exemple www.mon-site.fr');
   lecture?.abort();
   const arret = new AbortController();
   lecture = arret;
@@ -122,6 +120,4 @@ async function chercher(adresse) {
   return bilan({ casses, fin, depart, pages, partage });
 }
 
-$('formulaire').addEventListener('submit', (ev) => { ev.preventDefault(); chercher($('url').value.trim()); });
-const partagee = new URLSearchParams(location.search).get('url');
-if (partagee) { $('url').value = partagee.slice(0, 2000); chercher($('url').value.trim()); }
+const champ = brancherAdresse(chercher);

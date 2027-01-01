@@ -1,5 +1,6 @@
 // Page mon-site-n-apparait-pas-sur-google.html : relit le site, dit ce qui le ferme à Google, puis mène à la recherche « site: » qui répond à la vraie question.
 /* global ControleSiteFr */
+import { brancherAdresse } from './communs/champ-adresse.js';
 import { accord, bouton, copier, el } from './communs/dom.js';
 import { bilanGoogle, refusGoogle, verdictGoogle } from './communs/bilan-google.js';
 import { INJOIGNABLE, ecranDeLecture, sansRapport, suivreSite } from './communs/lecture.js';
@@ -20,9 +21,8 @@ function montrer(noeud, cible) {
 }
 const feuille = (...contenu) => el('div', 'cadre', el('div', 'feuille rapport-liens', ...contenu));
 function erreur(message, conseil) {
-  const p = el('p', 'erreur', message);
-  p.setAttribute('role', 'alert');
-  montrer(feuille(p, conseil && el('p', '', conseil)), zone);
+  zone.hidden = true;
+  champ.signaler(message, conseil);
 }
 function occuper(oui) {
   $('lancer').disabled = oui;
@@ -40,7 +40,6 @@ function suite(domaine, faute) {
 }
 
 async function chercher(adresse) {
-  if (!adresse) return erreur('Écrivez d’abord l’adresse de votre site, par exemple www.mon-site.fr');
   lecture?.abort();
   const arret = new AbortController();
   lecture = arret;
@@ -89,6 +88,4 @@ async function chercher(adresse) {
   return undefined;
 }
 
-$('formulaire').addEventListener('submit', (ev) => { ev.preventDefault(); chercher($('url').value.trim()); });
-const partagee = new URLSearchParams(location.search).get('url');
-if (partagee) { $('url').value = partagee.slice(0, 2000); chercher($('url').value.trim()); }
+const champ = brancherAdresse(chercher);

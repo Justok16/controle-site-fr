@@ -11,6 +11,7 @@ import { compteDe, planche } from './planche.js';
 import { rapportEnTexte } from './rapport-texte.js';
 import { regrouper, verdict as enPhrase } from './relire-adresse.js';
 import { nomDePage } from './relire-site.js';
+import { morceaux } from './texte.js';
 
 const NOMS = { alerte: 'Alerte', avertissement: 'Attention', info: 'Conseil' };
 const PLURIELS = { alerte: ['alerte', 'alertes'], avertissement: ['à vérifier', 'à vérifier'], info: ['conseil', 'conseils'] };
@@ -18,6 +19,7 @@ const OUVERTES = 3; // au-delà, on lit d'abord la liste
 const NIVEAUX = ['alerte', 'avertissement', 'info'];
 const typo = (t) => ControleSiteFr.corrigerTexte(t);
 const endroitsDe = (p) => p.endroits || [{ fichier: p.fichier, ligne: p.ligne }];
+const sansCode = (t) => morceaux(t).map((m) => m.texte).join('');
 const pagesDe = (p) => [...new Set(endroitsDe(p).map((e) => e.fichier))];
 
 /** Un morceau d'épreuve : la faute soulignée au crayon rouge, ou la correction, avec ses espaces insécables visibles. */
@@ -130,6 +132,11 @@ function bilan(problemes, vus, choisir) {
  */
 export function fabriquerRapport({ total, problemes, pages = [], vus, note, titre, partage, source = () => '', enLigne = false, apres = [], recommencer, local, dire = enPhrase, critere = () => '', complement }) {
   const filtre = { page: null, famille: null, caches: new Set() };
+  // Ce qui ne tient pas à une page (robots.txt, serveur, plan du site) a son propre feuillet : le compte de la planche est alors le vrai.
+  const lues = new Set(pages.map((p) => p.url));
+  const ailleurs = pages.length > 1 ? problemes.filter((p) => p.site || !pagesDe(p).some((f) => lues.has(f))) : [];
+  const horsPages = { url: ':site', nom: 'Tout le site', blocs: [], ensemble: true };
+  const concerne = (p, page) => (page === horsPages ? ailleurs.includes(p) : !ailleurs.includes(p) && pagesDe(p).includes(page.url));
   const plusieurs = pages.length > 1 || new Set(problemes.flatMap(pagesDe)).size > 1;
   const verdict = typo(dire(total, enLigne));
   const date = enToutesLettres(new Date());
@@ -146,7 +153,12 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
   const conseil = partout > 0 && (partout === total.alerte
     ? `${partout > 1 ? 'Ces alertes reviennent' : 'Cette alerte revient'} sur presque toutes les pages, dans le menu ou le pied de page : une seule correction suffit.`
     : `${accord(partout, 'alerte revient', 'alertes reviennent')} sur presque toutes les pages, dans le menu ou le pied de page : ${partout > 1 ? 'corrigez-les' : 'corrigez-la'} une fois, tout le site en profite.`);
-  const tete = el('div', 'rapport-tete', el('div', '', h2, el('p', 'discret', adresse, titre && ', ', `le ${date}. `, note && typo(note)), conseil && el('p', 'conseil', typo(conseil))), mot);
+  // La première chose à faire, écrite sous le verdict : personne ne doit la chercher plus bas.
+  const [premier] = regrouper(problemes);
+  const nomDe = (regle) => (ControleSiteFr.CATALOGUE[regle]?.fr || '').replace(/ — avec --externe/, '').replace(/\.$/, '');
+  const dabord = premier && premier.niveau !== 'info' && nomDe(premier.regle)
+    ? el('p', 'dabord', el('span', 'main', premier.niveau === 'alerte' ? 'À corriger en premier' : 'À regarder en premier'), bouton(typo(sansCode(nomDe(premier.regle))), () => versLaCorrection(premier.regle), 'lien')) : null;
+  const tete = el('div', 'rapport-tete', el('div', '', h2, el('p', 'discret', adresse, titre && ', ', `le ${date}. `, note && typo(note)), dabord, conseil && el('p', 'conseil', typo(conseil))), mot);
 
   const texte = () => rapportEnTexte({ verdict, titre, groupes: regrouper(problemes), noms: NOMS, catalogue: ControleSiteFr.CATALOGUE, explications: ControleSiteFr.EXPLICATIONS, nommer: nomDePage });
   const liste = el('ul', 'constats');
@@ -174,14 +186,14 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
   const boutonsDePage = new Map();
 
   const afficher = () => {
-    const gardes = problemes.filter((p) => (!filtre.page || pagesDe(p).includes(filtre.page.url)) && (!filtre.famille || p.regle.startsWith(`${filtre.famille.id}/`)));
+    const gardes = problemes.filter((p) => (!filtre.page || concerne(p, filtre.page)) && (!filtre.famille || p.regle.startsWith(`${filtre.famille.id}/`)));
     const n = compteDe(gardes);
     // Sur une seule page, l'endroit montré est celui de cette page.
-    const vusIci = filtre.page ? gardes.map((p) => { const ici = endroitsDe(p).filter((e) => e.fichier === filtre.page.url); return { ...p, fichier: ici[0].fichier, ligne: ici[0].ligne, endroits: ici }; }) : gardes;
+    const vusIci = filtre.page && filtre.page !== horsPages ? gardes.map((p) => { const ici = endroitsDe(p).filter((e) => e.fichier === filtre.page.url); return { ...p, fichier: ici[0].fichier, ligne: ici[0].ligne, endroits: ici }; }) : gardes;
     const groupes = regrouper(vusIci.filter((p) => !filtre.caches.has(p.niveau)));
     // Peu de corrections, ou aucune alerte : autant tout montrer. Sinon, l'essentiel d'abord.
     const court = groupes.length <= 3;
-    liste.replaceChildren(...groupes.map((g, i) => constat(g, source, plusieurs && !filtre.page, court || (i < OUVERTES && g.niveau === 'alerte'), critere)));
+    liste.replaceChildren(...groupes.map((g, i) => constat(g, source, plusieurs && (!filtre.page || filtre.page === horsPages), court || (i < OUVERTES && g.niveau === 'alerte'), critere)));
     nommerLeBouton();
     filtres.replaceChildren(...NIVEAUX.map((niveau) => {
       const b = bouton(accord(n[niveau], ...PLURIELS[niveau]), () => { if (!filtre.caches.delete(niveau)) filtre.caches.add(niveau); afficher(); filtres.children[NIVEAUX.indexOf(niveau)].focus(); }, `f-${niveau}`);
@@ -190,7 +202,7 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
       return b;
     }));
     for (const [url, b] of boutonsDePage) b.setAttribute('aria-pressed', String(filtre.page?.url === url));
-    const quoi = filtre.page ? `Page ${filtre.page.nom}` : filtre.famille?.nom;
+    const quoi = filtre.page ? (filtre.page === horsPages ? horsPages.nom : `Page ${filtre.page.nom}`) : filtre.famille?.nom;
     choix.hidden = !quoi;
     choix.replaceChildren(...(quoi ? [`${quoi} : ${accord(gardes.length, 'correction')}. `, bouton('Tout revoir', () => { filtre.page = null; filtre.famille = null; afficher(); h2.focus({ preventScroll: true }); }, 'lien')] : []));
   };
@@ -200,7 +212,7 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
     filtre[quoi] = (filtre[quoi]?.url || filtre[quoi]?.id) === (valeur.url || valeur.id) ? null : valeur;
     afficher();
     if (!filtre[quoi]) return;
-    if (quoi === 'page' && copie) { copie.montrer(valeur); copie.noeud.scrollIntoView({ block: 'start' }); } else outils.scrollIntoView({ block: 'start' });
+    if (quoi === 'page' && copie && valeur !== horsPages) { copie.montrer(valeur); copie.noeud.scrollIntoView({ block: 'start' }); } else outils.scrollIntoView({ block: 'start' });
   };
   /** Depuis la page corrigée : ouvre la correction de cette faute, dans la liste. */
   const versLaCorrection = (regle) => {
@@ -215,19 +227,22 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
   const outils = el('div', 'outils-rapport', filtres, actions);
   let table = null;
   const marquesDe = (url) => problemes.flatMap((p) => endroitsDe(p).filter((e) => e.fichier === url).map((e) => ({ ...p, ligne: e.ligne })));
-  // La vraie page, corrigée : d'abord l'accueil, sinon la première où une faute a une place.
-  const aMontrer = pages.filter((p) => source(p.url) && marquesDe(p.url).some((m) => m.ligne && m.extrait));
+  const problemesDe = (url) => (url === horsPages.url ? ailleurs : problemes.filter((p) => !ailleurs.includes(p)).flatMap((p) => endroitsDe(p).filter((e) => e.fichier === url).slice(0, 1).map((e) => ({ ...p, ligne: e.ligne }))));
+  const poids = (page) => { const n = compteDe(problemesDe(page.url)); return n.alerte * 1e4 + n.avertissement * 100 + n.info; };
+  // La vraie page, corrigée : l'accueil s'il a une faute à sa ligne, sinon les plus en faute. Aucune ? L'accueil, propre.
+  const montrables = pages.filter((p) => source(p.url));
+  const aMontrer = montrables.filter((p) => marquesDe(p.url).some((m) => m.ligne && m.extrait)).sort((a, b) => (b === pages[0]) - (a === pages[0]) || poids(b) - poids(a)).slice(0, 6);
+  if (montrables.length && !aMontrer.includes(montrables[0])) aMontrer.push(montrables[0]);
   const copie = (enLigne || local) && aMontrer.length > 0 && copieCorrigee({ fautesDe: (p) => marquesDe(p.url).filter((m) => m.ligne), source, local, versLaCorrection });
   if (pages.length > 1) {
-    const problemesDe = (url) => problemes.flatMap((p) => endroitsDe(p).filter((e) => e.fichier === url).slice(0, 1).map((e) => ({ ...p, ligne: e.ligne })));
     // L'accueil, puis les pages les plus en faute : ce sont elles que l'on voit sans déplier.
-    const poids = new Map(pages.map((p, i) => { const n = compteDe(problemesDe(p.url)); return [p, i ? n.alerte * 1e4 + n.avertissement * 100 + n.info : Infinity]; }));
-    const rangees = [...pages].sort((a, b) => (poids.get(a) === poids.get(b) ? 0 : poids.get(b) - poids.get(a)));
+    const rangees = [...pages.slice(0, 1), ...pages.slice(1).map((p) => [p, poids(p)]).sort((a, b) => b[1] - a[1]).map(([p]) => p)];
+    if (ailleurs.length) rangees.splice(compteDe(ailleurs).alerte ? 0 : 1, 0, horsPages);
     const [feuillets, suite] = planche(rangees, problemesDe, (page) => choisir('page', page), marquesDe);
     rangees.forEach((p, i) => boutonsDePage.set(p.url, feuillets.children[i].firstChild));
     table = el('div', 'table', tete, feuillets, suite, el('p', 'legende', 'Choisissez une page pour ne voir que ses corrections.'), copie && copie.noeud);
   } else if (copie) table = el('div', 'table', tete, copie.noeud);
-  if (copie) copie.montrer(aMontrer[0]);
+  if (copie) copie.montrer(aMontrer[0], aMontrer.slice(1));
   const feuille = el('div', 'feuille', !table && tete);
   if (problemes.length) feuille.append(outils, choix, liste);
   else feuille.append(el('div', 'outils-rapport', actions));

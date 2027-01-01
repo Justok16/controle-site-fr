@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 
 installerVerificateur({
   bilan: (pages) => ControleSiteFr.bilanUnion(pages),
-  mots: { chercher: 'Find the button', lecture: 'Reading…', vide: 'Enter the address of your shop first, for example www.my-shop.com', textes: 'Copy the missing texts' },
+  mots: { chercher: 'Find the button', lecture: 'Reading…', textes: 'Copy the missing texts' },
 });
 
 // --- L'exemple : la boutique parle la langue du client. Les mots viennent du tableau de la page, recopié du Journal officiel. ---

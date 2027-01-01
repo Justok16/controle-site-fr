@@ -19,6 +19,19 @@ const large = matchMedia('(min-width: 62rem)');
 const deplier = () => { for (const d of document.querySelectorAll('.sommaire details')) d.open = large.matches; };
 deplier();
 large.addEventListener('change', deplier);
+// Le sommaire dit où l'on en est : la dernière partie commencée au-dessus du tiers haut de l'écran.
+const liens = [...document.querySelectorAll('.sommaire a')];
+if (liens.length > 1) {
+  const parties = liens.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  let prevu = 0;
+  const suivre = () => {
+    prevu = 0;
+    const i = parties.findLastIndex((h) => h && h.getBoundingClientRect().top < innerHeight / 3);
+    liens.forEach((a, j) => { if (j === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  };
+  addEventListener('scroll', () => { prevu ||= requestAnimationFrame(suivre); }, { passive: true });
+  suivre();
+}
 // Sur téléphone, l'exemple ouvert d'une liste de familles se replie : la liste tient alors sur un écran.
 if (matchMedia('(max-width: 45.99rem)').matches) for (const d of document.querySelectorAll('details[name="familles"][open]')) d.open = false;
 

@@ -2,6 +2,10 @@
 
 ## À paraître
 
+- **Nouvelle page** [Ligne de commande](https://controle-site.dig16.fr/controler-site-ligne-de-commande) : la commande, ses options, et de quoi bloquer une mise en ligne fautive avec GitHub, GitLab ou Jenkins. L’accueil, plus court, y renvoie.
+- Rapport en ligne : les numéros posés sur la vraie page se touchent, et un trait les relie à leur annotation. « Tout le site » rassemble ce qui ne tient à aucune page. Les filtres restent en haut de l’écran. La correction la plus urgente est nommée dès le début.
+- Version en ligne : une adresse vide, incomplète, ou une adresse e-mail donnée à la place d’un site, se dit sous le champ, avec ce qu’il faut écrire.
+- Site : sur l’accueil, une feuille corrigée au crayon montre ce que fait l’outil. Le sommaire des guides suit la lecture.
 - **Nouvelle page, en anglais, pour toute l’Union européenne** : [EU withdrawal button checker](https://controle-site.dig16.fr/en/eu-withdrawal-button-checker). L’outil cherche le bouton de rétractation d’une boutique dans les 24 langues officielles. La page donne les mots officiels de chaque langue, la date où il devient obligatoire dans 24 pays (lue dans la loi de chacun), les trois pays qui ont choisi d’autres mots, et une mesure dans cinq pays. Les mots, les dates et les sources se téléchargent aussi [en un fichier JSON](https://controle-site.dig16.fr/en/eu-withdrawal-button.json), libre de réemploi avec un lien.
 - **Nouvelle page** [Bouton de rétractation](https://controle-site.dig16.fr/bouton-retractation-obligatoire) : obligatoire depuis le 19 juin 2026 pour vendre en ligne à des particuliers. On donne l’adresse de la boutique, l’outil cherche le lien, le formulaire et la phrase des conditions de vente. Un exemple à essayer, les textes à copier, et une mesure sur 359 boutiques en « .fr » : 14 % ont un lien clair dès l’accueil.
 - Bouton de rétractation : quand l’outil reconnaît WooCommerce, Shopify, Wix, Squarespace ou PrestaShop, le bilan dit quoi régler, avec l’aide officielle. WooCommerce a cette option depuis la version 11.1.

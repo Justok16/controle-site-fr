@@ -1,6 +1,7 @@
 // Page d'accueil : lance le contrôle, montre la lecture en cours, affiche le rapport.
 /* global ControleSiteFr */
 import { SERVICE } from '../../src/adresse.js';
+import { brancherAdresse } from './communs/champ-adresse.js';
 import { accord, confirmer, el } from './communs/dom.js';
 import { EXEMPLE } from './communs/exemple.js';
 import { ecranDeLecture, sansRapport, suivreSite } from './communs/lecture.js';
@@ -31,6 +32,13 @@ function erreur(message) {
   const p = el('p', 'erreur', message);
   p.setAttribute('role', 'alert');
   montrer(el('div', 'cadre', p), zone, false);
+}
+
+/** Le site n'a pas pu être lu : on revient à son adresse, et la raison s'écrit dessous. */
+function echouer(message) {
+  document.body.classList.remove('en-rapport');
+  zone.hidden = true;
+  champ.signaler(message);
 }
 
 function afficher(donnees) {
@@ -78,7 +86,7 @@ async function relireSite(adresse) {
   } catch (e) {
     if (lecture !== arret) return; // une autre lecture a pris la place
     const message = sansRapport(e, releve?.pages.length || 0);
-    if (message) { erreur(message); return; }
+    if (message) { echouer(message); return; }
     // Arrêt demandé ou coupure : on montre ce qui a été lu.
   } finally {
     if (lecture === arret) { lecture = null; occuper(''); }
@@ -95,7 +103,7 @@ async function relireUnePage(adresse) {
     const { sources, ...rapport } = await relirePageEnLigne(adresse, (a) => demander('page', a), ControleSiteFr, (page) => demander('liens', page.url));
     afficher({ ...rapport, pages: [{ url: rapport.url, nom: nomDePage(rapport.url) }], enLigne: true, partage: adressePartagee(adresse, true), source: (f) => sources[f] || '' });
   } catch (e) {
-    erreur(e.clair ? e.message : 'Impossible de lire cette page pour le moment. Réessayez dans un instant.');
+    echouer(e.clair ? e.message : 'Impossible de lire cette page pour le moment. Réessayez dans un instant.');
   } finally {
     occuper('');
   }
@@ -108,11 +116,9 @@ function adressePartagee(adresse, unePage) {
   return partage;
 }
 
-function relireAdresse(adresse, unePage) {
-  if (!adresse) return erreur('Écrivez d’abord l’adresse de votre site, par exemple www.mon-site.fr');
-  return unePage ? relireUnePage(adresse) : relireSite(adresse);
-}
-$('formulaire').addEventListener('submit', (ev) => { ev.preventDefault(); relireAdresse($('url').value.trim(), $('une-page').checked); });
+// Lien partagé : /?url=www.mon-site.fr, ou &page=1 pour une seule page.
+if (new URLSearchParams(location.search).get('page') === '1') $('une-page').checked = true;
+const champ = brancherAdresse((adresse) => ($('une-page').checked ? relireUnePage(adresse) : relireSite(adresse)));
 
 // --- Un dossier du site, choisi ou glissé : rien ne quitte l'ordinateur ---
 function sansRacine(fichiers) { // « mon-site/index.html » → « index.html »
@@ -210,14 +216,6 @@ for (const b of [$('exemple'), ...document.querySelectorAll('[data-exemple]')]) 
   const encodeur = new TextEncoder();
   rapportDeDossier(Object.entries(EXEMPLE).map(([chemin, texte]) => ({ chemin, octets: encodeur.encode(texte) })), { titre: 'Exemple : le site de la Menuiserie Durand' }).catch((e) => erreur(e.message));
 });
-
-// --- Lien partagé : /?url=www.mon-site.fr, ou &page=1 pour une seule page ---
-const parametres = new URLSearchParams(location.search);
-if (parametres.get('url')) {
-  $('url').value = parametres.get('url').slice(0, 2000);
-  $('une-page').checked = parametres.get('page') === '1';
-  relireAdresse($('url').value.trim(), $('une-page').checked);
-}
 
 // Le crayon attend que la feuille soit à l'écran : sur téléphone, elle est plus bas que le formulaire.
 for (const scene of document.querySelectorAll('.epreuve, .etal')) {

@@ -13,7 +13,8 @@ export function ecranDeLecture(adresse, arreter) {
   const titre = el('h2', '', selon('Lecture en cours', 'Reading'));
   titre.tabIndex = -1;
   const etape = el('p', 'etape', selon(`Je cherche ${adresse}.`, `Looking for ${adresse}.`));
-  const noeud = el('div', 'cadre', el('div', 'table', el('div', 'lecture-tete', el('div', '', titre, etape), bouton(selon('Arrêter ici', 'Stop here'), arreter, 'bouton')), planche.liste));
+  planche.attendre(6); // des feuilles blanches tout de suite : la place est prise, rien ne saute
+  const noeud = el('div', 'cadre', el('div', 'table en-lecture', el('div', 'lecture-tete', el('div', '', titre, etape), bouton(selon('Arrêter ici', 'Stop here'), arreter, 'bouton')), planche.liste));
   return { noeud, titre, planche, dire: (t) => { etape.textContent = t; } };
 }
 

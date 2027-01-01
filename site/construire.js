@@ -65,10 +65,9 @@ const remplacer = (texte, infos) => texte.replace(/\{\{(\w+)\}\}/g, (tout, cle) 
 
 const appel = (fichier) => `<aside class="appel" aria-label="Relire votre site"><h2>Et sur votre site ?</h2><p>Donnez son adresse : l’outil relit toutes ses pages en une minute, liens et mentions légales compris.</p><form action="${'../'.repeat(fichier.split('/').length - 1) || './'}" method="get"><label for="appel-url">Adresse du site à relire</label><div class="rang"><input type="text" id="appel-url" name="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="www.mon-site.fr"><button type="submit">Relire le site</button></div></form></aside>`;
 
-/** Styles « style="…" » interdits par la politique de sécurité : les largeurs et délais deviennent des classes. */
+/** Styles « style="…" » interdits par la politique de sécurité : les largeurs deviennent des classes. */
 function sansStyleEnLigne(html, classes) {
   return html
-    .replace(/<svg class="crayon"([^>]*?) style="--quand:([\d.]+)s" data-style="(\w+)">/g, (_, reste, quand, sorte) => `<svg class="crayon c-${sorte}"${reste}>`)
     .replace(/<i data-l="(\d+)"><\/i>/g, (_, l) => {
       classes.add(Number(l));
       return `<i class="l${l}"></i>`;
@@ -81,8 +80,8 @@ export const adressesPropres = (texte) => texte
   .replace(PAGE_CITEE, (_, site, page) => adressePublique(page))
   .replace(/(<a\s[^>]*?href=")(?![a-z]+:|\/\/)([^"#?]*?)([\w-]+)\.html(?=["#?])/g, (_, debut, dossier, page) => debut + (page === 'index' ? dossier || './' : dossier + page));
 
-/** « e-mail » et « doit-il » ne se coupent pas en fin de ligne (« doit- / il »). Le code et les listes à choix restent tels quels. */
-export const motsEntiers = (html) => html.replace(/<(script|title|pre|option|textarea)\b[\s\S]*?<\/\1>|<[^>]+>|\be-mails?\b|(?<![\p{L}-])\p{L}+(?:-t)?-(?:ils?|elles?|on|vous|nous|je|tu)(?![\p{L}-])/giu, (m) => (m[0] === '<' ? m : `<span class="uni">${m}</span>`));
+/** « e-mail », « doit-il », « article 1-1 » et « 39 % » ne se coupent pas en fin de ligne (« doit- / il »). Le code et les listes à choix restent tels quels. */
+export const motsEntiers = (html) => html.replace(/<(script|title|pre|option|textarea)\b[\s\S]*?<\/\1>|<[^>]+>|(?<=\d) %|(?<=\b(?:articles?|artículos?) [LR]?\.? ?)\d+(?:-\d+)+|\be-mails?\b|(?<![\p{L}-])\p{L}+(?:-t)?-(?:ils?|elles?|on|vous|nous|je|tu)(?![\p{L}-])/giu, (m) => (m[0] === '<' ? m : m === ' %' ? '\u00a0%' : `<span class="uni">${m}</span>`));
 
 const compacter = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}');
 

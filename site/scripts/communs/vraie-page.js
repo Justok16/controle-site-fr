@@ -159,13 +159,15 @@ const CRAYON = `svg{position:absolute;overflow:visible;pointer-events:none}
 path{fill:none;stroke:currentcolor;stroke-linecap:round;stroke-linejoin:round}.halo{stroke:#fff;opacity:.8}
 .alerte{color:#d01f3a}.avertissement{color:#a86400}.info{color:#1b45a0}
 circle{fill:currentcolor;stroke:#fff}text{font-family:system-ui,sans-serif;font-weight:700;fill:#fff;text-anchor:middle}
-.actif{z-index:2}.pastille{z-index:3}.actif path{stroke-dasharray:1;animation:tracer .6s cubic-bezier(.5,0,.3,1) backwards}
-@keyframes tracer{from{stroke-dashoffset:1}}@media (prefers-reduced-motion:reduce){.actif path{animation:none}}`;
+.actif{z-index:2}.pastille{z-index:3}.actif path{stroke-dasharray:1;animation:tracer .45s cubic-bezier(.5,0,.3,1) backwards}
+svg,circle{transition:opacity .25s,transform .25s}circle,text{transform-box:fill-box;transform-origin:center}.pastille.actif{z-index:4}.pastille.actif circle{transform:scale(1.22)}.retrait{opacity:.38}
+.fort path{stroke-width:var(--fort)}.fort .halo{stroke-width:var(--fort-halo)}
+@keyframes tracer{from{stroke-dashoffset:1}}@media (prefers-reduced-motion:reduce){.actif path{animation:none}svg,circle{transition:none}}`;
 
 /**
  * Affiche la page dans cadre (une iframe ouverte sur /feuille). fautes : [{ ligne, extrait, precis }], precis(texte) dit quel mot souligner.
  * Rend null si la page ne ressemble à rien sans ses scripts ou ses styles, sinon { places, hauteur, tracer, montrer } :
- * places() mesure où chaque faute se voit (null si elle ne se voit pas) ; tracer(marques, echelle) les dessine.
+ * places() mesure où chaque faute se voit (null si elle ne se voit pas) ; tracer(marques, echelle) les dessine et rend le centre de chaque numéro.
  */
 export async function ouvrirLaPage(cadre, { html, url, fautes, local, signal, bouge }) {
   const { html: annote, reperes } = reperer(html, fautes);
@@ -194,6 +196,7 @@ export async function ouvrirLaPage(cadre, { html, url, fautes, local, signal, bo
   const ombre = hote.attachShadow({ mode: 'open' });
   doc.documentElement.append(hote);
   let traits = [];
+  let numeros = [];
   const creer = (nom, attributs) => { const e = doc.createElementNS(NS, nom); for (const [a, v] of Object.entries(attributs)) e.setAttribute(a, v); return e; };
   /** Le trait, sur un liseré blanc : le crayon se voit aussi sur une photo ou un fond sombre. */
   const passer = (s, trace, large) => s.append(creer('path', { ...trace, class: 'halo', pathLength: 1, 'stroke-width': large * 2.2 }), creer('path', { ...trace, pathLength: 1, 'stroke-width': large }));
@@ -201,12 +204,13 @@ export async function ouvrirLaPage(cadre, { html, url, fautes, local, signal, bo
     places: () => reperes.map((r, i) => r && placeDe(doc, r, fautes[i].precis)),
     hauteur: () => Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight),
     aller: (y) => cadre.contentWindow.scrollTo(0, y),
-    /** marques : [{ place, niveau, numero }]. echelle : la page est montrée réduite, le crayon garde sa taille. */
+    /** marques : [{ place, niveau, numero }]. echelle : la page est montrée réduite, le crayon garde sa taille. Rend [{ x, y, r }], les centres des numéros. */
     tracer(marques, echelle) {
       const style = doc.createElement('style');
       style.textContent = CRAYON;
       const u = 1 / echelle;
-      const pastilles = [];
+      numeros = [];
+      const centres = [];
       traits = marques.map(({ place: p, niveau, numero }, i) => {
         const [s, pastille] = ['', ' pastille'].map((sorte) => {
           const e = creer('svg', { class: niveau + sorte, width: p.l, height: p.h });
@@ -222,20 +226,27 @@ export async function ouvrirLaPage(cadre, { html, url, fautes, local, signal, bo
         else passer(s, { d: cerner(p.l, p.h, i + 1) }, 2.6 * u);
         const r = 11 * u;
         const cx = Math.min(p.l + (texte ? r * 0.9 : 6 * u), doc.defaultView.innerWidth - p.x - r - 2 * u) - avant * r * 2.25;
-        const cy = Math.max(-3 * u, r + 2 * u - p.y);
+        const cy = Math.max((texte ? -7 : -3) * u, r + 2 * u - p.y); // au-dessus de la ligne : le mot suivant reste lisible
         pastille.append(creer('circle', { cx, cy, r, 'stroke-width': 2 * u }));
         const chiffre = creer('text', { x: cx, y: cy + 4.7 * u, 'font-size': 13 * u });
         chiffre.textContent = numero;
         pastille.append(chiffre);
-        pastilles.push(pastille);
+        numeros.push(pastille);
+        centres.push({ x: p.x + cx, y: p.y + cy, r });
+        s.style.setProperty('--fort', `${3.6 * u}px`);
+        s.style.setProperty('--fort-halo', `${7 * u}px`);
         return s;
       });
-      ombre.replaceChildren(style, ...traits, ...pastilles);
+      ombre.replaceChildren(style, ...traits, ...numeros);
+      return centres;
     },
-    montrer(i) {
+    /** isoler : les autres traits s'effacent un peu, celui-ci s'appuie. */
+    montrer(i, isoler) {
       // Un numéro posé à côté d'un autre n'a pas son propre trait : c'est celui du premier qui se redessine.
       const suite = Number(traits[i].getAttribute('data-suite') || 0);
-      traits.forEach((t, j) => t.classList.toggle('actif', j === i || j === i - suite));
+      const sien = (j) => j === i || j === i - suite;
+      traits.forEach((t, j) => { t.classList.toggle('actif', sien(j)); t.classList.toggle('fort', isoler && sien(j)); t.classList.toggle('retrait', isoler && !sien(j)); });
+      numeros.forEach((n, j) => { n.classList.toggle('actif', isoler && j === i); n.classList.toggle('retrait', isoler && j !== i); });
     },
   };
 }

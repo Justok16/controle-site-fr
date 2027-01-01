@@ -1,5 +1,6 @@
 // Le vérificateur des pages bouton-retractation-obligatoire.html et en/eu-withdrawal-button-checker.html : lit la boutique, puis dit ce qui va et ce qui manque.
 /* global ControleSiteFr */
+import { brancherAdresse } from './champ-adresse.js';
 import { accord, bouton, copier, el } from './dom.js';
 import { selon } from './langue.js';
 import { INJOIGNABLE, ecranDeLecture, sansRapport, suivreSite } from './lecture.js';
@@ -17,7 +18,7 @@ const marcheASuivre = (outil) => {
 };
 
 /**
- * bilan(pages) : la fonction du moteur, voir retractation.js. mots : { chercher, lecture, vide, nom, complet, textes }.
+ * bilan(pages) : la fonction du moteur, voir retractation.js. mots : { chercher, lecture, complet, textes }.
  * Attend dans la page : #formulaire, #url, #lancer, #resultat, #annonce.
  */
 export function installerVerificateur({ bilan, mots }) {
@@ -34,9 +35,8 @@ export function installerVerificateur({ bilan, mots }) {
   };
   const feuille = (...contenu) => el('div', 'cadre', el('div', 'feuille rapport-liens', ...contenu));
   const erreur = (message, conseil) => {
-    const p = el('p', 'erreur', message);
-    p.setAttribute('role', 'alert');
-    montrer(feuille(p, conseil && el('p', '', conseil)), zone);
+    zone.hidden = true;
+    champ.signaler(message, conseil);
   };
   const occuper = (oui) => {
     $('lancer').disabled = oui;
@@ -44,7 +44,6 @@ export function installerVerificateur({ bilan, mots }) {
   };
 
   async function chercher(adresse) {
-    if (!adresse) return erreur(mots.vide);
     lecture?.abort();
     const arret = new AbortController();
     lecture = arret;
@@ -89,7 +88,5 @@ export function installerVerificateur({ bilan, mots }) {
     return undefined;
   }
 
-  $('formulaire').addEventListener('submit', (ev) => { ev.preventDefault(); chercher($('url').value.trim()); });
-  const partagee = new URLSearchParams(location.search).get('url');
-  if (partagee) { $('url').value = partagee.slice(0, 2000); chercher($('url').value.trim()); }
+  const champ = brancherAdresse(chercher);
 }

@@ -1,7 +1,7 @@
 // La copie corrigée : la vraie page du site relu, le crayon rouge sur chaque faute, et les annotations dans la marge.
 /* global ControleSiteFr */
 import { ANNOTATIONS } from './annotations.js';
-import { bouton, el } from './dom.js';
+import { bouton, el, svg } from './dom.js';
 import { motFautif } from './passage.js';
 import { ouvrirLaPage } from './vraie-page.js';
 
@@ -38,7 +38,7 @@ export function choisirMarques(fautes, places) {
 
 /**
  * fautesDe(page) : les fautes de cette page, avec leur ligne. source(url) : son code. versLaCorrection(regle) : la montre dans le rapport.
- * Rend { noeud, montrer(page) }. Le bloc se cache de lui-même si la page ne peut pas être montrée.
+ * Rend { noeud, montrer(page, suivantes) }. Si rien ne se voit sur la page, la suivante est essayée ; sans suivante, la page reste, propre, et la marge le dit.
  */
 export function copieCorrigee({ fautesDe, source, local, versLaCorrection }) {
   const cadre = el('iframe');
@@ -50,10 +50,15 @@ export function copieCorrigee({ fautesDe, source, local, versLaCorrection }) {
   // Ses images arrivent sans cookie, là où le navigateur le permet. Les fichiers d'un dossier, eux, ne se liraient plus.
   if (!local) cadre.setAttribute('credentialless', '');
   const fenetre = el('div', 'copie-fenetre', cadre);
-  const longueur = el('div', 'copie-longueur', fenetre);
+  const prises = el('div', 'copie-prises'); // les numéros posés sur la page : la marge et les boutons disent la même chose au clavier
+  prises.setAttribute('aria-hidden', 'true');
+  const longueur = el('div', 'copie-longueur', fenetre, prises);
   const page = el('div', 'copie-page', longueur);
-  const attente = el('p', 'copie-attente main', 'Je recopie la page…');
+  const attente = el('p', 'copie-attente main');
   const marge = el('ol', 'copie-notes');
+  // Un trait de crayon relie la faute regardée à son annotation.
+  const trait = svg('path', { pathLength: 1 });
+  const fil = svg('svg', { class: 'copie-fil', 'aria-hidden': 'true', focusable: 'false' }, trait);
   const titre = el('h3', '');
   const ici = el('p', 'copie-ici');
   ici.setAttribute('role', 'status');
@@ -66,42 +71,63 @@ export function copieCorrigee({ fautesDe, source, local, versLaCorrection }) {
   const parTaille = Object.fromEntries([['ordinateur', 'Ordinateur'], ['telephone', 'Téléphone']].map(([cle, nom]) => [cle, bouton(nom, () => { if (taille !== cle) { taille = cle; mettreEnPlace(); } })]));
   tailles.append(...Object.values(parTaille));
   const pas = el('div', 'copie-pas', precedente, ici, suivante);
-  const noeud = el('section', 'copie', el('div', 'copie-tete', titre, tailles), el('div', 'copie-feuille', page, el('div', 'copie-marge', marge), attente), pas, reste);
+  const noeud = el('section', 'copie', el('div', 'copie-tete', titre, tailles), el('div', 'copie-feuille', page, el('div', 'copie-marge', marge), fil, attente), pas, reste);
   noeud.setAttribute('aria-label', 'La page corrigée');
 
   let taille = petitEcran() ? 'telephone' : 'ordinateur';
   let vue = null;
   let fautes = [];
   let marques = [];
+  let pastilles = [];
+  let suivantes = []; // les pages à essayer si celle-ci n'a rien à montrer
+  let choisie = false; // demandée par la personne : on la montre, même sans faute visible
   let rang = 0;
+  let regardee = false; // dès qu'une faute est choisie, les autres s'effacent un peu
   let echelle = 1;
   let arret = null;
 
-  const suivre = () => { vue?.aller(page.scrollTop / echelle); marge.style.transform = `translateY(${-page.scrollTop}px)`; };
+  const suivre = () => { vue?.aller(page.scrollTop / echelle); marge.style.transform = `translateY(${-page.scrollTop}px)`; fil.style.transform = `translateY(${-page.scrollTop}px)`; };
   page.addEventListener('scroll', suivre, { passive: true });
   // La molette traverse la page tant qu'on n'a pas cliqué dessus : le rapport ne reste jamais coincé.
   page.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') page.classList.add('saisie'); });
   page.addEventListener('pointerleave', () => page.classList.remove('saisie'));
 
-  /** Chaque annotation en face de sa faute ; quand elles se gênent, la suivante descend d'un cran. */
+  /** L'annotation regardée en face de sa faute ; celles d'avant et d'après se serrent autour. */
   const ranger = () => {
+    const notes = [...marge.children];
+    const place = (i) => marques[i].place.y * echelle - 6;
+    const hauts = marques.map((_, i) => place(i));
+    for (let i = rang - 1; i >= 0; i--) hauts[i] = Math.min(hauts[i], hauts[i + 1] - notes[i].offsetHeight - 4);
     let libre = 0;
-    marques.forEach((m, i) => {
-      const li = marge.children[i];
-      const haut = Math.max(libre, m.place.y * echelle - 6);
-      li.style.top = `${haut}px`;
-      libre = haut + li.offsetHeight + 4;
+    hauts.forEach((haut, i) => {
+      hauts[i] = Math.max(libre, haut);
+      notes[i].style.top = `${hauts[i]}px`;
+      libre = hauts[i] + notes[i].offsetHeight + 4;
     });
     longueur.style.height = `${Math.max(vue.hauteur() * echelle, petitEcran() ? 0 : libre)}px`;
+    relier(hauts[rang] + 19);
+  };
+  const relier = (y) => {
+    const p = pastilles[rang];
+    const bord = fenetre.offsetLeft;
+    const [x0, y0] = [bord + (p.x + p.r) * echelle + 3, p.y * echelle];
+    const x1 = page.clientWidth + 8;
+    fil.style.height = longueur.style.height;
+    trait.setAttribute('d', x1 - x0 < 12 ? '' : `M${x0.toFixed(1)} ${y0.toFixed(1)}C${(x0 + (x1 - x0) * 0.45).toFixed(1)} ${(y0 - 5).toFixed(1)} ${(x0 + (x1 - x0) * 0.6).toFixed(1)} ${(y + 6).toFixed(1)} ${x1} ${y.toFixed(1)}`);
+    fil.classList.remove('trace');
+    void fil.getBoundingClientRect();
+    fil.classList.add('trace');
   };
 
   let arrivee = 0; // l'heure où le glissement vers une faute sera fini
-  function aller(i, bouger = true, glisser = !calme()) {
+  function aller(i, bouger = true, glisser = !calme(), choix = true) {
+    regardee ||= choix;
     rang = Math.min(Math.max(0, i), marques.length - 1);
     const m = marques[rang];
     [...marge.children].forEach((li, j) => { li.classList.toggle('actif', j === rang); li.firstChild.setAttribute('aria-expanded', String(j === rang)); });
     ranger();
-    vue.montrer(rang);
+    vue.montrer(rang, regardee && marques.length > 1);
+    [...prises.children].forEach((b, j) => b.classList.toggle('actif', j === rang));
     ici.textContent = `${rang + 1} sur ${marques.length}`;
     precedente.disabled = rang === 0;
     suivante.disabled = rang === marques.length - 1;
@@ -123,8 +149,16 @@ export function copieCorrigee({ fautesDe, source, local, versLaCorrection }) {
     vue.aller(0);
     const places = vue.places();
     marques = choisirMarques(fautes, places);
-    if (!marques.length) { noeud.hidden = true; return; }
-    vue.tracer(marques, echelle);
+    pastilles = vue.tracer(marques, echelle);
+    prises.replaceChildren(...marques.map((m, i) => {
+      const b = bouton('', () => aller(i), 'copie-prise');
+      b.tabIndex = -1;
+      b.style.left = `${fenetre.offsetLeft + pastilles[i].x * echelle}px`;
+      b.style.top = `${pastilles[i].y * echelle}px`;
+      return b;
+    }));
+    noeud.classList.toggle('propre', !marques.length);
+    if (!marques.length) { laisserPropre(); return; }
     marge.replaceChildren(...marques.map((m, i) => {
       const b = bouton('', () => aller(i), 'copie-note');
       b.append(el('span', 'copie-numero', String(m.numero)), el('span', 'main', typo(ANNOTATIONS[m.regle] || m.message)));
@@ -138,19 +172,41 @@ export function copieCorrigee({ fautesDe, source, local, versLaCorrection }) {
     reste.textContent = autres + apercu;
     pas.hidden = marques.length < 2;
     page.scrollTop = 0;
-    aller(0, marques[0].place.y * echelle > page.clientHeight * 0.8, false);
+    aller(0, marques[0].place.y * echelle > page.clientHeight * 0.8, false, false);
+  }
+
+  /** Aucune faute ne se voit sur cette page : elle reste telle quelle, et la marge dit pourquoi. */
+  function laisserPropre() {
+    const n = fautes.length;
+    marge.replaceChildren(el('li', 'copie-rien', el('p', 'main', n ? 'Rien ne se voit ici.' : 'Rien à corriger ici.'), n > 0 && el('p', '', typo(n > 1 ? `Les ${n} remarques de cette page sont dans son code : elles se lisent dans la liste.` : 'La remarque de cette page est dans son code : elle se lit dans la liste.'))));
+    longueur.style.height = `${vue.hauteur() * echelle}px`;
+    trait.setAttribute('d', '');
+    reste.textContent = local ? '' : 'Aperçu sans les scripts du site : ses polices et ses animations peuvent changer.';
+    pas.hidden = true;
+    page.scrollTop = 0;
   }
 
   const lever = () => { attente.hidden = true; noeud.classList.add('prete'); };
+  /** Cette page ne donne rien : la suivante, sinon le bloc se retire. Une page demandée, elle, a droit à une réponse. */
+  function renoncer() {
+    if (suivantes.length) { charger(suivantes.shift()); return; }
+    if (choisie) attente.textContent = 'Cette page ne s’affiche pas sans ses scripts.'; else noeud.hidden = true;
+  }
   async function charger(laPage) {
     arret?.abort();
     arret = new AbortController();
     const { signal } = arret;
     vue = null;
+    regardee = false;
     noeud.hidden = false;
     noeud.classList.remove('prete');
+    noeud.classList.remove('propre');
     attente.hidden = false;
+    attente.textContent = 'Je recopie la page…';
     marge.replaceChildren();
+    prises.replaceChildren();
+    trait.setAttribute('d', '');
+    pas.hidden = true;
     reste.textContent = '';
     fautes = fautesDe(laPage).slice(0, 400).map((f) => ({ ...f, precis: (t) => motFautif(f.regle, t, ControleSiteFr.corrigerTexte) }));
     titre.textContent = typo(laPage.nom === 'Accueil' || /^index\.html?$/i.test(laPage.nom) ? 'La page d’accueil, corrigée' : `La page ${laPage.nom}, corrigée`);
@@ -160,22 +216,24 @@ export function copieCorrigee({ fautesDe, source, local, versLaCorrection }) {
     try {
       const ouverte = await ouvrirLaPage(cadre, { html: source(laPage.url), url: laPage.url, fautes, local, signal, bouge: () => vue && remettre() });
       if (signal.aborted) return;
-      if (!ouverte) { noeud.hidden = true; return; }
+      if (!ouverte) { renoncer(); return; }
+      if (suivantes.length && !choisirMarques(fautes, ouverte.places()).length) { renoncer(); return; }
       vue = ouverte;
       mettreEnPlace();
       lever();
-    } catch { if (!signal.aborted) noeud.hidden = true; }
+    } catch { if (!signal.aborted) renoncer(); }
   }
 
   /** La fenêtre a changé de largeur, ou une image est arrivée : on mesure à nouveau, sans perdre la faute regardée. */
   function remettre() {
+    if (!marques.length) { mettreEnPlace(); return; }
     const avant = marques[rang];
     const ecart = avant && page.scrollTop - avant.place.y * echelle;
     mettreEnPlace();
     const i = marques.findIndex((m) => m.faute === avant?.faute);
     if (i < 0) return;
     const enRoute = performance.now() < arrivee;
-    aller(i, enRoute, false);
+    aller(i, enRoute, false, false);
     if (!enRoute) page.scrollTop = marques[i].place.y * echelle + ecart;
   }
   let largeur = 0;
@@ -200,8 +258,11 @@ export function copieCorrigee({ fautesDe, source, local, versLaCorrection }) {
   guet.observe(noeud);
   return {
     noeud,
-    montrer(laPage) {
+    /** autres : les pages à essayer ensuite si rien ne se voit sur la première. Sans elles, la page est montrée quoi qu'il arrive. */
+    montrer(laPage, autres) {
       if (!source(laPage.url)) { noeud.hidden = true; return; }
+      suivantes = autres ? [...autres] : [];
+      choisie = !autres;
       noeud.hidden = false;
       voulue = laPage;
       guet.unobserve(noeud);

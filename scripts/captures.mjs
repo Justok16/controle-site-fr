@@ -25,12 +25,15 @@ const navigateur = await chromium.launch();
 try {
   const onglet = await navigateur.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
   await onglet.goto(`http://127.0.0.1:${serveur.address().port}/`);
-  await onglet.waitForTimeout(7000); // le temps que le crayon corrige l'épreuve
+  await onglet.waitForTimeout(3500); // le temps que le crayon corrige l'épreuve
   await onglet.screenshot({ path: path.join(docs, 'version-en-ligne.png') });
 
-  await onglet.addStyleTag({ content: '.terminal{border-radius:0!important;border:0!important}.terminal button{visibility:hidden}' });
+  await onglet.goto(`http://127.0.0.1:${serveur.address().port}/controler-site-ligne-de-commande`);
+  // Dans le README, la commande et son rapport ont toute la largeur.
+  await onglet.addStyleTag({ content: '.sommaire{display:none!important}.article,.article-corps{display:block!important;max-width:none!important;border:0!important}.terminal{border-radius:0!important;border:0!important}.terminal button{visibility:hidden}' });
   await onglet.locator('.terminal').screenshot({ path: path.join(docs, 'demo.png') });
 
+  await onglet.goto(`http://127.0.0.1:${serveur.address().port}/`);
   await onglet.setViewportSize({ width: 1280, height: 1180 });
   await onglet.locator('button', { hasText: 'Ouvrir ce rapport' }).click();
   await onglet.locator('.constats').waitFor();

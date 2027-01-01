@@ -38,6 +38,7 @@ const EXTRAITS = {
   'verifier-siret.html': ['SIRET 732 829 320 000', '47', '74', ''],
   'corriger-typographie.html': ['Rendez-vous à 9', ':', 'h', '30 !'],
   'exemples-mentions-legales.html': ['Camille Durand', ' ', 'EI', ', 12 rue des Artisans, 16700 Ruffec'],
+  'controler-site-ligne-de-commande.html': ['8 alertes\u00a0: la mise en ligne ', 'continue', 's’arrête', '.'],
   'assistants-ia.html': ['Votre site est ', 'sûrement en règle', 'à revoir', ' : 5 alertes.'],
   'guides.html': ['Notre ', 'nouveau', 'nouvel', ' atelier ouvre lundi.'],
   'en/index.html': ['Devis gratuit et sans ', 'engagment', 'engagement', ', sous 48 h.'],

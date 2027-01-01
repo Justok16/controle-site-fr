@@ -72,6 +72,15 @@ export function dessinerFeuillet(blocs, problemes) {
   return dessin;
 }
 
+/** Ce qui vaut pour tout le site : une petite pile de feuilles, et le crayon sur celle du dessus. */
+function dessinerPile(problemes) {
+  const pire = ['alerte', 'avertissement'].find((n) => problemes.some((p) => p.niveau === n));
+  const dessin = svg('svg', { viewBox: `0 0 ${L} ${H}`, 'aria-hidden': 'true', focusable: 'false' });
+  dessin.append(...[[26, 14], [19, 21], [12, 28]].map(([x, y]) => svg('rect', { class: 's-feuille', x, y, width: 46, height: 62, rx: 1.5 })), ...[38, 44, 50, 56, 62, 68].map((y, i) => rect('s-t', 21, y, [30, 24, 30, 27, 30, 16][i], 1.4, 0.5)), svg('path', { class: 's-marge', d: 'M17.5 28v62' }));
+  if (pire) dessin.append(svg('path', { class: `s-crayon ${pire}`, pathLength: 1, d: 'M14 36c12-8 36-7 43 2 5 8-4 13-20 13-15 0-27-3-25-10 1-4 6-7 13-8' }));
+  return dessin;
+}
+
 const RANGEE_MIN = 3; // sur un téléphone, une rangée tient trois feuillets
 
 export const compteDe = (problemes) => problemes.reduce((n, p) => { n[p.niveau]++; return n; }, { alerte: 0, avertissement: 0, info: 0 });
@@ -88,9 +97,19 @@ export function etatDe(problemes) {
 /** Une longue adresse passe à la ligne après une barre, un tiret ou avant un point, pas au milieu d'un mot. */
 const couper = (nom) => nom.replace(/[/_-]/g, '$&\n').replace(/\./g, '\n.').split('\n').filter(Boolean).flatMap((m, i) => (i ? [el('wbr'), m] : [m]));
 
-function feuillet(page, problemes, choisir, marques = problemes) {
+/** Le titre d'une page sans le nom du site, qui revient sur toutes : « Contact - Menuiserie Durand » donne « Contact ». */
+export function titresCourts(pages) {
+  const morceaux = (t) => (t || '').split(/\s+[-–—|·•:]\s+|\s*[|]\s*/).map((m) => m.trim()).filter(Boolean);
+  const fois = new Map();
+  for (const p of pages) for (const m of new Set(morceaux(p.titre))) fois.set(m, (fois.get(m) || 0) + 1);
+  return new Map(pages.map((p) => [p.url, morceaux(p.titre).find((m) => pages.length < 3 || fois.get(m) < Math.max(2, pages.length / 2)) || '']));
+}
+const ACCUEIL = /^(?:Accueil|index\.html?|\/)$/i;
+
+function feuillet(page, problemes, choisir, marques = problemes, titre = '') {
   const [etat, mots] = etatDe(problemes);
-  const b = el('button', 'feuillet', el('span', 'papier', dessinerFeuillet(page.blocs, marques)), el('span', 'feuillet-nom', ...couper(raccourcir(page.nom.replace(/(.)\/$/, '$1'), 36))), el('span', `etat ${etat}`, mots));
+  const chemin = couper(raccourcir(page.nom.replace(/(.)\/$/, '$1'), 36));
+  const b = el('button', 'feuillet', el('span', 'papier', page.ensemble ? dessinerPile(problemes) : dessinerFeuillet(page.blocs, marques)), ...(titre ? [el('span', 'feuillet-nom', titre), el('span', 'feuillet-chemin', ...chemin)] : [el('span', 'feuillet-nom', ...chemin)]), el('span', `etat ${etat}`, mots));
   b.type = 'button';
   b.title = [page.nom, page.titre].filter(Boolean).join('\n');
   if (choisir) {
@@ -122,11 +141,12 @@ export function plancheEnCours() {
 /** La planche du rapport : un appui sur une page ne montre plus que ses corrections. */
 export function planche(pages, problemesDe, choisir, marquesDe = problemesDe) {
   const liste = el('ul', 'planche');
-  liste.append(...pages.map((p) => feuillet(p, problemesDe(p.url), choisir, marquesDe(p.url))));
+  const titres = titresCourts(pages.filter((p) => !p.ensemble));
+  liste.append(...pages.map((p) => feuillet(p, problemesDe(p.url), choisir, marquesDe(p.url), ACCUEIL.test(p.nom) && p.nom !== 'Accueil' ? 'Accueil' : titres.get(p.url))));
   if (pages.length <= RANGEE_MIN) return [liste];
   // Une seule rangée, pour que les corrections se lisent tout de suite. La feuille de style sait combien de feuillets y tiennent.
   liste.classList.add('repliee');
-  const suite = bouton(`Voir les ${pages.length} pages`, () => {
+  const suite = bouton(`Voir les ${pages.filter((p) => !p.ensemble).length} pages`, () => {
     const cachee = [...liste.children].find((li) => !li.offsetParent);
     liste.classList.remove('repliee');
     suite.remove();

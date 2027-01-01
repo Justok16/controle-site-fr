@@ -6,8 +6,8 @@ import { morceaux } from '../scripts/communs/texte.js';
 import { COPIES, vitrine } from '../vitrine.js';
 import { OUTILS, guide, ligneGuide } from '../guides.js';
 
-/** Les guides montrés sur l'accueil : les questions les plus fréquentes. */
-const A_LA_UNE = ['mentions-legales-obligatoires.html', 'checklist-mise-en-ligne.html', 'bandeau-cookies-obligatoire.html', 'exemples-mentions-legales.html', 'verifier-code-html.html', 'espace-insecable.html'];
+/** Les trois guides montrés sur l'accueil ; tous les autres sont à un clic. */
+const A_LA_UNE = ['checklist-mise-en-ligne.html', 'mentions-legales-obligatoires.html', 'bandeau-cookies-obligatoire.html'];
 
 const enHtml = (t) => morceaux(t).map((m) => (m.code ? `<code>${echapper(m.texte)}</code>` : echapper(m.texte))).join('');
 const enCode = (t) => echapper(t).replace(/&nbsp;/g, '&amp;nbsp;');
@@ -34,7 +34,7 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
     [pourCent(t.nonCliquable, t.avecNumero), 'des sites qui affichent un numéro de téléphone ne le rendent pas cliquable', 'Sur un téléphone, il faut le recopier.'],
   ];
   return {
-    chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2026-12-31', nomCourt: 'Accueil',
+    chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2027-01-01', nomCourt: 'Accueil',
     traductions: { fr: 'index.html', en: 'en/index.html' }, scripts: ['accueil.js'], moteur: 'controle.js',
     titre: 'Tester son site internet gratuitement | controle-site-fr',
     description: 'Audit gratuit et sans compte : collez l’adresse, corrigez liens cassés, textes oubliés, mentions légales, accessibilité et référencement.',
@@ -46,7 +46,7 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
     bandeau: `  <div class="cadre une" id="zone">
     <div>
       <h1>Vérifiez votre site avant vos clients.</h1>
-      <p class="chapo">Donnez son adresse : toutes ses pages sont relues en une minute. Liens cassés, faux textes oubliés, mentions légales, SIRET, accessibilité, référencement, avec la ligne en faute et la correction à faire.</p>
+      <p class="chapo">Donnez son adresse : liens cassés, mentions légales, accessibilité, référencement, tout est relu en une minute, avec la correction à écrire.</p>
       <form class="adresse" id="formulaire">
         <label for="url">Adresse du site à relire</label>
         <div class="rang">
@@ -57,10 +57,13 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
       </form>
       <div class="autres">
         <button type="button" id="exemple">Voir un exemple de rapport</button>
+      </div>
+      <p class="garantie">Gratuit, sans compte et sans cookie.</p>
+      <div class="autres hors-ligne">
+        <span>Pas encore en ligne ?</span>
         <button type="button" id="choisir">Relire un dossier</button>
         <button type="button" id="montrer-code">Coller du code HTML</button>
       </div>
-      <p class="garantie">Gratuit, sans compte et sans cookie.</p>
       <input type="file" id="dossier" multiple hidden aria-label="Dossier du site à relire">
     </div>
     ${EPREUVE}
@@ -153,31 +156,15 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
   </div>
 </section>
 
-<section class="partie nuit">
-  <div class="cadre">
-    <div class="nuit-tete">
+<section class="partie nuit courte">
+  <div class="cadre nuit-tete">
+    <div>
       <h2>À chaque mise en ligne, sans y penser</h2>
-      <div>
-        <p class="intro">Le même outil s’installe en une commande. Il relit tout le dossier, corrige la typographie, et bloque la publication tant qu’il reste une alerte. Il parle à GitHub, GitLab, Jenkins et Azure DevOps.</p>
-        <p><a href="${DEPOT}#readme">Lire la documentation</a></p>
-      </div>
+      <p class="intro">Le même outil, en une commande. Il relit tout le dossier et bloque la publication tant qu’il reste une alerte.</p>
     </div>
-    <div class="terminal">
-      <div class="commande"><pre><code>npx controle-site-fr mon-site</code></pre><button type="button" data-copier="npx controle-site-fr mon-site">Copier</button></div>
-      <div class="t-sortie" data-controle="ignorer">${v.terminal}</div>
-    </div>
-    <div class="nuit-suite">
-      <div>
-        <h3>Corriger la typographie des fichiers</h3>
-        <div class="commande"><pre><code>npx controle-site-fr mon-site --corriger</code></pre><button type="button" data-copier="npx controle-site-fr mon-site --corriger">Copier</button></div>
-      </div>
-      <div>
-        <h3>Dans une action GitHub</h3>
-        <div class="commande fichier"><pre><code>- uses: Justok16/controle-site-fr@v${version}
-  with:
-    dossier: public</code></pre><button type="button" data-copier="- uses: Justok16/controle-site-fr@v${version}&#10;  with:&#10;    dossier: public">Copier</button></div>
-        <p><a href="https://github.com/marketplace/actions/controle-site-fr">Voir l’action sur GitHub Marketplace</a></p>
-      </div>
+    <div>
+      <div class="commande seule"><pre><code>npx controle-site-fr mon-site</code></pre><button type="button" data-copier="npx controle-site-fr mon-site">Copier</button></div>
+      <p><a href="controler-site-ligne-de-commande.html">Les options, GitHub, GitLab et les autres</a></p>
     </div>
   </div>
 </section>

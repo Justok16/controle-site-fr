@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 installerVerificateur({
   bilan: (pages) => ControleSiteFr.bilanRetractation(pages),
   mots: {
-    chercher: 'Chercher le bouton', lecture: 'Lecture…', vide: 'Écrivez d’abord l’adresse de votre boutique, par exemple www.ma-boutique.fr', textes: 'Copier les textes qui manquent',
+    chercher: 'Chercher le bouton', lecture: 'Lecture…', textes: 'Copier les textes qui manquent',
     complet: (adresse) => { const a = el('a', '', 'Relire tout le site'); a.href = `./?url=${encodeURIComponent(adresse)}`; return a; },
   },
 });

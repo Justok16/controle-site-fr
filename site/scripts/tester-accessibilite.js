@@ -1,6 +1,7 @@
 // Page tester-accessibilite-site.html : relit le site, ne garde que l'accessibilité, puis dit ce qu'aucun robot ne voit.
 /* global ControleSiteFr */
 import { RGAA } from '../accessibilite.js';
+import { brancherAdresse } from './communs/champ-adresse.js';
 import { accord, el } from './communs/dom.js';
 import { INJOIGNABLE, ecranDeLecture, sansRapport, suivreSite } from './communs/lecture.js';
 import { chargerMoteur } from './communs/moteur.js';
@@ -13,17 +14,17 @@ const annonce = $('annonce');
 const garder = (p) => p.regle in RGAA;
 let lecture = null;
 
-function montrer(noeud, cible, replier = true) {
-  document.body.classList.toggle('en-rapport', replier);
+function montrer(noeud, cible) {
+  document.body.classList.add('en-rapport');
   zone.replaceChildren(noeud);
   zone.hidden = false;
   zone.scrollIntoView({ block: 'start' });
   cible.focus({ preventScroll: true });
 }
 function erreur(message) {
-  const p = el('p', 'erreur', message);
-  p.setAttribute('role', 'alert');
-  montrer(el('div', 'cadre', p), zone, false);
+  document.body.classList.remove('en-rapport');
+  zone.hidden = true;
+  champ.signaler(message);
 }
 function occuper(oui) {
   $('lancer').disabled = oui;
@@ -42,7 +43,6 @@ function dire({ alerte, avertissement, info }) {
 }
 
 async function tester(adresse) {
-  if (!adresse) return erreur('Écrivez d’abord l’adresse de votre site, par exemple www.mon-site.fr');
   lecture?.abort();
   const arret = new AbortController();
   lecture = arret;
@@ -83,6 +83,4 @@ async function tester(adresse) {
   return undefined;
 }
 
-$('formulaire').addEventListener('submit', (ev) => { ev.preventDefault(); tester($('url').value.trim()); });
-const partagee = new URLSearchParams(location.search).get('url');
-if (partagee) { $('url').value = partagee.slice(0, 2000); tester($('url').value.trim()); }
+const champ = brancherAdresse(tester);

@@ -18,7 +18,7 @@ export const DESSINS = {
   // Une recherche, et la place qui reste vide dans les résultats.
   google: '<rect class="v-champ" x="18" y="13" width="58" height="12" rx="6"/>' + mot(24, 22, 8.6, 'durand.fr') + '<circle class="v-champ" cx="67.5" cy="18.3" r="2.3"/><path class="v-champ" d="M69.2 20.1l2.3 2.4"/>' + [33, 78].map((y) => T(18, y, 40, 2.4, 'v-l') + lignes(18, y + 5.6, 56, 46)).join('') + main(25, 63.5, 11, 'et moi ?') + trait('M25 50.5C38 47.3 60 47.3 70 50.5 78.5 53.5 78.5 65.5 70 68.8 57 72 35 72 23 68.8 14.5 65.5 15 54 27 50.2 31 49 35 48.6 40 48.6'),
   // Un cadenas au crayon sur la page qui dit tout.
-  confidentialite: titre(18, 14, 44) + lignes(18, 26, 56, 48) + '<rect class="v-image" x="28" y="54" width="38" height="28" rx="3"/>' + trait('M35 54V46C35 34 59 34 59 46V54', 2.4) + trait('M27 53C40 51.500 56 51.500 67 53.500 68 62 68 74 66.500 83 54 84.500 40 84.500 27.500 83 26 73 26 62 27 52') + coche(43, 68, 1.35) + lignes(18, 92, 50, 34),
+  confidentialite: titre(18, 14, 44) + lignes(18, 26, 56, 48) + '<rect class="v-image" x="31" y="57" width="32" height="27" rx="4"/>' + trait('M37.5 56.500V48.500C37.500 35.500 56.500 35.500 56.500 48.500V56.500', 3.6) + trait('M33 56.500C40 55.600 54 55.600 61 56.500 63.300 57 63.600 59 63.700 62 63.900 69 63.800 75 63.400 80 63.100 83 61.500 84.300 59 84.400 50 84.900 43 84.800 35 84.400 31.800 84.200 30.700 82.500 30.500 80 30.200 73 30.200 67 30.500 61 30.700 58 31.500 56.700 34.500 56.400', 2) + '<circle class="v-rouge" cx="47" cy="68" r="3.1"/>' + trait('M47 69.500V76', 2.4) + lignes(18, 92, 50, 34),
   // Le formulaire, et la phrase ajoutée dessous.
   formulaire: [14, 32].map((y, i) => `${T(18, y, [16, 22][i])}<rect class="v-champ" x="18" y="${y + 4}" width="58" height="${[8, 16][i]}" rx="1.2"/>`).join('') + '<rect class="v-plein" x="18" y="58" width="26" height="9" rx="1.4"/>' + lignes(18, 78, 52, 46) + T(18, 86.6, 34, 1.8, 'v-l') + trait('M14.500 74C30 71.500 60 71.500 74 74.500 77 80 76 88 72 91.500 54 94 30 94 16 91.500 12 87 12 79 15.500 73'),
   // La ligne qui manque dans la page.
@@ -46,11 +46,13 @@ export const DESSINS = {
   // Le lien qui mène à rien.
   liens: titre(18, 14, 38) + lignes(18, 27, 54, 44) + mot(18, 63, 27, '404') + trait('M15 46C30 50 58 55 78 65', 2.2) + trait('M77 45C60 50 34 57 16 67', 2.2) + lignes(18, 77, 56, 48) + T(18, 86, 26, 1.8, 'v-l') + lignes(18, 91.5, 40),
   // Quatorze chiffres, un seul faux.
-  siret: titre(18, 14, 30) + [['732', '829', '320'], ['000', '74']].map((r, j) => r.map((n, i) => mot(18 + i * 20, 42 + j * 17, 9.5, n, 'v-code')).join('')).join('') + trait('M40.8 38.5C40.5 34 43 31.5 46.7 31.5 50.5 31.5 52.7 34.5 52.5 38.8 52.2 43.5 49.5 46 46.3 45.8 42.8 45.6 40.5 42.5 41 37') + main(55, 59, 9.5, 'faux') + lignes(18, 73, 56, 46, 52),
+  siret: titre(18, 14, 30) + [['732', '829', '320'], ['000', '47']].map((r, j) => r.map((n, i) => mot(18 + i * (j ? 22 : 20), 42 + j * 17, 9.5, n, 'v-code')).join('')).join('') + trait('M38.800 53C43 49.300 54 49.300 56 54 57.600 60 53 63.200 47 63 40.500 62.800 36.700 59.800 38 55.200 38.800 52.800 41.500 51 45 50.400', 1.5) + main(60.5, 60, 9, 'faux') + lignes(18, 73, 56, 46, 52),
   // Le signe collé au mot.
   typographie: titre(18, 14, 26) + mot(18, 38, 13, 'Bonjour!') + trait('M51.5 47.5l4.5-6.5 4.5 6.5', 2) + mot(18, 66, 13, '« Oui »') + coche(66, 62, 1.2) + lignes(18, 78, 56, 50, 58, 30),
   // La question et la réponse.
   assistant: '<rect class="v-plein" x="34" y="14" width="42" height="17" rx="4"/>' + T(39, 20, 30, 1.8, 'v-clair') + T(39, 24.5, 20, 1.8, 'v-clair') + '<rect class="v-champ" x="16" y="38" width="54" height="46" rx="4"/>' + [45, 57, 69].map((y, i) => `${T(30, y, [32, 28, 34][i])}${T(30, y + 4.2, [22, 30, 18][i])}`).join('') + [48, 60, 72].map((y) => coche(19.5, y, .85)).join('') + lignes(18, 92, 34),
+  // La commande tapée, et la faute qui arrête tout.
+  commande: '<rect class="v-nuit" x="17" y="14" width="60" height="52" rx="2.5"/>' + `<text class="v-code v-inverse" x="22" y="26.500" font-size="7">$ npx</text>` + T(22, 33, 30, 1.8, 'v-clair') + T(22, 39, 42, 1.8, 'v-clair') + T(22, 45, 24, 1.8, 'v-rouge') + T(22, 51, 36, 1.8, 'v-clair') + trait('M20 43.500C28 41.800 44 41.800 50 43.600 51.500 46 51 48.400 48.500 49.400 40 50.500 26 50.400 20.500 49.200 18.800 47.500 19 45 21 43') + main(18, 82, 9.5, 'arrêté ici') + lignes(18, 91, 50, 34),
   // Toutes les marques dans la marge.
   regles: titre(18, 14, 46) + [28, 45, 62, 79].map((y) => lignes(18, y, 56, 48, 34)).join('') + [29, 49, 63, 66, 83].map((y) => trait(`M3.5 ${y}h5`, 2)).join('') + trait('M18 41q2-2.4 4 0t4 0 4 0 4 0 4 0') + trait('M18 92q2-2.4 4 0t4 0 4 0'),
   // Les barres de l'étude.

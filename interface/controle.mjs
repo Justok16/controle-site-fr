@@ -94,9 +94,10 @@ async function essayerBoutonUE(onglet, verifier) {
     await onglet.route('**/api/site?*', (r) => r.fulfill({ contentType: 'application/x-ndjson', headers: { 'access-control-allow-origin': '*' }, body: corps }));
     await onglet.fill('#url', 'essai.test');
     await onglet.click('#lancer');
-    await onglet.waitForFunction((t) => (t ? document.querySelector('#resultat h2')?.textContent === t : document.querySelector('#resultat .erreur')), titre, { timeout: 15000 });
+    await onglet.waitForFunction((t) => (t ? document.querySelector('#resultat h2')?.textContent === t : document.querySelector('#url-erreur').textContent), titre, { timeout: 15000 });
     await verifier(`bilan européen : ${titre || 'refus'}`);
-    const vu = await onglet.textContent('#resultat');
+    const vu = await onglet.textContent(titre ? '#resultat' : '#url-erreur');
+    if (!titre && await onglet.isVisible('#resultat')) defauts.push('bilan européen : un refus laisse un cadre vide');
     if (titre && !/What to do with WooCommerce.+Order withdrawal.+Read the official help/.test(vu)) defauts.push('bilan européen : l’aide de WooCommerce manque');
     if (/[«»]|\b(?:boutique|lecture|site refuse d|pages? lues?)\b|[éèêà]/.test(vu)) defauts.push(`bilan européen : du français dans la page anglaise, ${vu.slice(0, 300)}`);
     await onglet.unroute('**/api/site?*');
@@ -207,8 +208,14 @@ async function essayerCopie(onglet, verifier, ou) {
     if (large !== 390) defauts.push(`${ou} : la taille « Téléphone » mesure ${large} pixels`);
     await onglet.locator('.copie-tailles button').first().click();
   }
-  // Une autre page, choisie sur la planche, prend la place de l'accueil.
-  await onglet.locator('.planche .feuillet').nth(1).click();
+  // Un numéro posé sur la page mène à son annotation.
+  await onglet.locator('.copie-prise').nth(2).click();
+  if (!(await etat()).ici.startsWith('3 sur')) defauts.push(`${ou} : le numéro 3 ne se choisit pas sur la page`);
+  // « Tout le site » ne montre que ce qui ne tient à aucune page ; une autre page, choisie sur la planche, prend la place de l'accueil.
+  await onglet.locator('.planche .feuillet').first().click();
+  const seul = await onglet.locator('.constat h3').first().textContent();
+  if (!seul.startsWith('robots.txt')) defauts.push(`${ou} : « Tout le site » commence par ${seul}`);
+  await onglet.locator('.planche .feuillet').nth(2).click();
   await onglet.waitForFunction(() => document.querySelector('.copie').hidden || (document.querySelector('.copie.prete') && !/accueil/.test(document.querySelector('.copie h3').textContent)), null, { timeout: 15000 });
   if (await copie.isHidden()) defauts.push(`${ou} : la deuxième page ne s’affiche pas`);
   await onglet.locator('.choix-en-cours button').click();
@@ -249,6 +256,16 @@ async function relire(navigateur, ecran) {
     if (page === 'generateur-politique-confidentialite.html') await essayerConfidentialite(onglet, verifier, ou);
     if (page !== 'index.html') continue;
     // Le rapport d'exemple : la partie la plus riche du site, fabriquée par le vrai outil.
+    // Une adresse vide ou incomplète se dit sous le champ, sans rien charger.
+    for (const [texte, attendu] of [['', /^Écrivez d’abord/], ['mon site', /^Cette adresse est incomplète/], ['contact@durand.fr', /^C’est une adresse e-mail/]]) {
+      await onglet.fill('#url', texte);
+      await onglet.click('#lancer');
+      const dit = await onglet.textContent('#url-erreur');
+      if (!attendu.test(dit) || await onglet.isVisible('#resultat')) defauts.push(`${ou} : adresse « ${texte} », message « ${dit} »`);
+    }
+    await verifier('adresse incomplète');
+    await onglet.fill('#url', '');
+    if (await onglet.isVisible('#url-erreur')) defauts.push(`${ou} : le message reste après la correction`);
     await onglet.click('#exemple');
     await onglet.waitForSelector('#resultat .constats');
     await verifier('rapport d’exemple');
