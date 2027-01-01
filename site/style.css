@@ -218,6 +218,7 @@ pre.sortie { white-space: pre-wrap; overflow-wrap: anywhere; }
 .reponse code { background: var(--papier); }
 @media (min-width: 46rem) { .reponse code, :lang(en) li code { white-space: nowrap; } }
 .uni, .fiches code { white-space: nowrap; }
+@media (max-width: 24rem) { .fiches code { white-space: normal; } }
 .chapo code { background: none !important; padding: 0 !important; }
 :not(pre) > code { background: var(--bleu-pale); padding: .1em .35em; border-radius: 3px; }
 .commande { display: flex; align-items: stretch; margin: 0 0 1.4rem; border-radius: 4px; overflow: hidden; background: var(--bleu-nuit); }

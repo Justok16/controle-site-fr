@@ -9,11 +9,11 @@ const code = (texte) => `<div class="commande fichier"><pre><code>${echapper(tex
 const commande = (texte) => `<div class="commande"><pre><code>${echapper(texte)}</code></pre><button type="button" data-copier="${echapper(texte)}">Copier</button></div>`;
 
 const FAQ = [
-  ['Faut-il installer quelque chose ?', 'Seulement Node.js, version 22 ou plus récente. La commande npx télécharge l’outil au premier lancement, puis le garde en mémoire.'],
-  ['Mes fichiers quittent-ils mon ordinateur ?', 'Non. L’outil lit le dossier sur place et ne se connecte à rien. Seule l’option --externe interroge les sites vers lesquels vos pages font un lien.'],
-  ['Cela marche-t-il avec Astro, Hugo, Eleventy ou Next.js ?', 'Oui, sur le dossier fabriqué : dist, public, _site ou out. L’outil relit le HTML final, celui que vos visiteurs reçoivent. Un site qui fabrique ses pages dans le navigateur n’a presque rien à relire : donnez alors les pages rendues.'],
-  ['Comment accepter une faute volontaire ?', 'Ajoutez data-controle="ignorer" à la balise, ou un commentaire « controle-site-fr ignorer-ligne » suivi du nom de la règle. Pour une règle entière, le fichier de réglages .controle-site-fr.json s’en charge.'],
-  ['L’outil peut-il casser mes fichiers ?', 'Par défaut, il n’écrit rien. L’option --corriger ne touche qu’à la typographie du texte en français, jamais aux balises ni au code. Enregistrez votre travail avant, pour relire les changements.'],
+  ['Faut-il installer quelque chose ?', 'Seulement Node.js, version 22 ou plus récente. La commande <code>npx</code> télécharge l’outil au premier lancement, puis le garde en mémoire.'],
+  ['Mes fichiers quittent-ils mon ordinateur ?', 'Non. L’outil lit le dossier sur place et ne se connecte à rien. Seule l’option <code>--externe</code> interroge les sites vers lesquels vos pages font un lien.'],
+  ['Cela marche-t-il avec Astro, Hugo, Eleventy ou Next.js ?', 'Oui, sur le dossier fabriqué : <code>dist</code>, <code>public</code>, <code>_site</code> ou <code>out</code>. L’outil relit le HTML final, celui que vos visiteurs reçoivent. Un site qui fabrique ses pages dans le navigateur n’a presque rien à relire : donnez alors les pages rendues.'],
+  ['Comment accepter une faute volontaire ?', 'Ajoutez <code>data-controle="ignorer"</code> à la balise, ou un commentaire <code>controle-site-fr ignorer-ligne</code> suivi du nom de la règle. Pour une règle entière, le fichier de réglages s’en charge.'],
+  ['L’outil peut-il casser mes fichiers ?', 'Par défaut, il n’écrit rien. L’option <code>--corriger</code> ne touche qu’à la typographie du texte en français, jamais aux balises ni au code. Enregistrez votre travail avant, pour relire les changements.'],
 ];
 
 export default ({ version, explications, nbRegles, nbTests }) => {
@@ -99,7 +99,7 @@ ${sommaire([...titres, ['questions', 'Questions fréquentes']])}
 ${html}
 <h2 id="questions">Questions fréquentes</h2>
 <div class="questions">
-${FAQ.map(([q, r]) => `<details><summary>${q}</summary><p>${echapper(r)}</p></details>`).join('\n')}
+${FAQ.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('\n')}
 </div>
 </article>
 </div>`,
