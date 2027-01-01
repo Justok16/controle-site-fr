@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { decode } from 'he';
 import { controlerDossier, controlerLiensExternes } from '../src/index.js';
 import { construire } from '../site/construire.js';
+import { enTexte } from '../serveur/reseau.js';
 import { SITE, SERVICE } from '../src/adresse.js';
 
 export const normaliser = (t) => decode(t.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ').toLowerCase();
@@ -15,15 +16,17 @@ export const ageEnJours = (date, aujourdhui = new Date()) => Math.floor((aujourd
 
 const telecharger = (url) => fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'user-agent': `Mozilla/5.0 (compatible; controle-site-fr/fraicheur; +${SITE})`, 'accept-language': 'fr,en;q=0.5' } });
 
+const texteDe = async (r) => normaliser(enTexte(new Uint8Array(await r.arrayBuffer()), r.headers.get('content-type')));
+
 async function lireSource(h) {
   try {
     const r = await telecharger(h.source);
     if (r.status === 404 || r.status === 410) return { h, etat: 'disparue', detail: `erreur ${r.status}` };
     if (!r.ok) return { h, etat: 'illisible', detail: `erreur ${r.status}` };
-    const texte = normaliser(await r.text());
+    const texte = await texteDe(r);
     if (!texte.includes(normaliser(h.temoin))) return { h, etat: texte.length < 1500 ? 'illisible' : 'changee', detail: `« ${h.temoin} » ne figure plus dans la page` };
     if (h.telephone) {
-      const page = h.sourceTelephone ? normaliser(await (await telecharger(h.sourceTelephone)).text()) : texte;
+      const page = h.sourceTelephone ? await texteDe(await telecharger(h.sourceTelephone)) : texte;
       if (!page.replace(/[ .-]/g, '').includes(h.telephone.replace(/[ .-]/g, '').replace(/^0/, ''))) return { h, etat: 'changee', detail: `le numéro ${h.telephone} n'est plus publié sur ${h.sourceTelephone || 'cette page'}` };
     }
     return { h, etat: 'juste' };
@@ -36,7 +39,7 @@ export async function lireMots({ source, temoins }, lire = telecharger) {
     const r = await lire(source);
     if (r.status === 404 || r.status === 410) return { etat: 'disparue', detail: `erreur ${r.status}` };
     if (!r.ok) return { etat: 'illisible', detail: `erreur ${r.status}` };
-    const texte = normaliser(await r.text());
+    const texte = await texteDe(r);
     const absents = temoins.filter((t) => !texte.includes(normaliser(t)));
     if (!absents.length) return { etat: 'juste' };
     return { etat: texte.length < 1500 ? 'illisible' : 'changee', detail: `ne contient plus ${absents.map((t) => `« ${t} »`).join(', ')}` };

@@ -69,7 +69,8 @@ async function lire(reponse) {
   return octets;
 }
 
-function enTexte(octets, typeDeContenu) {
+/** Le texte d'une page, dans le codage qu'elle annonce : les vieux sites n'écrivent pas leurs accents en UTF-8. */
+export function enTexte(octets, typeDeContenu) {
   let jeu = /charset=["']?([\w-]+)/i.exec(typeDeContenu || '')?.[1];
   if (!jeu) jeu = /<meta[^>]+charset=["']?([\w-]+)/i.exec(new TextDecoder('latin1').decode(octets.subarray(0, 2048)))?.[1];
   try {
