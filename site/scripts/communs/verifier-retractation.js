@@ -67,7 +67,7 @@ export function installerVerificateur({ bilan, mots }) {
     const { pages, sources, titre, fin } = releve.rapport();
     if (!pages.length) return erreur(INJOIGNABLE);
     const { verdict, points, trouve, vente } = bilan(pages.map((p) => ({ url: p.url, html: sources[p.url] || '' })));
-    const fiche = vente?.outil && points.some((p) => p.etat === 'avertissement') && marcheASuivre(vente.outil);
+    const fiche = trouve === false && vente?.outil && marcheASuivre(vente.outil);
     if (fiche) points.splice(points.findLastIndex((p) => p.etat === 'avertissement') + 1, 0, fiche);
     const partage = `${location.origin}${location.pathname}?url=${encodeURIComponent(adresse)}`;
     history.replaceState(null, '', partage);
