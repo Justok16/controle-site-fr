@@ -74,8 +74,8 @@ export function regrouper(problemes) {
 
 const accord = (n, un, plusieurs) => `${n}\u00a0${n > 1 ? plusieurs : un}`;
 /** La phrase du haut du rapport. Un site déjà en ligne ne se corrige pas « avant la mise en ligne ». */
-export function verdict(total, enLigne = false) {
-  if (total.alerte) return `${accord(total.alerte, 'alerte à corriger', 'alertes à corriger')} ${enLigne ? 'sur ce site' : 'avant la mise en ligne'}`;
+export function verdict(total, enLigne = false, quoi = 'ce site') {
+  if (total.alerte) return `${accord(total.alerte, 'alerte à corriger', 'alertes à corriger')} ${enLigne ? `sur ${quoi}` : 'avant la mise en ligne'}`;
   if (total.avertissement) return `Aucune alerte, ${accord(total.avertissement, 'point', 'points')} à vérifier`;
-  return enLigne ? 'Aucune alerte sur ce site' : 'Aucune alerte : le site peut être mis en ligne';
+  return enLigne ? `Aucune alerte sur ${quoi}` : 'Aucune alerte : le site peut être mis en ligne';
 }

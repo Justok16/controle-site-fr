@@ -34,6 +34,8 @@ export const fichierEntetes = () => [
   bloc('/*', ENTETES),
   ...['/*.js', '/*.css', '/polices/*'].map((a) => bloc(a, { 'Cache-Control': AN })),
   ...['/apercus/*', '/icone*'].map((a) => bloc(a, { 'Cache-Control': 'public, max-age=86400' })),
+  // Le WordPress d'essai (playground.wordpress.net) vient chercher l'extension ici depuis le navigateur.
+  bloc('/wordpress/*', { 'Access-Control-Allow-Origin': '*' }),
   // « ! » retire d'abord l'en-tête de toutes les pages : deux politiques de sécurité s'additionneraient.
   `${FEUILLE}\n${Object.entries(ENTETES_FEUILLE).filter(([nom, valeur]) => ENTETES[nom] !== valeur).map(([nom, valeur]) => `${nom in ENTETES ? `  ! ${nom}\n` : ''}  ${nom}: ${valeur}`).join('\n')}\n`,
   bloc('https://controle-site-fr.pages.dev/*', { 'X-Robots-Tag': 'noindex' }), // l'adresse technique ne double pas la vraie

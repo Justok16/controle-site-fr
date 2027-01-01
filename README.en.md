@@ -32,6 +32,10 @@ npx controle-site-fr my-site/
 
 `my-site/` is the folder containing your `.html` files. Exit code: `0` when there is no error, `1` when there is at least one, `2` on usage errors.
 
+## In WordPress
+
+A free plugin checks the whole site from the admin screens, drafts included, and fixes French spacing in one click. Its screens are in French. [Try it in your browser or download it](https://controle-site.dig16.fr/extension-wordpress). Source: [`wordpress`](https://github.com/Justok16/controle-site-fr/tree/main/wordpress).
+
 ## From Claude, ChatGPT, Mistral or your editor (MCP)
 
 A public MCP server exposes the same checks to AI assistants. It is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.Justok16%2Fcontrole-site-fr) as `io.github.Justok16/controle-site-fr`. Read-only, no account, no key:
@@ -223,7 +227,7 @@ Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide
 
 ## Project quality
 
-More than 180 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 22 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
+More than 200 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 22 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
 
 ## Contributing
 

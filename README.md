@@ -34,6 +34,12 @@ npx controle-site-fr mon-site/
 
 `mon-site/` est le dossier qui contient vos fichiers `.html`.
 
+## Dans WordPress
+
+Une extension gratuite relit tout le site depuis l’administration, brouillons compris, et corrige la typographie en un clic : [l’essayer ou la télécharger](https://controle-site.dig16.fr/extension-wordpress). Son code est dans le dossier [`wordpress`](https://github.com/Justok16/controle-site-fr/tree/main/wordpress).
+
+[![Le rapport de l’extension dans l’administration de WordPress](https://controle-site.dig16.fr/apercus/wordpress-rapport-petit.webp)](https://controle-site.dig16.fr/extension-wordpress)
+
 ## Depuis Claude, ChatGPT ou Mistral
 
 L'outil se branche aussi à un assistant IA (protocole MCP). Il est inscrit dans l'[annuaire officiel MCP](https://registry.modelcontextprotocol.io/?q=io.github.Justok16%2Fcontrole-site-fr) sous le nom `io.github.Justok16/controle-site-fr`. Adresse à coller, sans compte ni clé :
@@ -279,7 +285,7 @@ Les types TypeScript sont fournis : l'éditeur complète les noms et signale les
 
 ## Qualité du projet
 
-Plus de 180 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 22 à 26. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard. Le site public est relu par l'outil lui-même, par le validateur HTML du W3C et par [axe-core](https://github.com/dequelabs/axe-core), page par page, dans un vrai navigateur (`interface/`).
+Plus de 200 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 22 à 26. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard. Le site public est relu par l'outil lui-même, par le validateur HTML du W3C et par [axe-core](https://github.com/dequelabs/axe-core), page par page, dans un vrai navigateur (`interface/`).
 
 ## Contribuer
 

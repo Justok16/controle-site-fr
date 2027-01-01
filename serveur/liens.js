@@ -3,21 +3,13 @@
 import { lirePage } from '../src/page.js';
 import { estCache } from '../src/nom.js';
 import { POIDS_MAX } from '../src/regles/images.js';
-import { hote, interroger } from './reseau.js';
+import { A_NE_PAS_OUVRIR, disparue, hote, SORTES } from './adresses.js';
+import { interroger } from './reseau.js';
 
 const MAX_LIENS = 30;
 const MAX = 50;
 const BUDGET = 6000; // au-delà, le rapport part avec ce qui a été vérifié
 const PARALLELE = 8;
-export const SORTES = [
-  ['a[href]', 'href', { regle: 'liens/page-introuvable', message: 'Lien cassé : la page ou le fichier n’existe pas' }],
-  ['img[src]', 'src', { regle: 'images/fichier-absent', message: 'Le fichier de l’image est introuvable' }],
-  ['link[rel~="stylesheet"], link[rel~="icon"]', 'href', { regle: 'liens/fichier-introuvable', message: 'Fichier appelé par la page mais introuvable' }],
-  ['script[src]', 'src', { regle: 'liens/fichier-introuvable', message: 'Fichier appelé par la page mais introuvable' }],
-];
-// Ouvrir ces adresses ferait quelque chose (vider un panier, fermer une session). « /cdn-cgi/ » : adresses e-mail cachées par Cloudflare, jamais ouvertes telles quelles.
-export const A_NE_PAS_OUVRIR = /\/cdn-cgi\/|\/(?:logout|deconnexion|wp-login|wp-admin)\b|[?&](?:add-to-cart|remove_item|action|logout|delete)=/i;
-
 /** Les adresses du site citées par la page : Map adresse → { sorte, ligne, extrait, fois }. Les liens d'abord. */
 export function adressesDuSite(html, base) {
   const page = lirePage(html);
@@ -37,8 +29,6 @@ export function adressesDuSite(html, base) {
   }
   return trouvees;
 }
-
-export const disparue = (r) => r?.code === 404 || r?.code === 410;
 
 /**
  * Rend { problemes, verifiees, trouvees }. Un lien n'est dit cassé que si le site répond deux fois « 404 » ou « 410 » :

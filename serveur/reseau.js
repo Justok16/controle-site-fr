@@ -4,12 +4,12 @@ import dns from 'node:dns/promises';
 import net from 'node:net';
 import tls from 'node:tls';
 import { SITE } from '../src/adresse.js';
+import { hote } from './adresses.js';
 
 const TAILLE_MAX = 2_000_000; // 2 Mo
 const DELAI = 8000;
 const DELAI_LIEN = 5000;
 export const AGENT = `controle-site-fr (+${SITE})`;
-export const hote = (url) => url.hostname.toLowerCase().replace(/^www\./, '');
 
 function adressePrivee(ip) {
   if (net.isIPv4(ip)) {

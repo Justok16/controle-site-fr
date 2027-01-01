@@ -11,6 +11,9 @@ import { EN_LIGNE, EXPLICATIONS_EN_LIGNE } from './regles-en-ligne.js';
 import { corrigerHtml } from '../src/corriger.js';
 import { gabarit, avecSommaire, sommaire, enClair, nombre, motifExact, SITE } from './gabarit.js';
 import { SERVICE, adressePublique } from '../src/adresse.js';
+import { compacter } from './compacter.js';
+import { fabriquerExtension } from '../wordpress/fabriquer.js';
+import { RECETTE, recette } from '../wordpress/demo.js';
 import { fichierEntetes, fichierRenvois } from './entetes.js';
 import { csv } from './dynamiques/etude.js';
 import { DONNEES, donneesRetractation } from './dynamiques/withdrawal-button.js';
@@ -83,8 +86,6 @@ export const adressesPropres = (texte) => texte
 /** « e-mail », « doit-il », « article 1-1 » et « 39 % » ne se coupent pas en fin de ligne (« doit- / il »). Le code et les listes à choix restent tels quels. */
 export const motsEntiers = (html) => html.replace(/<(script|title|pre|option|textarea)\b[\s\S]*?<\/\1>|<[^>]+>|(?<=\d) %|(?<=\b(?:articles?|artículos?) [LR]?\.? ?)\d+(?:-\d+)+|\be-mails?\b|(?<![\p{L}-])\p{L}+(?:-t)?-(?:ils?|elles?|on|vous|nous|je|tu)(?![\p{L}-])/giu, (m) => (m[0] === '<' ? m : m === ' %' ? '\u00a0%' : `<span class="uni">${m}</span>`));
 
-const compacter = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}');
-
 export async function construire(sortie = chemin('../web')) {
   fs.rmSync(sortie, { recursive: true, force: true });
   fs.cpSync(chemin('public'), sortie, { recursive: true });
@@ -92,6 +93,11 @@ export async function construire(sortie = chemin('../web')) {
   fs.writeFileSync(path.join(sortie, '_headers'), fichierEntetes());
   fs.writeFileSync(path.join(sortie, '_redirects'), fichierRenvois());
   const infos = infosDuProjet();
+
+  // L'extension WordPress, et le site d'essai qui l'ouvre dans un vrai WordPress.
+  const extension = await fabriquerExtension(path.join(sortie, 'wordpress'));
+  infos.extension = { ...extension, ko: Math.round(extension.taille / 1000) };
+  fs.writeFileSync(path.join(sortie, 'wordpress', RECETTE), JSON.stringify(recette()));
 
   // Scripts : l'outil complet pour le navigateur, puis les petits scripts de page.
   await build({

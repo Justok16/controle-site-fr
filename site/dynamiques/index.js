@@ -1,4 +1,5 @@
 import { SITE, DEPOT, EDITEUR, echapper, pourCent, nombre } from '../gabarit.js';
+import { ESSAI } from '../../wordpress/demo.js';
 import { SERVICE } from '../../src/adresse.js';
 import { EPREUVE } from './epreuve.js';
 import { FAMILLES } from '../familles.js';
@@ -113,7 +114,7 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
     <h2>Une seule question ? Un seul outil</h2>
     <p class="intro">Les mêmes contrôles, un par un. Gratuits, sans compte, avec la réponse tout de suite.</p>
     <ul class="guides">
-      ${OUTILS.map((o) => ligneGuide(o)).join('\n      ')}
+      ${OUTILS.filter((o) => o.page !== 'extension-wordpress.html').map((o) => ligneGuide(o)).join('\n      ')}
     </ul>
   </div>
 </section>
@@ -153,6 +154,21 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
       </details>`;
   }).join('\n      ')}
     </div>
+  </div>
+</section>
+
+<section class="partie sur-wordpress">
+  <div class="cadre deux">
+    <div>
+      <h2>Votre site est sur WordPress ?</h2>
+      <p class="intro">Une extension gratuite relit toutes vos pages sans quitter l’administration, brouillons compris. Elle mène à la page à modifier, et corrige la typographie en un clic.</p>
+      <div class="boutons">
+        <a class="bouton plein" href="extension-wordpress.html">Voir l’extension</a>
+        <a class="bouton" href="${ESSAI.replace(/&/g, '&amp;')}">L’essayer maintenant</a>
+      </div>
+      <p class="discret">L’essai ouvre un vrai WordPress dans votre navigateur. Sans compte, rien à installer.</p>
+    </div>
+    <div class="fenetre"><picture><source media="(max-width: 40rem)" srcset="apercus/wordpress-telephone.webp 1080w" sizes="22rem" width="1080" height="2340"><img src="apercus/wordpress-rapport-petit.webp" srcset="apercus/wordpress-rapport-petit.webp 1160w, apercus/wordpress-rapport.webp 2320w" sizes="(max-width: 62rem) 92vw, 680px" width="1160" height="1124" loading="lazy" decoding="async" alt="Le rapport de l’extension dans l’administration de WordPress : trois alertes à corriger, les pages du site en vignettes, et la page d’accueil annotée au stylo."></picture></div>
   </div>
 </section>
 

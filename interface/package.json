@@ -1,14 +1,20 @@
 {
   "name": "controle-site-fr-interface",
   "private": true,
-  "description": "Relit le site construit dans un vrai navigateur : accessibilité, débordements, erreurs, HTML valide.",
+  "description": "Relit le site construit dans un vrai navigateur, et l’extension dans un vrai WordPress.",
   "type": "module",
   "scripts": {
-    "test": "node controle.mjs"
+    "test": "node controle.mjs",
+    "wordpress": "node wordpress.mjs"
   },
   "dependencies": {
+    "@wp-playground/cli": "3.1.73",
     "axe-core": "4.14.1",
     "playwright": "1.66.1",
     "vnu-jar": "26.12.22"
+  },
+  "overrides": {
+    "ws": "8.23.4",
+    "qs": "6.17.2"
   }
 }

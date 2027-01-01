@@ -109,9 +109,9 @@ const ACCUEIL = /^(?:Accueil|index\.html?|\/)$/i;
 function feuillet(page, problemes, choisir, marques = problemes, titre = '') {
   const [etat, mots] = etatDe(problemes);
   const chemin = couper(raccourcir(page.nom.replace(/(.)\/$/, '$1'), 36));
-  const b = el('button', 'feuillet', el('span', 'papier', page.ensemble ? dessinerPile(problemes) : dessinerFeuillet(page.blocs, marques)), ...(titre ? [el('span', 'feuillet-nom', titre), el('span', 'feuillet-chemin', ...chemin)] : [el('span', 'feuillet-nom', ...chemin)]), el('span', `etat ${etat}`, mots));
+  const b = el('button', 'feuillet', el('span', 'papier', page.ensemble ? dessinerPile(problemes) : dessinerFeuillet(page.blocs, marques)), ...(titre && titre !== page.nom ? [el('span', 'feuillet-nom', titre), el('span', 'feuillet-chemin', ...chemin)] : [el('span', 'feuillet-nom', ...chemin)]), el('span', `etat ${etat}`, mots));
   b.type = 'button';
-  b.title = [page.nom, page.titre].filter(Boolean).join('\n');
+  b.title = [...new Set([page.nom, page.titre])].filter(Boolean).join('\n');
   if (choisir) {
     b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', () => choisir(page, b));

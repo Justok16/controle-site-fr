@@ -38,9 +38,11 @@ export function choisirMarques(fautes, places) {
 
 /**
  * fautesDe(page) : les fautes de cette page, avec leur ligne. source(url) : son code. versLaCorrection(regle) : la montre dans le rapport.
+ * feuille(cadre) : ouvre la feuille blanche où la page se dessine ; la nôtre, avec sa politique de sécurité, sauf dans WordPress.
+ * sesPolices : la page prend ses polices là où elle les demande. C'est le cas dans WordPress, où la personne regarde son propre site ; chez nous, celles de Google viennent d'ailleurs.
  * Rend { noeud, montrer(page, suivantes) }. Si rien ne se voit sur la page, la suivante est essayée ; sans suivante, la page reste, propre, et la marge le dit.
  */
-export function copieCorrigee({ fautesDe, source, local, versLaCorrection }) {
+export function copieCorrigee({ fautesDe, source, local, versLaCorrection, sesPolices = false, feuille = (cadre) => { cadre.src = 'feuille'; } }) {
   const cadre = el('iframe');
   cadre.title = 'Aperçu de la page relue';
   cadre.tabIndex = -1;
@@ -211,10 +213,10 @@ export function copieCorrigee({ fautesDe, source, local, versLaCorrection }) {
     fautes = fautesDe(laPage).slice(0, 400).map((f) => ({ ...f, precis: (t) => motFautif(f.regle, t, ControleSiteFr.corrigerTexte) }));
     titre.textContent = typo(laPage.nom === 'Accueil' || /^index\.html?$/i.test(laPage.nom) ? 'La page d’accueil, corrigée' : `La page ${laPage.nom}, corrigée`);
     mettreEnPlace();
-    await new Promise((ok) => { cadre.addEventListener('load', ok, { once: true }); cadre.src = 'feuille'; });
+    await new Promise((ok) => { cadre.addEventListener('load', ok, { once: true }); feuille(cadre); });
     if (signal.aborted) return;
     try {
-      const ouverte = await ouvrirLaPage(cadre, { html: source(laPage.url), url: laPage.url, fautes, local, signal, bouge: () => vue && remettre() });
+      const ouverte = await ouvrirLaPage(cadre, { html: source(laPage.url), url: laPage.url, fautes, local, sesPolices, signal, bouge: () => vue && remettre() });
       if (signal.aborted) return;
       if (!ouverte) { renoncer(); return; }
       if (suivantes.length && !choisirMarques(fautes, ouverte.places()).length) { renoncer(); return; }

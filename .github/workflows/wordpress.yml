@@ -1,0 +1,44 @@
+name: Extension WordPress
+
+# L'extension dans un vrai WordPress, le plus ancien accepté et le plus récent : à chaque changement qui la touche,
+# et chaque lundi, pour voir venir une nouvelle version de WordPress.
+on:
+  push:
+    branches: [main]
+    paths: ['wordpress/**', 'src/**', 'serveur/**', 'site/scripts/**', 'site/style.css', 'interface/**', '.github/workflows/wordpress.yml']
+  pull_request:
+    paths: ['wordpress/**', 'src/**', 'serveur/**', 'site/scripts/**', 'site/style.css', 'interface/**', '.github/workflows/wordpress.yml']
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wordpress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: le plus récent
+            options: ''
+          - nom: le plus ancien accepté
+            options: '--wp 6.2 --php 7.4'
+    name: WordPress, ${{ matrix.nom }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm ci
+        working-directory: interface
+      - run: npx playwright install --with-deps --only-shell chromium
+        working-directory: interface
+      - run: npm run wordpress -- ${{ matrix.options }}
+        working-directory: interface

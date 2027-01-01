@@ -1,0 +1,5 @@
+/* Chargé par WordPress sur notre écran seulement. Les polices se déclarent ici : une feuille de style posée dans la bulle ne peut pas le faire. */
+#wpbody-content .wrap:has(> #controle-site-fr) { margin-top: 0; }
+#controle-site-fr { display: block; min-height: 60vh; margin-top: 16px; scroll-margin-top: 48px; }
+@media screen and (max-width: 782px) { #controle-site-fr { margin-inline: -10px -12px; } }
+@media print { #controle-site-fr { margin: 0; } }

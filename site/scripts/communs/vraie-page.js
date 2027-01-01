@@ -36,7 +36,7 @@ export function fichiersLocaux(octets) {
 }
 
 /** Ce que la page montre sans ses scripts : images différées, blocs qui attendaient d'apparaître. Rien d'actif ne reste. */
-function preparer(html, url, local) {
+function preparer(html, url, local, sesPolices) {
   // La base du site relu est posée plus tard, dans la feuille : notre page à nous l'interdit.
   const [, declaree = ''] = /<base\b[^>]*?\bhref\s*=\s*["']?([^"'\s>]+)/i.exec(html) || [];
   const page = new DOMParser().parseFromString(html.replace(/<base\b[^>]*>/gi, ''), 'text/html');
@@ -48,7 +48,8 @@ function preparer(html, url, local) {
   try { base = new URL(declaree, base).href; } catch { /* adresse illisible : celle de la page */ }
   for (const l of page.querySelectorAll('link')) {
     // Les polices de Google sont prises chez Bunny Fonts, en Europe et sans suivi : l'outil n'envoie personne chez Google.
-    const href = (l.getAttribute('href') || '').replace(/^(?:https?:)?\/\/fonts\.googleapis\.com\//i, 'https://fonts.bunny.net/');
+    const demandee = l.getAttribute('href') || '';
+    const href = sesPolices ? demandee : demandee.replace(/^(?:https?:)?\/\/fonts\.googleapis\.com\//i, 'https://fonts.bunny.net/');
     l.setAttribute('href', local?.resoudre(url, href) ?? href);
     if (l.media === 'print' && l.hasAttribute('onload')) l.media = 'all';
     if (!l.getAttribute('href')) l.remove();
@@ -169,9 +170,9 @@ svg,circle{transition:opacity .25s,transform .25s}circle,text{transform-box:fill
  * Rend null si la page ne ressemble à rien sans ses scripts ou ses styles, sinon { places, hauteur, tracer, montrer } :
  * places() mesure où chaque faute se voit (null si elle ne se voit pas) ; tracer(marques, echelle) les dessine et rend le centre de chaque numéro.
  */
-export async function ouvrirLaPage(cadre, { html, url, fautes, local, signal, bouge }) {
+export async function ouvrirLaPage(cadre, { html, url, fautes, local, sesPolices, signal, bouge }) {
   const { html: annote, reperes } = reperer(html, fautes);
-  const { page, base } = preparer(annote, url, local);
+  const { page, base } = preparer(annote, url, local, sesPolices);
   const doc = cadre.contentDocument;
   const suivre = (e) => new Promise((ok) => { e.addEventListener('load', () => ok(true), { once: true }); e.addEventListener('error', () => ok(false), { once: true }); });
   const styles = [...page.querySelectorAll('link')].filter((l) => !l.disabled && cadre.contentWindow.matchMedia(l.media || 'all').matches).map(suivre);

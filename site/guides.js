@@ -30,6 +30,7 @@ export const RAYONS = [
   ] },
   { nom: 'Aller plus loin', liens: [
     { page: 'assistants-ia.html', dessin: 'assistant', nom: 'Depuis Claude, ChatGPT ou Mistral', texte: 'Branchez l’outil à votre assistant IA : il relit votre site à votre place.', suite: ['outils-gratuits-tester-site.html', 'checklist-mise-en-ligne.html', 'mentions-legales-obligatoires.html'] },
+    { page: 'extension-wordpress.html', dessin: 'wordpress', nom: 'L’extension WordPress', texte: 'Tout le site relu depuis WordPress, brouillons compris, et la typographie corrigée en un clic.', suite: ['checklist-mise-en-ligne.html', 'espace-insecable.html', 'mentions-legales-obligatoires.html'] },
     { page: 'controler-site-ligne-de-commande.html', dessin: 'commande', nom: 'En ligne de commande', texte: 'Pour les développeurs : tout le dossier relu, et la mise en ligne arrêtée s’il reste une alerte.', suite: ['verifier-code-html.html', 'checklist-mise-en-ligne.html', 'assistants-ia.html'] },
     { page: 'regles.html', dessin: 'regles', nom: 'Les {{nbControles}} contrôles expliqués', texte: 'Chaque erreur possible, pourquoi elle compte, et le code corrigé.', suite: [] },
     { page: 'etude-sites-artisans.html', dessin: 'etude', nom: 'L’étude sur {{analyses}} sites d’artisans', texte: 'Ce qui manque vraiment, avec la méthode et les chiffres à télécharger.', suite: [] },
@@ -40,7 +41,7 @@ const TOUS = RAYONS.flatMap((r) => r.liens);
 const AUTRES_LANGUES = { 'en/index.html': 'typographie', 'en/rules.html': 'regles', 'en/study.html': 'etude', 'en/french-legal-notice.html': 'obligatoires', 'en/eu-withdrawal-button-checker.html': 'retractation-en', 'es/boton-de-desistimiento.html': 'retractation-es', 'de/widerrufsbutton-pruefen.html': 'retractation-de' };
 export const guide = (page) => TOUS.find((g) => g.page === page);
 /** Les outils qui répondent à une seule question : le menu, le pied de page et l'accueil. */
-export const OUTILS = ['mon-site-n-apparait-pas-sur-google.html', 'verifier-liens-casses.html', 'verifier-mentions-legales.html', 'generateur-mentions-legales.html', 'generateur-politique-confidentialite.html', 'bouton-retractation-obligatoire.html', 'tester-accessibilite-site.html', 'verifier-siret.html', 'corriger-typographie.html'].map(guide);
+export const OUTILS = ['extension-wordpress.html', 'mon-site-n-apparait-pas-sur-google.html', 'verifier-liens-casses.html', 'verifier-mentions-legales.html', 'generateur-mentions-legales.html', 'generateur-politique-confidentialite.html', 'bouton-retractation-obligatoire.html', 'tester-accessibilite-site.html', 'verifier-siret.html', 'corriger-typographie.html'].map(guide);
 export const dessinDe = (page) => guide(page)?.dessin || AUTRES_LANGUES[page];
 
 /** Une ligne de la liste : le dessin, le titre, une phrase. Toute la ligne se touche. */

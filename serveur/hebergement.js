@@ -1,14 +1,13 @@
 // Ce que seul le site en ligne peut dire : https, certificat, redirections, page 404, en-têtes, version de PHP.
 // Chaque contrôle échoue en silence : une panne passagère ne doit jamais devenir une fausse alerte.
 import { enToutesLettres } from '../site/scripts/communs/dates.js';
-import { adresseSure, certificat as lireCertificat, demander, hote } from './reseau.js';
+import { hote } from './adresses.js';
+import { adresseSure, certificat as lireCertificat, demander } from './reseau.js';
 
 // Fin des corrections de sécurité de chaque version : https://www.php.net/supported-versions.php et https://www.php.net/eol.php (lues le 29/12/2026).
 const PHP_FIN = { '5.6': '2018-12-31', '7.0': '2019-01-10', '7.1': '2019-12-01', '7.2': '2020-11-30', '7.3': '2021-12-06', '7.4': '2022-11-28', '8.0': '2023-11-26', '8.1': '2025-12-31', '8.2': '2026-12-31', '8.3': '2027-12-31', '8.4': '2028-12-31', '8.5': '2029-12-31', '8.6': '2030-12-31' };
 const JOUR = 86_400_000;
-const LENT = 1500;
 const jourEnClair = (date) => enToutesLettres(date, 'UTC');
-const secondes = (ms) => `${(ms / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} s`;
 
 /** « www.mon-site.fr » pour « mon-site.fr », et l'inverse. Rien pour un sous-domaine (boutique.mon-site.fr, mon-site.wixsite.com). */
 export function autreNom(nom) {
@@ -110,12 +109,4 @@ export async function controlerHebergement(page, { outils = OUTILS, signal, main
   ]);
   const tous = [...rendus, ...entetes(page, maintenant)].filter(Boolean);
   return { constats: tous.filter((r) => r.regle), vus: tous.filter((r) => r.bon).map((r) => r.bon) };
-}
-
-/** Temps de réponse : la durée du milieu, sur toutes les pages lues. */
-export function vitesse(durees) {
-  if (durees.length < 3) return { constats: [], vus: [] };
-  const milieu = [...durees].sort((a, b) => a - b)[Math.floor(durees.length / 2)];
-  if (milieu > LENT) return { constats: [{ regle: 'en-ligne/serveur-lent', niveau: 'info', message: `Le serveur met ${secondes(milieu)} à répondre, mesuré sur ${durees.length} pages depuis Paris.` }], vus: [] };
-  return { constats: [], vus: [`Réponse du serveur en ${secondes(Math.max(milieu, 50))}, mesurée sur ${durees.length} pages`] };
 }

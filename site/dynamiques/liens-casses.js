@@ -46,6 +46,7 @@ export default ({ etude }) => {
 <p>Sur un hébergement classique (Apache), une ligne dans le fichier <code>.htaccess</code>, à la racine du site, suffit :</p>
 <pre><code>Redirect 301 /ancienne-page.html /nouvelle-page.html</code></pre>
 <p>Avec WordPress, une extension de redirection fait la même chose sans toucher au fichier. Avec un service en ligne comme Wix ou Shopify, cherchez « redirection 301 » dans son aide. Dans tous les cas, redirigez vers la page qui remplace l’ancienne, pas vers l’accueil.</p>
+<p>Votre site est sur WordPress ? L’<a href="extension-wordpress.html">extension gratuite</a> cherche les liens cassés depuis l’administration, brouillons compris, et mène à la page à modifier.</p>
 <h2>Les limites de l’outil</h2>
 <ul>
 <li>Un lien ajouté par un script, après l’ouverture de la page, peut lui échapper.</li>
@@ -55,7 +56,7 @@ export default ({ etude }) => {
 </ul>`;
   const { html, titres } = avecSommaire(contenu);
   return {
-    chemin: CHEMIN, langue: 'fr', type: 'WebApplication', publie: '2026-12-29', modifie: '2026-12-29', nomCourt: 'Liens cassés', scripts: ['liens-casses.js'],
+    chemin: CHEMIN, langue: 'fr', type: 'WebApplication', publie: '2026-12-29', modifie: '2027-01-01', nomCourt: 'Liens cassés', scripts: ['liens-casses.js'],
     titre: 'Liens cassés : vérifier tout un site gratuitement',
     description: 'Donnez l’adresse : jusqu’à 60 pages et 500 liens vérifiés, vers votre site et vers les autres, avec la page où se trouve chaque lien cassé. Sans compte.',
     h1: 'Trouvez les liens cassés de votre site',

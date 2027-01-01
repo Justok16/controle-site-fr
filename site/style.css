@@ -339,6 +339,26 @@ form.adresse label { color: #fff; }
 .barres .piste i { display: block; height: 100%; background: var(--lien); border-radius: 0 4px 4px 0; }
 .barres .fort .piste i { background: var(--rouge); }
 
+/* L'extension WordPress : l'écran de l'ordinateur, et le téléphone posé devant. */
+.bouton.clair { background: #fff; border-color: #fff; color: #1b45a0; } /* le bandeau reste bleu en mode sombre */
+.bouton.contour { border-color: rgb(255 255 255 / .6); color: #fff; }
+@media (hover: hover) { .bouton:is(.clair, .contour):hover { background: var(--sur-bleu-doux); border-color: var(--sur-bleu-doux); color: #10285c; } }
+.page-extension .titre-page .vignette { display: none; } /* la photo de l'écran est juste dessous */
+.titre-page .boutons { margin: 1.75rem 0 0; }
+.titre-page .boutons + .garantie { max-width: 36em; margin-top: 1rem; }
+.duo-wordpress { position: relative; margin-block: 0 clamp(1.5rem, 3vw, 2.5rem); }
+.duo-wordpress img { display: block; height: auto; border-radius: 6px; box-shadow: var(--ombre); }
+.duo-wordpress .grand { width: 100%; }
+.duo-wordpress .petit { position: absolute; right: clamp(-.5rem, 1vw, 1.5rem); bottom: 3.5rem; width: 21%; border-radius: 14px; outline: 5px solid #1d2327; }
+.duo-wordpress figcaption { margin-top: .9rem; color: var(--encre-douce); font-size: 1rem; }
+/* Sur l'accueil, la fenêtre ne montre que le haut du rapport. */
+.sur-wordpress .deux { align-items: center; }
+.fenetre { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 6px; box-shadow: var(--ombre); }
+.fenetre img { display: block; width: 100%; height: auto; }
+@media (max-width: 40rem) { .fenetre { aspect-ratio: 1; max-width: 22rem; } }
+.ecran-wordpress :is(img, picture) { display: block; width: 100%; height: auto; border-radius: 4px; }
+@media (max-width: 40rem) { .duo-wordpress .grand { display: none; } .duo-wordpress .petit { position: static; width: min(100%, 20rem); margin-inline: auto; } }
+
 /* Accueil : la table. Les pages du site d'essai, posées comme des épreuves avant l'impression. */
 .vitrine { overflow: hidden; }
 .vitrine-tete { display: grid; gap: 1.25rem clamp(2rem, 6vw, 5rem); align-items: end; }
@@ -560,6 +580,7 @@ form.adresse label { color: #fff; }
 .etat.avertissement { color: var(--ambre); } .etat.avertissement::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .etat.info { color: var(--lien); } .etat.info::before { border-radius: 2px; }
 .etat.bon::before { width: .38rem; height: .72rem; background: none; border: solid var(--vert); border-width: 0 .14rem .14rem 0; transform: rotate(42deg) translate(-.05rem, -.05rem); margin: 0 .16rem 0 .1rem; }
+.etat.non-relu::before { height: .14rem; transform: translateY(-.22rem); }
 @media (max-width: 40rem) { .feuillet, .etat { font-size: .95rem; } }
 .legende { margin: 1.5rem 0 0; color: var(--encre-douce); max-width: 46em; }
 .s-marge { stroke: var(--marge); stroke-width: .7; fill: none; }
@@ -655,6 +676,7 @@ form.adresse label { color: #fff; }
 .epreuve-ligne.faute mark { text-decoration: underline wavy var(--rouge) .1em; text-underline-offset: .28em; text-decoration-skip-ink: none; }
 .epreuve-ligne.mieux mark { color: var(--vert); }
 .insecable { display: inline-block; width: .8em; height: .5em; margin: 0 .1em; border: solid var(--vert); border-width: 0 .12em .12em; overflow: hidden; }
+.ensemble { white-space: nowrap; }
 @media (max-width: 40rem) {
   .occurrences li, .occurrences.fichiers li { grid-template-columns: minmax(0, 1fr); border-left: 1px solid var(--marge); margin-left: .6rem; }
   .occurrences .ou { border-right: 0; padding-bottom: 0; }

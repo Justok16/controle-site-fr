@@ -308,6 +308,8 @@ test('accessibilité : zoom bloqué, langue invalide, boutons et cadres sans nom
   assert.deepEqual(regles(page('<p lang="francais">x</p>')), ['accessibilite/langue-invalide']);
   assert.deepEqual(regles(page('<p lang="fr-BE">x</p><p lang="en">x</p>')), []);
   assert.deepEqual(regles(page('<button><svg></svg></button><button aria-label="Fermer"><svg></svg></button><button>Envoyer</button>')), ['accessibilite/bouton-sans-nom']);
+  // Bouton « loupe » des thèmes WordPress par blocs, puis Alpine et Vue : le nom arrive avec le script, le code ne permet pas de conclure.
+  assert.deepEqual(regles(page('<button data-wp-bind--aria-label="state.ariaLabel"><svg></svg></button><button :aria-label="nom"><svg></svg></button><button x-bind:title="nom"><svg></svg></button><a href="/a"><span x-text="nom"></span></a>')), []);
   assert.deepEqual(regles(page('<form><input type="image" src="ok.png"><input type="submit" value=""><input type="submit"></form>')), ['accessibilite/bouton-sans-nom', 'accessibilite/bouton-sans-nom']);
   assert.deepEqual(regles(page('<iframe src="https://carte.fr"></iframe><iframe src="https://carte.fr" title="Plan d’accès"></iframe>')), ['accessibilite/cadre-sans-titre']);
 });

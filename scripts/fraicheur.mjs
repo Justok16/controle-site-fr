@@ -10,6 +10,7 @@ import { controlerDossier, controlerLiensExternes } from '../src/index.js';
 import { construire } from '../site/construire.js';
 import { enTexte } from '../serveur/reseau.js';
 import { SITE, SERVICE } from '../src/adresse.js';
+import { versionsDeWordPress } from '../wordpress/fabriquer.js';
 
 export const normaliser = (t) => decode(t.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ').toLowerCase();
 export const ageEnJours = (date, aujourdhui = new Date()) => Math.floor((aujourdhui - new Date(`${date}T00:00:00Z`)) / 864e5);
@@ -68,11 +69,21 @@ export async function lireAnnuaire({ name, version }, lire = telecharger) {
   } catch { return ''; }
 }
 
+/** L'extension a-t-elle été essayée avec le dernier WordPress ? Sinon l'annuaire le dit à tout le monde. */
+export async function lireWordPress(essaye, lire = telecharger) {
+  try {
+    const r = await lire('https://api.wordpress.org/core/version-check/1.7/');
+    if (!r.ok) return '';
+    const courante = (await r.json()).offers[0].current.split('.').slice(0, 2).join('.');
+    return courante === essaye ? '' : `WordPress ${courante} est sorti, l’extension a été essayée avec ${essaye} : lancer « npm run wordpress » dans interface/, puis mettre à jour « Tested up to » (readme.txt, fiche-francaise.txt) et les captures`;
+  } catch { return ''; }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { liste, verifie } = JSON.parse(fs.readFileSync(new URL('../site/hebergeurs.json', import.meta.url), 'utf8'));
   const { liste: officielles } = JSON.parse(fs.readFileSync(new URL('../site/sources.json', import.meta.url), 'utf8'));
   const fiche = JSON.parse(fs.readFileSync(new URL('../server.json', import.meta.url), 'utf8'));
-  const [resultats, mots, serveur, annuaire] = await Promise.all([Promise.all(liste.map(lireSource)), Promise.all(officielles.map(async (s) => ({ s, ...await lireMots(s) }))), serveurVivant(), lireAnnuaire(fiche)]);
+  const [resultats, mots, serveur, annuaire, wordpress] = await Promise.all([Promise.all(liste.map(lireSource)), Promise.all(officielles.map(async (s) => ({ s, ...await lireMots(s) }))), serveurVivant(), lireAnnuaire(fiche), lireWordPress(versionsDeWordPress().essaye)]);
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'fraicheur-'));
   const { infos } = await construire(dossier);
   const { problemes = [] } = await controlerLiensExternes(controlerDossier(dossier));
@@ -83,6 +94,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const r of mots) console.log(`${r.etat.padEnd(10)} ${r.s.nom}${r.detail ? ` : ${r.detail}` : ''}`);
   console.log(`serveur MCP : ${serveur || 'répond'}`);
   console.log(`annuaire MCP : ${annuaire || 'rien à signaler'}`);
+  console.log(`WordPress : ${wordpress || 'rien à signaler'}`);
   console.log(`${casses.length} lien(s) externe(s) cassé(s).`);
 
   const lignes = [];
@@ -90,6 +102,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   partie('Adresses d’hébergeurs à revoir', resultats.filter((r) => ['disparue', 'changee'].includes(r.etat)).map((r) => `**${r.h.nom}** : ${r.detail}. Source : ${r.h.source}`));
   partie('Pages officielles qui ont changé', mots.filter((r) => ['disparue', 'changee'].includes(r.etat)).map((r) => `**${r.s.nom}** : ${r.detail}. Revoir \`${r.s.page}\`. Source : ${r.s.source}`));
   partie('Serveur pour assistants IA', [serveur && `${SERVICE}mcp ${serveur}`, annuaire].filter(Boolean));
+  partie('Extension WordPress', [wordpress].filter(Boolean));
   partie('Liens cassés du site', casses.map((p) => `\`${p.fichier}\` : ${p.message} ${p.extrait || ''}`));
   const vieux = [];
   if (ageEnJours(verifie) > 180) vieux.push(`Les coordonnées des hébergeurs datent du ${verifie} : les relire une par une.`);

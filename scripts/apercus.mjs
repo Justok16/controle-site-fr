@@ -38,6 +38,7 @@ const EXTRAITS = {
   'verifier-siret.html': ['SIRET 732 829 320 000', '47', '74', ''],
   'corriger-typographie.html': ['Rendez-vous à 9', ':', 'h', '30 !'],
   'exemples-mentions-legales.html': ['Camille Durand', ' ', 'EI', ', 12 rue des Artisans, 16700 Ruffec'],
+  'extension-wordpress.html': ['Un projet', ' ', 'insécable', '? Venez le dessiner avec nous.'],
   'controler-site-ligne-de-commande.html': ['8 alertes\u00a0: la mise en ligne ', 'continue', 's’arrête', '.'],
   'assistants-ia.html': ['Votre site est ', 'sûrement en règle', 'à revoir', ' : 5 alertes.'],
   'guides.html': ['Notre ', 'nouveau', 'nouvel', ' atelier ouvre lundi.'],
@@ -133,8 +134,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { pages } = await construire(temporaire);
   const polices = fs.readFileSync(path.join(racine, 'site/style.css'), 'utf8').match(/@font-face\s*{[^}]+}/g).join('\n').replace(/url\((['"]?)(?:\.\/)?polices\//g, (_, q) => `url(${q}${pathToFileURL(path.join(racine, 'site/public/polices')).href}/`);
   const sortie = path.join(racine, 'site/public/apercus');
-  fs.rmSync(sortie, { recursive: true, force: true });
+  // Les photos de l'extension se refont à part, dans un vrai WordPress : scripts/captures-wordpress.mjs.
   fs.mkdirSync(sortie, { recursive: true });
+  for (const f of fs.readdirSync(sortie).filter((n) => !n.startsWith('wordpress-'))) fs.rmSync(path.join(sortie, f));
   const navigateur = await chromium.launch();
   const onglet = await navigateur.newPage({ viewport: { width: 1200, height: 630 } });
   const montrer = async (corps, style = STYLE) => {

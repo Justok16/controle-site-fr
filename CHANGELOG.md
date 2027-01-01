@@ -2,6 +2,10 @@
 
 ## À paraître
 
+- **L’extension WordPress** : tout le site relu depuis l’administration, brouillons compris, avec un lien vers la page à modifier et la typographie corrigée en un clic. Gratuite, sans compte, rien n’est envoyé. Elle se télécharge et s’essaie en ligne sur [sa page](https://controle-site.dig16.fr/extension-wordpress).
+- Un bouton nommé par un script (`data-wp-bind--aria-label`, `:aria-label`, `x-text`…) n’est plus signalé « Bouton sans nom ». Les thèmes récents de WordPress étaient accusés à tort pour leur loupe.
+- Version en ligne : la lecture d’un site est partagée avec l’extension, règle pour règle.
+- Rapport en ligne : une page qui répond par une erreur, ou ne répond pas, est nommée au lieu d’être passée sous silence. Si les mentions légales n’ont pas pu être lues, le bilan écrit « Non relues » et non plus « Rien à signaler ».
 - **Deux nouvelles pages, en espagnol et en allemand** : [Botón de desistimiento](https://controle-site.dig16.fr/es/boton-de-desistimiento) (loi espagnole, à partir du 25 janvier 2027) et [Widerrufsbutton prüfen](https://controle-site.dig16.fr/de/widerrufsbutton-pruefen) (Allemagne depuis le 19 juin 2026, Autriche depuis le 1er octobre). Chacune vérifie une boutique dans sa langue, donne les mots de sa propre loi, les textes à copier, et le réglage de plateformes courantes : Shopware, STRATO, SiteGround, WooCommerce, Shopify.
 - Bouton de rétractation : les boutiques en catalan, en galicien et en basque sont comprises. Le lien répété au bas de chaque page n’est plus pris pour une clause des conditions de vente, et toutes les pages de conditions lues comptent, pas seulement la première.
 - Bouton de rétractation : la phrase officielle à ajouter aux conditions de vente est reconnue dans les 24 langues de l’Union. Le modèle allemand d’avant le bouton (« wenn Sie diesen Vertrag widerrufen ») n’est plus pris pour elle. Un formulaire à télécharger n’est pas un bouton, et une fiche produit n’est pas un formulaire. Trouvé en relisant de vraies boutiques.

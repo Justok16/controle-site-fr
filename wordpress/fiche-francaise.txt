@@ -1,0 +1,107 @@
+Traduction française de readme.txt. L’annuaire de WordPress demande une fiche en anglais ; celle-ci se reporte sur translate.wordpress.org une fois l’extension acceptée.
+
+=== Contrôle Site FR – Liens cassés, mentions légales et typographie française ===
+Tags: broken links, accessibility, typography, seo, french
+Requires at least: 6.2
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: MIT
+License URI: https://opensource.org/license/mit
+
+Relit tout votre site : liens cassés, mentions légales, images, accessibilité, référencement, typographie française. Corrige les espaces d’un clic.
+
+== Description ==
+
+Un lien qui tombe sur une erreur 404, des mentions légales sans hébergeur, un « Lorem ipsum » oublié, un point d’exclamation seul au début d’une ligne : vos visiteurs le voient avant vous.
+
+**Contrôle Site FR relit toutes vos pages et montre chaque faute à sa place, avec la correction.** Ouvrez « Outils », puis « Contrôle du site », et lancez la relecture.
+
+= Ce qui est relu =
+
+* **Les liens** : pages disparues, ancres absentes, liens vides, liens vers d’autres sites qui ne répondent plus.
+* **Les mentions légales** : éditeur, hébergeur, directeur de la publication, téléphone, numéro SIREN ou SIRET dont la clé est fausse, articles de loi remplacés.
+* **La typographie française** : espaces insécables devant « : ; ! ? », guillemets, points de suspension.
+* **Les images** : description absente, dimensions absentes, fichiers introuvables ou trop lourds.
+* **L’accessibilité** : boutons et champs sans nom, niveaux de titres, langue de la page, zoom bloqué.
+* **Le référencement** : titres et descriptions absents, trop longs ou répétés, pages fermées à Google par erreur.
+* **Les formulaires et la vie privée** : lien vers la politique de confidentialité, mesure d’audience chargée sans accord.
+* **Les brouillons** : « Lorem ipsum », « Votre texte ici » et champs jamais remplis.
+
+La liste complète, règle par règle, avec ses sources : [controle-site.dig16.fr/regles](https://controle-site.dig16.fr/regles).
+
+= La typographie, corrigée d’un clic =
+
+L’extension prépare les corrections, vous les montre page par page, et n’enregistre que celles que vous gardez. Un bouton « Annuler » remet l’ancien texte. Elle ne touche ni au code, ni aux formules, ni aux codes courts, ni aux adresses, ni aux blocs des autres extensions. Après l’enregistrement, elle relit les pages publiques pour vérifier que la correction s’y voit.
+
+= Une page avant de la publier =
+
+Dans la liste des pages ou des articles, « Relire » contrôle une seule page, même privée ou à l’état de brouillon. Une page derrière un mot de passe ne peut pas être lue.
+
+= Ce que l’extension ne fait pas =
+
+* Elle ne garantit pas que votre site est en règle : les points de droit sont une aide à la relecture, pas un avis juridique.
+* Elle n’ajoute rien aux pages de votre site : ni script, ni style, ni mention.
+* Elle n’a ni compte, ni version payante, ni publicité.
+
+= Vie privée et services extérieurs =
+
+Votre navigateur lit les pages de votre site et les contrôle sur place. Aucune page, aucun texte, aucune statistique ne part vers un autre service, et l’extension n’enregistre rien dans la base de données. Le total de la dernière relecture reste dans votre navigateur.
+
+Si vous gardez la case « Vérifier aussi les liens vers d’autres sites », votre WordPress demande à chaque adresse citée par vos pages si elle répond encore. Ces sites voient alors une visite de votre serveur, sans aucune autre information.
+
+Le rapport montre vos pages comme vos visiteurs les voient. Leurs images et leurs polices viennent des adresses que vos pages donnent, comme à chaque visite ; l’extension n’en ajoute aucune.
+
+Les liens « La règle en détail » ouvrent une page de controle-site.dig16.fr, seulement si vous cliquez.
+
+= Code source =
+
+Le script de l’extension est assemblé, mais pas compressé. Son code source, ses tests et sa fabrication sont publics : [github.com/Justok16/controle-site-fr](https://github.com/Justok16/controle-site-fr), dossiers `wordpress`, `src`, `serveur` et `site/scripts`. Pour le fabriquer : `npm install`, puis `node wordpress/fabriquer.js`. Les bibliothèques réunies dans le script et leurs licences sont dans `licences.txt`.
+
+== Installation ==
+
+1. Dans WordPress, ouvrez « Extensions », puis « Ajouter une extension ».
+2. Cherchez « Contrôle Site FR », installez l’extension et activez-la.
+3. Ouvrez « Outils », puis « Contrôle du site ».
+4. Choisissez ce que vous voulez relire, puis « Relire le site ».
+
+== Frequently Asked Questions ==
+
+= Qui peut lancer une relecture ? =
+
+Les personnes qui peuvent modifier toutes les pages : administration et rôle « Éditeur ». La correction en un clic demande en plus le droit d’enregistrer du HTML sans filtre, que WordPress donne par défaut à ces deux rôles sur un site seul.
+
+= Combien de pages sont relues ? =
+
+Les 300 contenus les plus récents de chaque type : pages, articles, produits et autres contenus publics. Les liens sont vérifiés jusqu’à 1 500 adresses. L’accueil et les mentions légales sont toujours relus. Si une page ne répond pas, le rapport la nomme.
+
+= Mon site est en construction, caché ou protégé. Est-ce que cela marche ? =
+
+Oui. Si la page d’accueil ne répond pas à un visiteur, l’extension la relit avec votre connexion. Vous pouvez aussi le demander vous-même, avec la case « Mon site n’est pas encore ouvert au public ».
+
+= Elle ne corrige pas certaines fautes de typographie. Pourquoi ? =
+
+Elles ne sont pas dans le texte de la page : elles viennent du menu, du thème ou d’un constructeur de pages comme Elementor. Le rapport les montre, et vous les corrigez dans le constructeur.
+
+= Un lien est signalé cassé alors qu’il marche. =
+
+Certains sites refusent les robots. L’extension pose la question deux fois et ne signale que les réponses « page disparue » (404 et 410) et les noms de domaine qui n’existent plus. Si vous voyez une erreur, signalez-la : [github.com/Justok16/controle-site-fr/issues](https://github.com/Justok16/controle-site-fr/issues).
+
+= Est-ce que mon site sera en règle ? =
+
+Personne ne peut le garantir avec un outil automatique. Le rapport vous montre ce qui manque à coup sûr ou ce qui mérite une vérification.
+
+= Et si mon site n’est pas dans WordPress ? =
+
+Le même contrôle existe en ligne, sans rien installer : [controle-site.dig16.fr](https://controle-site.dig16.fr/).
+
+== Screenshots ==
+
+1. Le choix : quoi relire, et comment.
+2. Le rapport : la page corrigée au stylo, puis chaque faute avec sa correction.
+3. La typographie : chaque changement est montré avant d’être enregistré.
+
+== Changelog ==
+
+= 1.0.0 =
+* Première version : relecture de tout le site ou d’une seule page, brouillons compris, et correction de la typographie.
