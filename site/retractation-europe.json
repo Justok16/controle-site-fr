@@ -1,0 +1,11 @@
+{
+  "date": "2027-01-01",
+  "liste": "https://tranco-list.eu/",
+  "tires": 3000,
+  "pays": {
+    "Germany": { "domaines": 32345, "ouverts": 2007, "boutiques": 352, "clair": 239, "vague": 59, "ailleurs": 4, "rien": 50, "ecartees": { "professionnels": 1, "illisibles": 9 } },
+    "Italy": { "domaines": 14642, "ouverts": 1296, "boutiques": 263, "clair": 56, "vague": 41, "ailleurs": 12, "rien": 154, "ecartees": { "professionnels": 0, "illisibles": 16 } },
+    "Netherlands": { "domaines": 16519, "ouverts": 1248, "boutiques": 251, "clair": 23, "vague": 26, "ailleurs": 45, "rien": 157, "ecartees": { "professionnels": 1, "illisibles": 17 } },
+    "Spain": { "domaines": 5075, "ouverts": 2088, "boutiques": 408, "clair": 39, "vague": 41, "ailleurs": 47, "rien": 281, "ecartees": { "professionnels": 3, "illisibles": 16 } }
+  }
+}

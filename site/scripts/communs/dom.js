@@ -1,4 +1,5 @@
 // Petits outils d'affichage communs aux scripts du site.
+import { selon } from './langue.js';
 import { morceaux } from './texte.js';
 
 export const el = (nom, classe, ...contenu) => {
@@ -31,7 +32,7 @@ export const confirmer = (b, texte) => {
   b.textContent = texte;
   setTimeout(() => { b.textContent = avant; }, 1800);
 };
-export const copier = async (b, texte, fait = 'Copié') => { try { await navigator.clipboard.writeText(texte); confirmer(b, fait); } catch { confirmer(b, 'Copie impossible'); } };
+export const copier = async (b, texte, fait = selon('Copié', 'Copied')) => { try { await navigator.clipboard.writeText(texte); confirmer(b, fait); } catch { confirmer(b, selon('Copie impossible', 'Could not copy')); } };
 export function telecharger(nom, texte, type) {
   const a = el('a');
   a.href = URL.createObjectURL(new Blob([texte], { type }));
@@ -48,7 +49,7 @@ export async function lireAuFilDeLEau(adresse, recevoir, signal) {
   const reponse = await fetch(adresse, { signal });
   if (!reponse.ok) {
     const { erreur } = await reponse.json().catch(() => ({}));
-    throw Object.assign(new Error(erreur || 'Impossible de lire ce site.'), { clair: Boolean(erreur) });
+    throw Object.assign(new Error(erreur || selon('Impossible de lire ce site.', 'This site cannot be read.')), { clair: Boolean(erreur) });
   }
   const lecteur = reponse.body.getReader();
   const decodeur = new TextDecoder();

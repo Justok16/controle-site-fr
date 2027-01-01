@@ -55,6 +55,7 @@ ${groupe((p) => p.langue !== 'en' && !outils.includes(p.chemin) && !['regles.htm
 ## English
 
 ${groupe((p) => p.langue === 'en')}
+- [EU withdrawal button, JSON](${SITE}en/eu-withdrawal-button.json): official wording in 24 languages and start dates in 24 countries, with sources.
 
 ${chiffres(infos)}
 ## Code

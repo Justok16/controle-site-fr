@@ -1,4 +1,5 @@
 // Assemble les évènements de serveur/site.js en un seul rapport. Commun au navigateur et au serveur MCP.
+import { selon } from './langue.js';
 
 /** « https://www.mon-site.fr/tarifs » → « /tarifs » ; l'accueil s'appelle « Accueil ». */
 export function nomDePage(adresse) {
@@ -6,7 +7,7 @@ export function nomDePage(adresse) {
   const url = new URL(adresse);
   let chemin = url.pathname + url.search;
   try { chemin = decodeURI(chemin); } catch { /* adresse mal encodée : gardée telle quelle */ }
-  return chemin === '/' ? 'Accueil' : chemin;
+  return chemin === '/' ? selon('Accueil', 'Home page') : chemin;
 }
 
 const memePage = (a, b) => { const n = (x) => x.replace(/^https?:\/\/(?:www\.)?/i, '').replace(/[#].*$/, '').replace(/\/+$/, ''); return n(a) === n(b); };

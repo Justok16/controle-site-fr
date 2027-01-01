@@ -2,11 +2,14 @@
    Le rouge et l'écriture d'école sont réservés aux corrections. */
 @font-face { font-family: Bricolage; src: url(polices/bricolage.woff2) format('woff2'); font-weight: 500 800; font-display: swap; }
 @font-face { font-family: Atkinson; src: url(polices/atkinson-lisse.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+/* Les lettres accentuées de l'Europe centrale et des pays baltes : chargées seulement là où il y en a. */
+@font-face { font-family: Atkinson; src: url(polices/atkinson-europe.woff2) format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0100-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-0127, U+012A-012B, U+012E-0130, U+0132-0133, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0151, U+0154-0155, U+0158-015B, U+015E-0165, U+016A-016B, U+016E-017E, U+0218-021B; }
 @font-face { font-family: AtkinsonMono; src: url(polices/mono.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: Ecole; src: url(polices/cursive.woff2) format('woff2'); font-display: swap; }
 /* Polices de secours aux mêmes mesures : le texte ne bouge pas quand la vraie police arrive. */
 @font-face { font-family: BricolageRepli; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold'), local('Roboto-Bold'); size-adjust: 77.8%; ascent-override: 119.5%; descent-override: 34.7%; line-gap-override: 0%; font-weight: 500 800; }
-@font-face { font-family: AtkinsonRepli; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto'), local('Roboto-Regular'); size-adjust: 98.3%; ascent-override: 100.1%; descent-override: 32.1%; line-gap-override: 0%; font-weight: 200 800; }
+@font-face { font-family: AtkinsonRepli; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto'), local('Roboto-Regular'); size-adjust: 98.3%; ascent-override: 100.1%; descent-override: 32.1%; line-gap-override: 0%; font-weight: 200 500; }
+@font-face { font-family: AtkinsonRepli; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold'), local('Roboto-Bold'); size-adjust: 98.3%; ascent-override: 100.1%; descent-override: 32.1%; line-gap-override: 0%; font-weight: 600 800; }
 
 :root {
   color-scheme: light dark;
@@ -178,6 +181,7 @@ th { font-weight: 700; border-bottom: 2px solid var(--encre); }
 tbody th { font-weight: 600; border-bottom: 1px solid var(--trait); }
 /* Trois colonnes de texte ne tiennent pas sur un téléphone : chaque ligne devient une fiche. */
 .fiches { margin: 0 0 1.4rem; }
+sup { font-size: .7em; line-height: 0; }
 @media (max-width: 40rem) {
   .fiches thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .fiches, .fiches tbody, .fiches tr, .fiches tbody th, .fiches td { display: block; border: 0; padding: 0; }
@@ -186,6 +190,7 @@ tbody th { font-weight: 600; border-bottom: 1px solid var(--trait); }
   .fiches tbody th { font-size: 1.08em; margin-bottom: .3rem; }
   .fiches td[data-nom] { margin-top: .3rem; color: var(--encre-douce); }
   .fiches td[data-nom]::before { content: attr(data-nom) " : "; font-weight: 600; }
+  .fiches:lang(en) td[data-nom]::before { content: attr(data-nom) ": "; }
   /* Tableau de chiffres : la part en grand, puis le détail. */
   .chiffrees tr { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: .1rem .4rem; }
   .chiffrees tbody th { grid-column: 1 / -1; font-weight: 400; font-size: 1em; }
@@ -772,6 +777,8 @@ form.adresse label { color: #fff; }
 .entoure { position: relative; }
 .entoure svg { position: absolute; left: -.9rem; top: -.15rem; width: calc(100% + 1.8rem); height: calc(100% + .3rem); max-width: none; pointer-events: none; overflow: visible; }
 .entoure path { fill: none; stroke: #ff8c99; stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.entoure.deux-lignes { padding-left: .8rem; border-left: 3px solid #ff8c99; border-radius: 2px; }
+.entoure.deux-lignes svg { display: none; }
 .ecran .courriel p { margin: 0 0 .85rem; line-height: 1.5; }
 .ecran .courriel p:first-child { padding-bottom: .7rem; border-bottom: 1px solid var(--trait); font-weight: 700; }
 .ecran .courriel p:last-child { margin: 0; }
@@ -780,6 +787,33 @@ form.adresse label { color: #fff; }
 pre.a-copier { white-space: pre-wrap; overflow-wrap: break-word; margin-bottom: .3rem; }
 .methode { margin: 0 0 1.5rem; }
 .methode summary { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--lien); font-weight: 600; cursor: pointer; }
+/* Les mots officiels, dans la langue choisie : en/eu-withdrawal-button-checker.html. */
+.choix-langue { display: grid; gap: .4rem; max-width: 24rem; margin: 0 0 1.25rem; }
+.choix-langue label { font-weight: 600; }
+.mots-officiels { margin-top: 0; }
+.mots-officiels .vue p { margin: 0; line-height: 1.55; }
+.mots-officiels .bas-de-page p { margin-bottom: .4rem !important; }
+.mots-officiels .copies { margin: .15rem 0 0 !important; }
+.mots-officiels .manque { color: var(--rouge); font-weight: 600; }
+.ecran .recu-le:not(:empty) { margin-top: .8rem !important; font-size: .97rem; }
+/* L'encre fraîche : les mots qui viennent de changer, le temps d'un regard. Une couleur, aucun mouvement. */
+.change { animation: encre 1.4s ease-out; }
+@keyframes encre { from { background: var(--marge); color: var(--encre); } }
+.langues td { overflow-wrap: anywhere; }
+@media (min-width: 40.01rem) { .langues caption { display: none; } }
+@media (max-width: 40rem) {
+  .langues, .langues caption { display: block; }
+  .langues tr { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: 0 .9rem; padding: .7rem 0; }
+  .langues tbody th { grid-row: span 2; font-size: 1em; margin: 0; }
+  .langues td[data-nom] { margin: 0; }
+  .langues td[data-nom]:last-child { color: var(--encre-douce); }
+  .langues td[data-nom]:nth-child(2) { color: var(--encre); font-weight: 600; }
+  .fiches.langues td[data-nom]::before { content: none; }
+}
+.dates-pays strong { white-space: nowrap; }
+.dates-pays small { display: block; color: var(--encre-douce); font-size: .92em; }
+.phrases dt { font-weight: 700; margin-top: 1.1rem; }
+.phrases dd { margin: .2rem 0 0; }
 .copies { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin: .3rem 0 0 !important; }
 .copies .lien { min-height: 2.75rem; padding-right: 0; }
 .remedes { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-weight: 600; }
@@ -819,7 +853,8 @@ button.lien { background: none; border: 0; padding: .5rem .9rem .5rem 0; color: 
 .v-main { font-family: var(--main); fill: var(--rouge); }
 .v-crayon { fill: none; stroke: var(--rouge); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.2; }
 .guides { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(1.75rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem); }
-.guides li { position: relative; display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); gap: 1.35rem; align-items: center; }
+.guides li { position: relative; display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); gap: 1.35rem; align-items: start; }
+.guides li > div { padding-top: .2rem; }
 .guides h3 { font-size: 1.4rem; line-height: 1.12; }
 .guides a { text-decoration-color: transparent; transition: text-decoration-color .15s; }
 .guides a::after { content: ''; position: absolute; inset: -.6rem; border-radius: 6px; }

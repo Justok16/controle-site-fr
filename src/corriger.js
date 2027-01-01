@@ -9,7 +9,7 @@ const INSECABLES = `${NBSP}${FINE}`;
 export function corrigerTexte(texte) {
   let t = texte;
   // ... → …
-  t = t.replace(/(?<!\.)\.\.\.(?!\.)/gu, '…');
+  t = t.replace(/\.+/gu, (points) => (points.length === 3 ? '…' : points));
   // "texte" → « texte »
   // Seulement si tous les guillemets droits forment des paires propres (1er avec 2e, 3e avec 4e…) :
   // un guillemet orphelin ou une paire vide rendrait l'appariement incertain, on ne touche alors à rien.

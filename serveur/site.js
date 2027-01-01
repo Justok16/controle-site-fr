@@ -8,7 +8,7 @@ import { POIDS_MAX } from '../src/regles/images.js';
 import { enToutesLettres } from '../site/scripts/communs/dates.js';
 import { estPageDeMentions, lienMentions } from '../site/scripts/communs/lien-mentions.js';
 import { cacheeAGoogle, resumer } from '../site/scripts/communs/resumer.js';
-import { PAGE_DE_VENTE } from '../site/scripts/communs/retractation.js';
+import { PAGE_DE_VENTE_UE } from '../site/scripts/communs/retractation-ue.js';
 import { chercherEntreprise, estHebergeur, numerosDe } from './annuaire.js';
 import { controlerHebergement, vitesse } from './hebergement.js';
 import { A_NE_PAS_OUVRIR, disparue, SORTES } from './liens.js';
@@ -178,7 +178,7 @@ export async function relireSite(demande, envoyer, { outils = OUTILS, signal: ar
         if (connu.citations.length < 100 && connu.citations.at(-1).page !== page.url) connu.citations.push(citation); // une fois par page suffit
       } else liens.set(lien.adresse, { ...lien, fois: 1, citations: [citation] });
       // Conditions de vente et rétractation : ce que la loi impose à une boutique se lit là, avant les fiches des produits.
-      if (lien.page) proposer(lien.adresse, PAGE_DE_VENTE.test(`${lien.adresse} ${lien.texte}`) ? 0 : SECONDAIRE.test(lien.adresse) ? 3 : lien.adresse.includes('?') ? 2 : 1);
+      if (lien.page) proposer(lien.adresse, PAGE_DE_VENTE_UE.test(`${lien.adresse} ${lien.texte}`) ? 0 : SECONDAIRE.test(lien.adresse) ? 3 : lien.adresse.includes('?') ? 2 : 1);
     }
     await envoyer({ type: 'page', url: page.url, ...(avecHtml ? { html: page.texte } : {}), duree: page.duree, noindex, connues: connues.size });
   };

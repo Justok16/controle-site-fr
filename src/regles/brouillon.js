@@ -1,9 +1,11 @@
 // Textes de remplissage et restes de gabarit oubliés avant la mise en ligne.
+import { passages } from '../chercher.js';
 import { aPourAncetre, extrait } from '../page.js';
 
+/** [motif, message, balises où ce texte est normal, ce qui ne doit pas le précéder] */
 const MOTIFS = [
   [/lorem ipsum(?: dolor sit amet)?|dolor sit amet/giu, 'Faux texte « lorem ipsum » oublié.'],
-  [/(?<![\w-])(?:TODO|FIXME|XXX+)(?![\w-])/gu, 'Note de travail oubliée dans le texte.'],
+  [/(?:TODO|FIXME|XXX+)(?![\w-])/gu, 'Note de travail oubliée dans le texte.', null, /[\w-]$/],
   [/\b(?:votre (?:texte|titre|slogan|adresse|entreprise|nom) ici|texte à venir)\b/giu, 'Texte de gabarit non remplacé.'],
   // Expressions banales dans une phrase (« le devis porte le nom de l’entreprise ») : gabarit seulement si elles sont seules
   // dans le texte, ou entre crochets, chevrons ou parenthèses.
@@ -18,12 +20,10 @@ export default {
   nom: 'brouillon',
   page(page, signaler) {
     for (const { texte, noeud } of page.textes) {
-      for (const [motif, message, saufDans] of MOTIFS) {
+      for (const [motif, message, saufDans, avant] of MOTIFS) {
         motif.lastIndex = 0;
         if (saufDans && motif.test(texte) && aPourAncetre(noeud.parentNode, (e) => saufDans.test(e.rawTagName || ''))) continue;
-        motif.lastIndex = 0;
-        let m;
-        while ((m = motif.exec(texte))) {
+        for (const m of passages(motif, texte, avant)) {
           signaler({ regle: 'brouillon/texte-oublie', niveau: 'alerte', ...page.ou(noeud, texte, m.index), message, extrait: extrait(texte, m.index) });
         }
       }

@@ -148,6 +148,16 @@ test('étude : aucun nom de site, et des totaux qui se tiennent', () => {
   assert.doesNotMatch(csv, /\bwww\.|\w\.(?:fr|com|net|eu)\b/);
 });
 
+test('site : les mots du bouton de rétractation en un fichier, complet et daté', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(sortie, 'en/eu-withdrawal-button.json'), 'utf8'));
+  assert.equal(d.wording.length, 25);
+  for (const m of d.wording) assert.ok(m.link && m.confirm && /\[[^\]]+\]/.test(m.termsOfSale), m.language);
+  for (const p of d.countries) assert.match(`${p.requiredFrom} ${p.source}`, /^202[67]-\d\d-\d\d https:\/\//, p.country);
+  assert.equal(new Set(d.countries.map((p) => p.country)).size, d.countries.length);
+  const llms = fs.readFileSync(path.join(sortie, 'llms.txt'), 'utf8');
+  assert.match(llms, new RegExp(`dates in ${d.countries.length} countries`), 'le nombre de pays annoncé dans llms.txt');
+});
+
 test('hébergeurs : fiches complètes, sources en https', () => {
   const { liste, verifie } = JSON.parse(lire('site', 'hebergeurs.json'));
   assert.match(verifie, /^\d{4}-\d\d-\d\d$/);
@@ -291,4 +301,11 @@ test('accessibilité : chaque règle WCAG a son critère RGAA, et les 25 critèr
 test('site : « e-mail » et « doit-il » restent entiers, sans toucher au code ni aux titres', () => {
   assert.equal(motsEntiers('<p title="e-mail">Votre e-mail doit-il, a-t-il ?</p>'), '<p title="e-mail">Votre <span class="uni">e-mail</span> <span class="uni">doit-il</span>, <span class="uni">a-t-il</span> ?</p>');
   for (const intact of ['<title>Doit-il ?</title>', '<pre>e-mail</pre>', '<option>e-mail</option>', '<p>mise en ligne, rendez-vous-y, sous-titres</p>']) assert.equal(motsEntiers(intact), intact);
+});
+
+test('site : les scripts se lisent aussi dans un Safari d’avant 2023', () => {
+  // Une seule recherche vers l'arrière, et un Safari d'avant la version 16.4 refuse le fichier entier : plus de menu, plus d'outil. Voir src/chercher.js.
+  const scripts = fs.readdirSync(sortie).filter((f) => f.endsWith('.js'));
+  assert.ok(scripts.length > 5);
+  for (const f of scripts) assert.ok(!/\(\?<[!=]/.test(fs.readFileSync(path.join(sortie, f), 'utf8')), f);
 });

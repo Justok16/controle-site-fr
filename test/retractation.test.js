@@ -22,7 +22,7 @@ test('rétractation : une boutique se reconnaît à son panier, pas à un logici
 });
 
 test('rétractation : les mots clairs, les mots vagues, et ce qui n’a rien à voir', () => {
-  for (const texte of ['Renoncer au contrat ici', 'Se rétracter', 'Exercer mon droit de rétractation', 'Exercer son droit à la rétraction', 'Formulaire de rétractation', 'Rétractation en ligne', 'Déclarer une rétractation', 'Withdraw from contract', 'Annuler mon achat']) assert.equal(lien(texte)?.clair, true, texte);
+  for (const texte of ['Renoncer au contrat ici', 'Se rétracter', 'Rétracter', 'Rétractez-vous ici', 'Pour rétracter ma commande', 'Exercer mon droit de rétractation', 'Exercer son droit à la rétraction', 'Formulaire de rétractation', 'Rétractation en ligne', 'Déclarer une rétractation', 'Withdraw from contract', 'Annuler mon achat']) assert.equal(lien(texte)?.clair, true, texte);
   for (const texte of ['Droit de rétractation', 'Annuler la commande']) assert.equal(lien(texte)?.clair, false, texte);
   for (const texte of ['Machines à rétracter', 'Contact', 'Retours et échanges']) assert.equal(lien(texte), undefined, texte);
   assert.equal(lien('Formulaire de rétractation', '/f.pdf').papier, true, 'un fichier à imprimer ne remplace pas la rétractation en ligne');

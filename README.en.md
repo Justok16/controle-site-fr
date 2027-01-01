@@ -10,7 +10,7 @@ One command, zero configuration: the tool reads every HTML page in a folder and 
 
 It is built for small business websites — craftspeople, shops, associations — where every detail shows. Reports are written in plain French, because the people who fix these sites usually speak French.
 
-**No install needed:** the [online version](https://controle-site.dig16.fr/) (in French) checks a whole live site from its address (pages, links, server, company number), or a folder that never leaves your computer. It can also check whether an online shop has the [withdrawal button](https://controle-site.dig16.fr/bouton-retractation-obligatoire) required in the EU since 19 June 2026.
+**No install needed:** the [online version](https://controle-site.dig16.fr/) (in French) checks a whole live site from its address (pages, links, server, company number), or a folder that never leaves your computer. A separate page in English checks any online shop for the [EU withdrawal button](https://controle-site.dig16.fr/en/eu-withdrawal-button-checker), with the official wording in 24 languages and the start date in 24 countries.
 
 [![Online version home page: a proof sheet corrected in red pencil](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site.dig16.fr/)
 

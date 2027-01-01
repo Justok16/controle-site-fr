@@ -1,4 +1,5 @@
 // Typographie française : espaces insécables, guillemets, points de suspension.
+import { passages } from '../chercher.js';
 import { extrait } from '../page.js';
 
 const INSECABLE = '  ';
@@ -96,14 +97,13 @@ export default {
       }
 
       // ... au lieu de …
-      const suspension = /(?<!\.)\.\.\.(?!\.)/gu;
-      while ((m = suspension.exec(texte))) {
+      for (const s of passages(/\.\.\.(?!\.)/gu, texte, /\.$/)) {
         signaler({
           regle: 'typo/points-de-suspension',
           niveau: 'info',
-          ...page.ou(noeud, texte, m.index),
+          ...page.ou(noeud, texte, s.index),
           message: 'Trois points séparés : utiliser le caractère « … ».',
-          extrait: extrait(texte, m.index),
+          extrait: extrait(texte, s.index),
         });
       }
     }

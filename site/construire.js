@@ -13,6 +13,7 @@ import { gabarit, avecSommaire, sommaire, enClair, nombre, motifExact, SITE } fr
 import { SERVICE, adressePublique } from '../src/adresse.js';
 import { fichierEntetes, fichierRenvois } from './entetes.js';
 import { csv } from './dynamiques/etude.js';
+import { DONNEES, donneesRetractation } from './dynamiques/withdrawal-button.js';
 import { llms, llmsComplet } from './llms.js';
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
@@ -131,6 +132,7 @@ export async function construire(sortie = chemin('../web')) {
   const url = (p) => adressePublique(p.chemin);
   fs.writeFileSync(path.join(sortie, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${publiques.map((p) => `<url><loc>${url(p)}</loc><lastmod>${p.modifie}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(sortie, 'etude-sites-artisans.csv'), `\ufeff${csv(infos.etude)}`); // BOM : Excel lit alors les accents
+  fs.writeFileSync(path.join(sortie, 'en', DONNEES), `${JSON.stringify(donneesRetractation(), null, 2)}\n`);
   fs.writeFileSync(path.join(sortie, 'llms.txt'), adressesPropres(llms(publiques, infos)));
   fs.writeFileSync(path.join(sortie, 'llms-full.txt'), adressesPropres(llmsComplet(publiques, infos)));
   return { pages: publiques.map((p) => ({ chemin: p.chemin, url: url(p), titre: p.titre, h1: p.h1 })), sortie, infos };

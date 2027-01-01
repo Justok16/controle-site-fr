@@ -1,4 +1,5 @@
 // Site professionnel français : mentions légales, numéro SIREN ou SIRET valide.
+import { passages } from '../chercher.js';
 import { extrait, MENTIONS } from '../page.js';
 
 export function luhn(chiffres) {
@@ -25,9 +26,9 @@ export function sirenValide(siren) {
   return /^\d{9}$/.test(siren) && luhn(siren);
 }
 
-const ISOLE = /(?<![\d.,/+]|\d[ \u00A0\u202F-])\d{3}([ .\u00A0\u202F]?)\d{3}\1\d{3}[ .\u00A0\u202F]?\d{5}(?![ .\u00A0\u202F]?\d)/gu;
+const ISOLE = /\d{3}([ .\u00A0\u202F]?)\d{3}\1\d{3}[ .\u00A0\u202F]?\d{5}(?![ .\u00A0\u202F]?\d)/gu;
 /** Les SIRET écrits sans le mot « SIRET » : « Durand SARL 732 829 320 00074 ». */
-export const siretsIsoles = (texte) => [...texte.matchAll(ISOLE)].map((m) => m[0].replace(/\D/g, '')).filter(siretValide);
+export const siretsIsoles = (texte) => [...passages(ISOLE, texte, /[\d.,/+]$|\d[ \u00A0\u202F-]$/)].map((m) => m[0].replace(/\D/g, '')).filter(siretValide);
 
 const TVA = /\bFR[ .\u00A0\u202F]?(\d{2})[ .\u00A0\u202F]?(\d{3})[ .\u00A0\u202F]?(\d{3})[ .\u00A0\u202F]?(\d{3})(?![ .\u00A0\u202F]?\d)/gu;
 /** Les SIREN contenus dans un numéro de TVA français : « FR » + clé + SIREN, la clé valant (12 + 3 × (SIREN mod 97)) mod 97. */

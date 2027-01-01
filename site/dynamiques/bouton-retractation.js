@@ -3,6 +3,7 @@ import { SITE, EDITEUR, avecSommaire, sommaire, enClair, nombre, pourCent } from
 import { accuse } from '../scripts/communs/accuse.js';
 
 const MESURE = JSON.parse(fs.readFileSync(new URL('../retractation.json', import.meta.url), 'utf8'));
+const ALLEMAGNE = JSON.parse(fs.readFileSync(new URL('../retractation-europe.json', import.meta.url), 'utf8')).pays.Germany;
 const CHEMIN = 'bouton-retractation-obligatoire.html';
 const JOUR = '2027-01-01';
 const article = (id) => `https://www.legifrance.gouv.fr/codes/article_lc/${id}`;
@@ -41,11 +42,11 @@ const PHRASE = 'Vous pouvez également exercer votre droit de rétractation en l
 
 /** Ce que dit l'aide officielle de chaque outil, lue le jour dit. */
 const OUTILS = [
-  ['Shopify', 'Paramètres, Comptes clients : activez les retours et les annulations en libre-service, avec au moins 14 jours pour un retour, comptés depuis la livraison du dernier article. Puis mettez en bas de page un lien clair vers cet espace. Selon Shopify, ces réglages « peuvent vous aider » : vérifiez le reste avec les quatre étapes ci-dessus.', 'https://help.shopify.com/fr/manual/compliance/legal/eu-right-of-withdrawal'],
-  ['WooCommerce', 'Aucun réglage tout fait : une page, un formulaire fait avec votre extension habituelle, un e-mail de confirmation automatique, et un lien en bas de page.', 'https://woocommerce.com/posts/eu-withdrawal-link-requirement/'],
+  ['Shopify', 'Paramètres, Comptes clients : activez les retours et les annulations en libre-service, avec au moins 14 jours pour un retour, comptés depuis la livraison du dernier article. Puis mettez en bas de page un lien clair vers cet espace. Selon Shopify, ces réglages « peuvent vous aider » : vérifiez le reste avec les quatre étapes de cette page.', 'https://help.shopify.com/fr/manual/compliance/legal/eu-right-of-withdrawal'],
+  ['WooCommerce', 'Depuis la version 11.1 (septembre 2026), l’option « Rétractation de commande » fournit la page, le formulaire, le bouton « Confirmer la rétractation » et l’accusé de réception. Elle est désactivée au départ : activez-la dans <b>WooCommerce &gt; Réglages &gt; Avancé &gt; Fonctionnalités</b>, puis ajoutez vous-même le lien en bas de page.', 'https://developer.woocommerce.com/2026/08/27/order-withdrawal-woocommerce-11-1/'],
   ['Wix', 'Créez une page avec un formulaire, puis un bouton qui y mène, visible sans se connecter.', 'https://support.wix.com/en/article/displaying-an-order-cancelation-button-on-your-site'],
   ['Squarespace', 'Ajoutez un bloc Formulaire au pied de page, en mode « lightbox » : il devient un bouton. L’accusé de réception reste à envoyer vous-même.', 'https://support.squarespace.com/hc/en-us/articles/46757991027213-Add-an-EU-right-of-withdrawal-Button'],
-  ['PrestaShop', 'Nous n’avons pas trouvé de fonction intégrée dans son aide officielle. Il faut un module, ou une page avec votre formulaire. Avant de payer, vérifiez qu’il suit les quatre étapes ci-dessus.', ''],
+  ['PrestaShop', 'Nous n’avons pas trouvé de fonction intégrée dans son aide officielle. Il faut un module, ou une page avec votre formulaire. Avant de payer, vérifiez qu’il suit les quatre étapes de cette page.', ''],
 ];
 
 const FAQ = [
@@ -132,12 +133,13 @@ ${copier(ACCUSE, 'Copier l’e-mail')}
 <div class="apercu"><p>${enPage(PHRASE)}</p></div>
 ${copier(PHRASE, 'Copier la phrase')}
 </div>
+<p><strong>Vous vendez aussi à l’étranger ?</strong> Le lien se lit dans la langue de la boutique. Les mots officiels des 24 langues de l’Union, et la date où il devient obligatoire dans 24 pays, sont sur <a href="en/eu-withdrawal-button-checker.html" hreflang="en">notre page européenne</a>, en anglais.</p>
 <p>Cette phrase est celle du <a href="${MODELE}">modèle officiel</a>. Elle complète votre clause sur la rétractation, sans la remplacer. Vous devez dire au client, avant l’achat, que ce moyen existe et où le trouver (<a href="${INFORMER}">article L221-5</a>).</p>
 <h2 id="outils">Shopify, WooCommerce, PrestaShop, Wix, Squarespace</h2>
 <table class="fiches">
 <thead><tr><th scope="col">Votre outil</th><th scope="col">Comment faire</th></tr></thead>
 <tbody>
-${OUTILS.map(([nom, comment, source]) => `<tr><th scope="row">${source ? `<a href="${source}">${nom}</a>` : nom}</th><td data-nom="Comment faire">${comment}</td></tr>`).join('\n')}
+${OUTILS.map(([nom, comment, source]) => `<tr data-outil="${nom}"><th scope="row">${source ? `<a href="${source}">${nom}</a>` : nom}</th><td data-nom="Comment faire">${comment}</td></tr>`).join('\n')}
 </tbody></table>
 <p class="discret">Aides officielles lues le ${enClair(JOUR)}. Celles de WooCommerce, de Wix et de Squarespace sont en anglais.</p>
 <h2 id="mesure">Six mois après, une boutique sur sept a un lien clair</h2>
@@ -148,6 +150,7 @@ ${barre(m.vague, 'Un lien vague dès l’accueil', '«\u00a0Droit de rétractati
 ${barre(m.ailleurs, 'Un lien seulement dans les conditions de vente ou l’aide', 'Parfois vers un fichier à imprimer.')}
 ${barre(m.rien, 'Aucun lien trouvé', 'Ni à l’accueil, ni dans les conditions de vente et l’aide.')}
 </ul>
+<p>En Allemagne, le même jour et avec la même méthode, ${pourCent(ALLEMAGNE.clair, ALLEMAGNE.boutiques)} % des boutiques en « .de » avaient ce lien (${ALLEMAGNE.clair} sur ${ALLEMAGNE.boutiques}). Les <a href="en/eu-withdrawal-button-checker.html#study" hreflang="en">chiffres de cinq pays</a> sont en anglais.</p>
 <details class="methode"><summary>La méthode et ses limites</summary><p>${nombre(m.tires)} adresses tirées au hasard parmi les ${nombre(m.domaines)} noms en « .fr » du classement <a href="${m.liste}">Tranco</a> des sites les plus visités. ${nombre(m.ouverts)} ont laissé lire leur accueil, et ${m.boutiques + m.ecartees.professionnels + m.ecartees.illisibles} vendaient en ligne. Nous avons écarté ${m.ecartees.professionnels} boutiques réservées aux professionnels, et ${m.ecartees.illisibles} sans lien clair dans leur code, mais impossibles à ouvrir dans un navigateur : en les comptant, la part tomberait à ${pourCent(m.clair, m.boutiques + m.ecartees.illisibles)} %. Pour les autres sans lien clair, la page a été ouverte dans un vrai navigateur, scripts compris, depuis les États-Unis : un bouton réservé aux visiteurs européens a pu nous échapper. Parmi les boutiques sans lien, ${m.sansConditions} ne montraient aucune page de conditions ou d’aide que nous puissions lire.</p><p>Ce chiffre ne dit pas combien de boutiques sont en faute. Certaines ne vendent que des produits sans droit de rétractation, d’autres rangent le bouton dans l’espace client. Aucune n’est nommée.</p></details>
 <h2>Ce que l’on risque</h2>
 <p>L’amende administrative va jusqu’à <strong>15 000 €</strong> pour une personne, entrepreneur individuel compris, et <strong>75 000 €</strong> pour une société ou une association (<a href="${AMENDE}">article L242-13</a>). Les montants sont les mêmes si vous n’annoncez pas ce droit avant l’achat (<a href="${AMENDE_INFO}">article L242-10</a>).</p>
@@ -155,6 +158,7 @@ ${barre(m.rien, 'Aucun lien trouvé', 'Ni à l’accueil, ni dans les conditions
   const { html, titres } = avecSommaire(contenu);
   return {
     chemin: CHEMIN, langue: 'fr', type: 'WebApplication', publie: JOUR, modifie: JOUR, nomCourt: 'Bouton de rétractation', scripts: ['bouton-retractation.js'], moteur: 'controle.js',
+    traductions: { fr: CHEMIN, en: 'en/eu-withdrawal-button-checker.html', defaut: 'en/eu-withdrawal-button-checker.html' },
     titre: 'Bouton de rétractation obligatoire : vérifiez votre site',
     description: 'Donnez l’adresse de votre boutique : l’outil cherche le bouton de rétractation, obligatoire depuis le 19 juin 2026. Textes à copier, Shopify, WooCommerce.',
     h1: 'Votre boutique a-t-elle son bouton de rétractation ?',

@@ -1,18 +1,19 @@
 // Lit un site entier au fil de l'eau : l'écran d'attente, puis chaque page posée sur la planche dès qu'elle est lue.
 import { SERVICE } from '../../../src/adresse.js';
 import { accord, bouton, el, lireAuFilDeLEau } from './dom.js';
+import { selon } from './langue.js';
 import { plancheEnCours } from './planche.js';
 import { nomDePage } from './relire-site.js';
 
-export const INJOIGNABLE = 'Impossible de lire ce site pour le moment. Réessayez dans un instant.';
+export const INJOIGNABLE = selon('Impossible de lire ce site pour le moment. Réessayez dans un instant.', 'This site cannot be read right now. Try again in a moment.');
 
 /** Ce que l'on voit pendant la lecture : les feuillets se posent un à un sur la table. */
 export function ecranDeLecture(adresse, arreter) {
   const planche = plancheEnCours();
-  const titre = el('h2', '', 'Lecture en cours');
+  const titre = el('h2', '', selon('Lecture en cours', 'Reading'));
   titre.tabIndex = -1;
-  const etape = el('p', 'etape', `Je cherche ${adresse}.`);
-  const noeud = el('div', 'cadre', el('div', 'table', el('div', 'lecture-tete', el('div', '', titre, etape), bouton('Arrêter ici', arreter, 'bouton')), planche.liste));
+  const etape = el('p', 'etape', selon(`Je cherche ${adresse}.`, `Looking for ${adresse}.`));
+  const noeud = el('div', 'cadre', el('div', 'table', el('div', 'lecture-tete', el('div', '', titre, etape), bouton(selon('Arrêter ici', 'Stop here'), arreter, 'bouton')), planche.liste));
   return { noeud, titre, planche, dire: (t) => { etape.textContent = t; } };
 }
 
@@ -41,9 +42,21 @@ export async function suivreSite(adresse, { releve, ecran, signal, garder = () =
   }, signal);
 }
 
+/** Le serveur répond en français. Sur une page en anglais, le même motif est dit en anglais ; un motif inconnu devient INJOIGNABLE. */
+const EN_ANGLAIS = [
+  [/introuvable/, 'Website not found: check the address.'],
+  [/trop de temps/, 'The site takes too long to answer.'],
+  [/plusieurs fois/, 'This site has just been read several times. Wait a minute.'],
+  [/certificat/, 'The site’s security certificate is not valid: visitors see a warning instead of the site.'],
+  [/robots\.txt/, 'This site asks robots not to read it (robots.txt).'],
+  [/refuse/, 'This site refuses automated reading.'],
+  [/^Adresse|http et https|vérifiez l’adresse/, 'Check the address. Example: www.my-site.com'],
+];
+const enAnglais = (message) => EN_ANGLAIS.find(([motif]) => motif.test(message))?.[1] || INJOIGNABLE;
+
 /** Pourquoi il n'y a rien à montrer, ou rien (null) si les pages déjà lues suffisent à un rapport. */
 export function sansRapport(e, pages) {
   if (pages && (e.name === 'AbortError' || e.clair || pages > 1)) return null;
-  if (e.name === 'AbortError') return 'Lecture arrêtée avant la première page.';
-  return e.clair ? e.message : INJOIGNABLE;
+  if (e.name === 'AbortError') return selon('Lecture arrêtée avant la première page.', 'Stopped before the first page was read.');
+  return e.clair ? selon(e.message, enAnglais(e.message)) : INJOIGNABLE;
 }

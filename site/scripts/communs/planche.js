@@ -2,6 +2,7 @@
 // Chaque feuillet est la silhouette de la vraie page (ses titres, ses textes, ses images, dans l'ordre),
 // et chaque trait de crayon est posé à la hauteur de la vraie faute.
 import { accord, bouton, el, svg } from './dom.js';
+import { selon } from './langue.js';
 import { raccourcir } from './passage.js';
 
 const L = 84, H = 112, GAUCHE = 15, DROITE = 77, HAUT = 10, BAS = 105, ESPACE = 2.6;
@@ -81,11 +82,11 @@ export function etatDe(problemes) {
   if (n.alerte) return ['alerte', accord(n.alerte, 'alerte')];
   if (n.avertissement) return ['avertissement', accord(n.avertissement, 'à vérifier', 'à vérifier')];
   if (n.info) return ['info', accord(n.info, 'conseil')];
-  return ['bon', 'En ordre'];
+  return ['bon', selon('En ordre', 'Read')];
 }
 
 /** Une longue adresse passe à la ligne après une barre, un tiret ou avant un point, pas au milieu d'un mot. */
-const couper = (nom) => nom.split(/(?<=[/_-])|(?=\.)/).flatMap((m, i) => (i ? [el('wbr'), m] : [m]));
+const couper = (nom) => nom.replace(/[/_-]/g, '$&\n').replace(/\./g, '\n.').split('\n').filter(Boolean).flatMap((m, i) => (i ? [el('wbr'), m] : [m]));
 
 function feuillet(page, problemes, choisir, marques = problemes) {
   const [etat, mots] = etatDe(problemes);

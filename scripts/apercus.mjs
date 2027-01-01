@@ -23,7 +23,7 @@ const EXTRAITS = {
   'etude-sites-artisans.html': ['Conformément à l’article ', '6', '1-1', ' de la loi n° 2004-575'],
   'generateur-mentions-legales.html': ['Directeur de la publication : ', '[votre nom]', 'Camille Durand', ''],
   'generateur-politique-confidentialite.html': ['Vos données sont gardées ', 'indéfiniment', 'trois ans au plus', '.'],
-  'mention-rgpd-formulaire-contact.html': ['', 'Nous', 'Durand Menuiserie', ' utilise ces informations pour répondre à votre demande.'],
+  'mention-rgpd-formulaire-contact.html': ['Vos réponses sont lues par ', 'nous', 'Durand Menuiserie', ', et personne d’autre.'],
   'verifier-mentions-legales.html': ['Ce site est hébergé par ', ' ', 'le nom ?', ''],
   'adresse-hebergeur-mentions-legales.html': ['Ce site est hébergé par ', 'OVH', 'OVH SAS, 59100 Roubaix', ''],
   'mentions-legales-obligatoires.html': ['Conformément à l’article ', '6', '1-1', ' de la loi n° 2004-575'],
@@ -31,7 +31,7 @@ const EXTRAITS = {
   'checklist-mise-en-ligne.html': ['Bienvenue chez ', 'Votre entreprise', 'Durand Menuiserie', ''],
   'texte-alternatif-image.html': ['alt="', 'IMG_2043', 'Escalier en chêne', '"'],
   'espace-insecable.html': ['À partir de 1', ' ', 'insécable', '200 € TTC'],
-  'bouton-retractation-obligatoire.html': ['', 'Retours', 'Renoncer au contrat ici', ''],
+  'bouton-retractation-obligatoire.html': ['Livraison\u2003CGV\u2003', 'Retours', 'Renoncer au contrat ici', '\u2003Contact'],
   'mon-site-n-apparait-pas-sur-google.html': ['Visibilité du site\u00a0: ', 'privé', 'public', '.'],
   'verifier-liens-casses.html': ['mon-site.fr/', 'tarif', 'tarifs', '.html'],
   'tester-accessibilite-site.html': ['<button>', ' ', 'Envoyer', '</button>'],
@@ -42,6 +42,7 @@ const EXTRAITS = {
   'guides.html': ['Notre ', 'nouveau', 'nouvel', ' atelier ouvre lundi.'],
   'en/index.html': ['Devis gratuit et sans ', 'engagment', 'engagement', ', sous 48 h.'],
   'en/rules.html': ['<img src="chantier.jpg"', ' ', 'alt="…"', '>'],
+  'en/eu-withdrawal-button-checker.html': ['Delivery\u2003Terms\u2003', 'Returns', 'withdraw from contract here', '\u2003Contact'],
   'en/study.html': ['Conformément à l’article ', '6', '1-1', ' de la loi n° 2004-575'],
 };
 /** Le rapport d'exemple, ouvert pour de vrai dans le site fabriqué : la page corrigée de l'accueil. */
@@ -142,6 +143,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const empreintes = {};
   for (const page of pages) {
     await montrer(LOGO + dessin(page));
+    // Un mot coupé par le bord ne se voit qu'une fois partagé : la fabrication s'arrête avant.
+    const coupe = await onglet.evaluate(() => { const f = document.querySelector('.feuille').getBoundingClientRect(); return [...document.querySelectorAll('.feuille p, .faute b')].map((e) => e.getBoundingClientRect()).some((r) => r.left < f.left + 12 || r.right > f.right - 12) || [...document.querySelectorAll('h1, h1 span')].some((e) => e.getBoundingClientRect().right > 1200 - 40 || e.scrollWidth > e.clientWidth + 1 && e.tagName === 'H1'); });
+    if (coupe) throw new Error(`${page.chemin} : un mot sort de l'image, à raccourcir dans EXTRAITS`);
     await onglet.screenshot({ path: path.join(sortie, `${nomImage(page.chemin)}.png`) });
     empreintes[page.chemin] = empreinteImage(page);
   }

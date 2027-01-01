@@ -36,7 +36,7 @@ export const RAYONS = [
 ];
 
 const TOUS = RAYONS.flatMap((r) => r.liens);
-const EN_ANGLAIS = { 'en/index.html': 'typographie', 'en/rules.html': 'regles', 'en/study.html': 'etude', 'en/french-legal-notice.html': 'obligatoires' };
+const EN_ANGLAIS = { 'en/index.html': 'typographie', 'en/rules.html': 'regles', 'en/study.html': 'etude', 'en/french-legal-notice.html': 'obligatoires', 'en/eu-withdrawal-button-checker.html': 'retractation-en' };
 export const guide = (page) => TOUS.find((g) => g.page === page);
 /** Les outils qui répondent à une seule question : le menu, le pied de page et l'accueil. */
 export const OUTILS = ['mon-site-n-apparait-pas-sur-google.html', 'verifier-liens-casses.html', 'verifier-mentions-legales.html', 'generateur-mentions-legales.html', 'generateur-politique-confidentialite.html', 'bouton-retractation-obligatoire.html', 'tester-accessibilite-site.html', 'verifier-siret.html', 'corriger-typographie.html'].map(guide);

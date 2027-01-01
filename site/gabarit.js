@@ -11,7 +11,7 @@ export const EDITEUR = { '@type': 'Organization', '@id': 'https://dig16.fr/#orga
 
 const MENU = {
   fr: [['./', 'Contrôler un site'], ['Outils', [...OUTILS.map((o) => [o.page, o.nom]), ['assistants-ia.html', 'Depuis Claude, ChatGPT ou Mistral']]], ['guides.html', 'Guides'], ['regles.html', 'Les contrôles'], ['etude-sites-artisans.html', 'L’étude']],
-  en: [['en/', 'Overview'], ['en/rules.html', 'Rules'], ['en/study.html', 'Study'], ['en/french-legal-notice.html', 'Legal notice']],
+  en: [['en/', 'Overview'], ['en/rules.html', 'Rules'], ['en/study.html', 'Study'], ['en/french-legal-notice.html', 'Legal notice'], ['en/eu-withdrawal-button-checker.html', 'Withdrawal button']],
 };
 
 export const echapper = (t) => String(t).replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -46,7 +46,7 @@ export function gabarit(page, infos) {
   if (accueil) graphe.push({ '@type': 'WebSite', '@id': `${SITE}#site`, name: 'controle-site-fr', alternateName: ['Contrôle site FR', 'contrôle-site-fr'], url: SITE, inLanguage: ['fr', 'en'], publisher: EDITEUR });
   if (!accueil && !sansIndex) graphe.push({ '@type': 'BreadcrumbList', itemListElement: fil.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: f.nom, item: f.url })) });
   graphe.push(...schemas);
-  const langues = traductions && !sansIndex ? [['fr', traductions.fr], ['en', traductions.en], ['x-default', traductions.fr]].map(([l, c]) => `<link rel="alternate" hreflang="${l}" href="${adresse(c)}">`).join('\n') + '\n' : '';
+  const langues = traductions && !sansIndex ? [['fr', traductions.fr], ['en', traductions.en], ['x-default', traductions.defaut || traductions.fr]].map(([l, c]) => `<link rel="alternate" hreflang="${l}" href="${adresse(c)}">`).join('\n') + '\n' : '';
   const autreLangue = fr ? { href: traductions ? lien(traductions.en.replace(/index\.html$/, '')) : lien('en/'), hreflang: 'en', nom: 'English' } : { href: traductions && traductions.fr !== 'index.html' ? lien(traductions.fr) : racine, hreflang: 'fr', nom: 'Français' };
   const dessin = dessinDe(chemin);
   const actif = (cible) => adresse(cible === './' ? 'index.html' : cible) === url;
@@ -118,7 +118,7 @@ ${fr ? aLireEnsuite(chemin) : ''}
       ['Guides', [['checklist-mise-en-ligne.html', 'Liste avant mise en ligne'], ['mentions-legales-obligatoires.html', 'Mentions légales obligatoires'], ['exemples-mentions-legales.html', 'Exemples de mentions légales'], ['adresse-hebergeur-mentions-legales.html', 'Adresse de l’hébergeur'], ['mention-rgpd-formulaire-contact.html', 'Phrase RGPD d’un formulaire'], ['bandeau-cookies-obligatoire.html', 'Bandeau cookies'], ['texte-alternatif-image.html', 'Texte alternatif'], ['espace-insecable.html', 'Espace insécable'], ['outils-gratuits-tester-site.html', 'Outils gratuits de test'], ['verifier-code-html.html', 'Vérifier son code HTML']]],
       ['Projet', [['regles.html', `Les ${infos.nbControles} contrôles`], ['etude-sites-artisans.html', 'L’étude 2026'], [DEPOT, 'Code source'], ['https://www.npmjs.com/package/controle-site-fr', 'Paquet npm'], [`${DEPOT}/issues`, 'Signaler une erreur'], ['mentions-legales.html', 'Mentions légales']]],
     ] : [
-      ['Tool', [['en/', 'Overview'], ['en/rules.html', `All ${infos.nbControles} checks`], ['en/study.html', '2026 study'], ['en/french-legal-notice.html', 'French legal notice'], ['assistants-ia.html', 'AI assistants (MCP), in French']]],
+      ['Tool', [['en/', 'Overview'], ['en/rules.html', `All ${infos.nbControles} checks`], ['en/study.html', '2026 study'], ['en/french-legal-notice.html', 'French legal notice'], ['en/eu-withdrawal-button-checker.html', 'EU withdrawal button'], ['assistants-ia.html', 'AI assistants (MCP), in French']]],
       ['Project', [[DEPOT, 'Source code'], ['https://www.npmjs.com/package/controle-site-fr', 'npm package'], [`${DEPOT}/issues`, 'Report a false positive']]],
     ]).map(([nom, liens]) => `<nav aria-label="${nom}"><h2>${nom}</h2><ul>${liens.map(([c, n]) => `<li><a href="${/^https:/.test(c) ? c : lien(c)}">${n}</a></li>`).join('')}</ul></nav>`).join('\n    ')}
   </div>

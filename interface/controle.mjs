@@ -83,6 +83,32 @@ async function essayerGoogle(onglet, verifier) {
   }
 }
 
+/** La page européenne : une boutique allemande, un site qui refuse la lecture, puis les mots officiels dans une autre langue. */
+async function essayerBoutonUE(onglet, verifier) {
+  const page = (corps, pied) => JSON.stringify({ type: 'page', url: 'https://www.essai.test/', html: `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Muster Keramik</title><link rel="stylesheet" href="/wp-content/plugins/woocommerce/a.css"></head><body><a href="/warenkorb">Warenkorb</a><button>In den Warenkorb</button>${corps}<footer>${pied}</footer></body></html>`, connues: 1 });
+  const fin = JSON.stringify({ type: 'fin', url: 'https://www.essai.test/', robots: null, mentions: null, bloque: false, pages: 1, connues: 1, refusees: 0, plan: null, liens: { trouves: 0, verifies: 0, externes: 0 } });
+  for (const [corps, titre] of [
+    [`${page('<h1>Schalen</h1>', '<a href="/widerrufsrecht">Widerrufsrecht</a>')}\n${fin}\n`, 'There is a link, but it is not clear enough'],
+    [`${JSON.stringify({ type: 'erreur', erreur: 'Ce site refuse d’être lu automatiquement (code 403).' })}\n`, null],
+  ]) {
+    await onglet.route('**/api/site?*', (r) => r.fulfill({ contentType: 'application/x-ndjson', headers: { 'access-control-allow-origin': '*' }, body: corps }));
+    await onglet.fill('#url', 'essai.test');
+    await onglet.click('#lancer');
+    await onglet.waitForFunction((t) => (t ? document.querySelector('#resultat h2')?.textContent === t : document.querySelector('#resultat .erreur')), titre, { timeout: 15000 });
+    await verifier(`bilan européen : ${titre || 'refus'}`);
+    const vu = await onglet.textContent('#resultat');
+    if (titre && !/What to do with WooCommerce.+Order withdrawal.+Read the official help/.test(vu)) defauts.push('bilan européen : l’aide de WooCommerce manque');
+    if (/[«»]|\b(?:boutique|lecture|site refuse d|pages? lues?)\b|[éèêà]/.test(vu)) defauts.push(`bilan européen : du français dans la page anglaise, ${vu.slice(0, 300)}`);
+    await onglet.unroute('**/api/site?*');
+  }
+  await onglet.selectOption('#langue', 'pl');
+  const mots = await onglet.evaluate(() => ['d-lien', 'd-confirmer', 'd-phrase'].map((i) => { const e = document.getElementById(i); return `${e.lang} ${e.textContent.slice(0, 24)}`; }));
+  if (mots[0] !== 'pl odstąp od umowy tutaj' || !mots[1].startsWith('pl potwierdź') || !mots[2].startsWith('pl ')) defauts.push(`mots officiels : ${mots.join(' | ')}`);
+  await onglet.click('#d-confirmer');
+  await onglet.waitForTimeout(1500);
+  await verifier('mots officiels en polonais');
+}
+
 /** Le bouton de rétractation : une boutique sans lien, une boutique en règle, puis l'exemple que l'on essaie dans la page. */
 async function essayerRetractation(onglet, verifier) {
   const page = (chemin, corps, pied = '') => ({ type: 'page', url: `https://www.essai.test${chemin}`, html: `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Durand Céramique</title></head><body><a href="/panier">Panier</a>${corps}<footer>${pied}</footer></body></html>`, connues: 2 });
@@ -200,13 +226,16 @@ async function relire(navigateur, ecran) {
     await onglet.mouse.move(0, 0);
     // Une couleur mesurée au milieu d'un fondu est fausse : on attend la fin des animations.
     await onglet.evaluate(() => { for (const a of document.getAnimations()) { try { a.finish(); } catch { a.cancel(); } } });
-    const { violations, largeur } = await onglet.evaluate(async (axe) => {
+    const { coupes, violations, largeur } = await onglet.evaluate(async (axe) => {
       if (!window.axe) (0, eval)(axe);
       const r = await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] });
-      return { largeur: document.documentElement.scrollWidth - document.documentElement.clientWidth, violations: r.violations.map((v) => `${v.id} : ${v.nodes.length} fois, ${v.nodes[0].target.join(' ')}`) };
+      // Un mot écrit dans un dessin et coupé par le bord de sa feuille ne fait pas déborder la page : on le mesure à part, dans les unités du dessin.
+      const coupes = [...document.querySelectorAll('svg text')].filter((t) => { const b = t.getBBox(); const v = t.ownerSVGElement.viewBox.baseVal; return b.width && v.width && (b.x < v.x || b.x + b.width > v.x + v.width); }).map((t) => t.textContent);
+      return { coupes, largeur: document.documentElement.scrollWidth - document.documentElement.clientWidth, violations: r.violations.map((v) => `${v.id} : ${v.nodes.length} fois, ${v.nodes[0].target.join(' ')}`) };
     }, AXE);
     for (const v of violations) defauts.push(`${ou} : accessibilité, ${v}`);
     if (largeur > 0) defauts.push(`${ou} : déborde de ${largeur} pixels`);
+    for (const t of new Set(coupes)) defauts.push(`${ou} : « ${t} » est coupé par le bord de son dessin`);
   };
   for (const page of pages) {
     ou = `${page} (${ecran.nom})`;
@@ -216,6 +245,7 @@ async function relire(navigateur, ecran) {
     if (page === 'tester-accessibilite-site.html') await essayerAccessibilite(onglet, verifier);
     if (page === 'mon-site-n-apparait-pas-sur-google.html') await essayerGoogle(onglet, verifier);
     if (page === 'bouton-retractation-obligatoire.html') await essayerRetractation(onglet, verifier);
+    if (page === 'en/eu-withdrawal-button-checker.html') await essayerBoutonUE(onglet, verifier);
     if (page === 'generateur-politique-confidentialite.html') await essayerConfidentialite(onglet, verifier, ou);
     if (page !== 'index.html') continue;
     // Le rapport d'exemple : la partie la plus riche du site, fabriquée par le vrai outil.
