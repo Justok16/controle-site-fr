@@ -27,6 +27,8 @@ jobs:
             options: ''
           - nom: le plus ancien accepté
             options: '--wp 6.2 --php 7.4'
+          - nom: contrôleur officiel de l'annuaire
+            options: '--annuaire'
     name: WordPress, ${{ matrix.nom }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -1,6 +1,6 @@
 // L'extension dans un vrai WordPress, la dernière version, ouvert dans un vrai navigateur : node interface/wordpress.mjs
-// Relit le site d'essai, corrige la typographie, annule, relit un brouillon, passe axe-core, puis le contrôleur officiel de l'annuaire (Plugin Check).
-// --wp 6.2 --php 7.4 : sur un WordPress plus ancien. --captures <dossier> : photographie aussi l'écran, pour l'annuaire et pour notre site.
+// Relit le site d'essai, corrige la typographie, annule, relit un brouillon, passe axe-core, et lit le journal des erreurs de PHP.
+// --annuaire : seulement le contrôleur officiel de l'annuaire (Plugin Check). --wp 6.2 --php 7.4 : sur un WordPress plus ancien. --captures <dossier> : photographie aussi l'écran, pour l'annuaire et pour notre site.
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -22,7 +22,8 @@ const BASE = `https://${NOM}`; // une adresse imaginaire en https, menée à cet
 const ECRAN = `${BASE}/wp-admin/tools.php?page=controle-site-fr`;
 
 const defauts = [];
-const verifier = (vrai, quoi) => { if (!vrai) defauts.push(quoi); console.log(`${vrai ? '✓' : '✗'} ${quoi}`); };
+const debut = Date.now();
+const verifier = (vrai, quoi) => { if (!vrai) defauts.push(quoi); console.log(`${vrai ? '✓' : '✗'} ${quoi} (${Math.round((Date.now() - debut) / 1000)} s)`); };
 
 // --- Un WordPress neuf ---
 const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'extension-'));
@@ -43,9 +44,12 @@ for (const [nom, octets] of await fichiersDeLExtension()) {
 const plan = recette(null);
 plan.preferredVersions = { wp: option('--wp') || 'latest', php: option('--php') || '8.3' };
 plan.login = false; // la personne se connecte elle-même : les pages sont bien lues comme un visiteur
+fs.mkdirSync(path.join(dossier, 'journal'));
+const erreursPhp = path.join(dossier, 'journal', 'php.log');
+plan.steps.push({ step: 'defineWpConfigConsts', consts: { WP_DEBUG: true, WP_DEBUG_LOG: '/journal/php.log', WP_DEBUG_DISPLAY: false } });
 plan.steps.push({ step: 'activatePlugin', pluginPath: 'controle-site-fr/controle-site-fr.php' });
-const annuaireAussi = !captures && !option('--wp'); // Plugin Check demande un WordPress récent
-if (annuaireAussi) plan.steps.push({ step: 'installPlugin', pluginData: { resource: 'wordpress.org/plugins', slug: 'plugin-check' }, options: { activate: true } });
+const annuaire = process.argv.includes('--annuaire');
+if (annuaire) plan.steps.push({ step: 'installPlugin', pluginData: { resource: 'wordpress.org/plugins', slug: 'plugin-check' }, options: { activate: true } });
 // Trois pages que les photos ne montrent pas : une d'un constructeur de pages (son vrai texte est ailleurs), une privée, une derrière un mot de passe.
 if (!captures) plan.steps.push({ step: 'runPHP', code: `<?php require '/wordpress/wp-load.php';
   wp_set_current_user( 1 );
@@ -55,7 +59,7 @@ if (!captures) plan.steps.push({ step: 'runPHP', code: `<?php require '/wordpres
   wp_insert_post( array( 'post_title' => 'Page secrète', 'post_password' => 'secret' ) + $page );` });
 fs.writeFileSync(path.join(dossier, 'recette.json'), JSON.stringify(plan));
 const playground = path.join(path.dirname(requerir.resolve('@wp-playground/cli/package.json')), 'wp-playground.js');
-const wordpress = spawn(process.execPath, [playground, 'server', `--port=${PORT}`, `--site-url=${BASE}`, `--blueprint=${path.join(dossier, 'recette.json')}`, `--mount=${path.join(dossier, 'controle-site-fr')}:/wordpress/wp-content/plugins/controle-site-fr`], { stdio: ['ignore', 'pipe', 'pipe'] });
+const wordpress = spawn(process.execPath, [playground, 'server', `--port=${PORT}`, `--site-url=${BASE}`, `--blueprint=${path.join(dossier, 'recette.json')}`, `--mount=${path.join(dossier, 'controle-site-fr')}:/wordpress/wp-content/plugins/controle-site-fr`, `--mount=${path.join(dossier, 'journal')}:/journal`], { stdio: ['ignore', 'pipe', 'pipe'] });
 let journal = '';
 const pret = new Promise((ok, non) => {
   const lire = (m) => { journal += m; if (journal.includes('Ready!')) ok(); };
@@ -82,107 +86,108 @@ try {
   await page.click('#wp-submit');
   await page.waitForLoadState();
 
-  // --- Le contrôleur officiel de l'annuaire : une bonne minute, dans un autre onglet, pendant le reste ---
-  const annuaire = annuaireAussi && (async () => {
-    const onglet = await contexte.newPage();
-    await onglet.goto(`${BASE}/wp-admin/tools.php?page=plugin-check&plugin=controle-site-fr/controle-site-fr.php`);
-    for (const c of await onglet.locator('#wpbody-content input[type=checkbox][name*=categories], #wpbody-content input[type=checkbox][name*=types]').all()) await c.check();
-    await onglet.locator('#plugin-check__submit').click();
-    await onglet.getByText(/Checks complete/).first().waitFor({ timeout: 150_000 });
-    const avis = (await onglet.locator('#plugin-check__results tbody tr').allInnerTexts()).filter((t) => /ERROR|WARNING/.test(t));
-    const conclusion = await onglet.getByText(/Checks complete/).first().innerText();
+  // --- Le contrôleur officiel de l'annuaire, dans un WordPress à lui : en partant, il retire un fichier que WordPress cherche encore un instant ---
+  if (annuaire) {
+    await page.goto(`${BASE}/wp-admin/tools.php?page=plugin-check&plugin=controle-site-fr/controle-site-fr.php`);
+    for (const c of await page.locator('#wpbody-content input[type=checkbox][name*=categories], #wpbody-content input[type=checkbox][name*=types]').all()) await c.check();
+    await page.locator('#plugin-check__submit').click();
+    await page.getByText(/Checks complete/).first().waitFor({ timeout: 150_000 });
+    const avis = (await page.locator('#plugin-check__results tbody tr').allInnerTexts()).filter((t) => /ERROR|WARNING/.test(t));
+    const conclusion = await page.getByText(/Checks complete/).first().innerText();
     verifier(!avis.length && /No errors found/.test(conclusion), `contrôleur officiel de WordPress : ${conclusion}${avis.map((t) => `\n    ${t.replace(/\s+/g, ' ').slice(0, 300)}`).join('')}`);
-  })();
-  if (annuaire) annuaire.catch(() => {}); // l'erreur est rendue à la fin, par « await annuaire »
+  } else await essayer();
 
-  const accessible = async (ou) => {
-    await page.evaluate(AXE);
-    const { violations } = await page.evaluate(() => globalThis.axe.run(document.getElementById('controle-site-fr'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'], rules: { region: { enabled: false } } }));
-    verifier(!violations.length, `accessibilité : ${ou}${violations.map((v) => `\n    ${v.id} : ${v.nodes[0].target} ${v.nodes[0].failureSummary}`).join('')}`);
-  };
-  const photo = async (nom, cible = page, options = {}) => { if (captures) await cible.screenshot({ path: path.join(captures, `${nom}.png`), ...options }); };
-  const brut = () => page.evaluate(async () => {
-    const tout = [];
-    for (const t of ['pages', 'posts']) for (const c of await globalThis.wp.apiFetch({ path: `/wp/v2/${t}?context=edit&per_page=50&status=any&orderby=id` })) tout.push([c.id, c.title.raw, c.content.raw]);
-    return JSON.stringify(tout);
-  });
-  const debordement = (onglet) => onglet.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  async function essayer() {
+    const accessible = async (ou) => {
+      await page.evaluate(AXE);
+      const { violations } = await page.evaluate(() => globalThis.axe.run(document.getElementById('controle-site-fr'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'], rules: { region: { enabled: false } } }));
+      verifier(!violations.length, `accessibilité : ${ou}${violations.map((v) => `\n    ${v.id} : ${v.nodes[0].target} ${v.nodes[0].failureSummary}`).join('')}`);
+    };
+    const photo = async (nom, cible = page, options = {}) => { if (captures) await cible.screenshot({ path: path.join(captures, `${nom}.png`), ...options }); };
+    const brut = () => page.evaluate(async () => {
+      const tout = [];
+      for (const t of ['pages', 'posts']) for (const c of await globalThis.wp.apiFetch({ path: `/wp/v2/${t}?context=edit&per_page=50&status=any&orderby=id` })) tout.push([c.id, c.title.raw, c.content.raw]);
+      return JSON.stringify(tout);
+    });
+    const debordement = (onglet) => onglet.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-  // --- Tout le site ---
-  await page.goto(ECRAN);
-  await page.getByRole('button', { name: 'Relire le site' }).waitFor();
-  await page.evaluate(() => document.fonts.ready);
-  await accessible('le départ');
-  await photo('depart');
-  const avant = await brut();
-  await page.getByRole('button', { name: 'Relire le site' }).click();
-  await page.locator('#verdict-du-rapport').waitFor();
-  const constats = await page.locator('.constat h3').allInnerTexts();
-  for (const attendu of ['Texte de brouillon oublié', 'SIREN ou SIRET dont la clé', 'Lien interne cassé', 'Mentions légales sans hébergeur', 'Espace ordinaire avant']) verifier(constats.some((c) => c.startsWith(attendu)), `trouvé : ${attendu}`);
-  verifier(!constats.some((c) => /^Bouton sans nom/.test(c)), 'le thème de WordPress n’est pas accusé à tort');
-  verifier(await page.locator('.modifier').count() > 0, 'chaque faute mène à la page à modifier');
-  await page.waitForTimeout(1500);
-  await accessible('le rapport');
-  if (captures) {
-    await page.setViewportSize({ width: 1280, height: 1240 });
-    await page.locator('.copie.prete').waitFor();
-    await page.waitForTimeout(1500);
-    await page.evaluate(() => { document.activeElement?.blur(); globalThis.scrollTo({ top: 0, behavior: 'instant' }); });
-    await photo('rapport');
-    await page.setViewportSize({ width: 1280, height: 1000 });
-  }
-
-  // --- La typographie ---
-  await page.getByRole('button', { name: 'Préparer les corrections' }).click();
-  await page.locator('.soin-pages').waitFor();
-  await accessible('les corrections');
-  await photo('typographie', page.locator('.soin'));
-  const choisies = await page.locator('.soin-pages > li').count();
-  verifier(choisies > 2 && !(await page.locator('.soin-pages').innerText()).includes('Page construite'), 'une page faite avec un constructeur n’est pas corrigée pour rien');
-  perdre = !captures; // WordPress enregistre, mais le navigateur ne le saura pas
-  await page.getByRole('button', { name: /^Enregistrer les corrections/ }).click();
-  await page.getByText('C’est enregistré').waitFor();
-  verifier(!perdre && (await page.locator('.soin-etat').innerText()).includes(`sur ${choisies}\u00a0pages`), 'une réponse perdue n’est pas prise pour un échec');
-  verifier(await page.locator('.soin-ratees').count() === 0, `chaque correction se voit sur la page affichée${(await page.locator('.soin-ratees').allInnerTexts()).map((t) => `\n    ${t}`)}`);
-  verifier((await page.locator('.soin-etat').innerText()).includes('L’ancien texte reste dans les révisions'), 'l’ancien texte est gardé en révision');
-  verifier(await brut() !== avant, 'les corrections sont dans WordPress');
-  await page.getByRole('button', { name: 'Annuler ces corrections' }).click();
-  await page.getByText('Annulé').waitFor();
-  verifier(await brut() === avant, 'l’annulation rend le texte d’avant, à la lettre près');
-
-  // --- Un brouillon, depuis la liste des pages ---
-  await page.goto(`${BASE}/wp-admin/edit.php?post_type=page`);
-  await page.goto(await page.locator('.controle-site-fr a[aria-label*="Tarifs 2027"]').getAttribute('href'));
-  await page.locator('#verdict-du-rapport').waitFor();
-  const relireSeule = (titre) => page.locator(`.controle-site-fr a[aria-label*="${titre}"]`);
-  verifier(/Tarifs 2027 \(brouillon\)/.test(await page.locator('.rapport-tete').innerText()), 'un brouillon se relit seul');
-  if (!captures) {
-    await page.goto(`${BASE}/wp-admin/edit.php?post_type=page`);
-    verifier(await relireSeule('Page secrète').count() === 0, 'une page derrière un mot de passe ne propose pas d’être relue');
-    await page.goto(await relireSeule('Page privative').getAttribute('href'));
+    // --- Tout le site ---
+    await page.goto(ECRAN);
+    await page.getByRole('button', { name: 'Relire le site' }).waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await accessible('le départ');
+    await photo('depart');
+    const avant = await brut();
+    await page.getByRole('button', { name: 'Relire le site' }).click();
     await page.locator('#verdict-du-rapport').waitFor();
-    verifier(/Page privative \(privé\)/.test(await page.locator('.rapport-tete').innerText()), 'une page privée se relit seule');
-  }
+    const constats = await page.locator('.constat h3').allInnerTexts();
+    for (const attendu of ['Texte de brouillon oublié', 'SIREN ou SIRET dont la clé', 'Lien interne cassé', 'Mentions légales sans hébergeur', 'Espace ordinaire avant']) verifier(constats.some((c) => c.startsWith(attendu)), `trouvé : ${attendu}`);
+    verifier(!constats.some((c) => /^Bouton sans nom/.test(c)), 'le thème de WordPress n’est pas accusé à tort');
+    verifier(await page.locator('.modifier').count() > 0, 'chaque faute mène à la page à modifier');
+    await page.waitForTimeout(1500);
+    await accessible('le rapport');
+    if (captures) {
+      await page.setViewportSize({ width: 1280, height: 1240 });
+      await page.locator('.copie.prete').waitFor();
+      await page.waitForTimeout(1500);
+      await page.evaluate(() => { document.activeElement?.blur(); globalThis.scrollTo({ top: 0, behavior: 'instant' }); });
+      await photo('rapport');
+      await page.setViewportSize({ width: 1280, height: 1000 });
+    }
 
-  // --- Sur un téléphone ---
-  const taille = { width: 360, height: 780 };
-  const mobile = captures ? await (await navigateur.newContext({ viewport: taille, locale: 'fr-FR', ignoreHTTPSErrors: true, deviceScaleFactor: 3, reducedMotion: 'reduce', storageState: await contexte.storageState() })).newPage() : page;
-  await mobile.setViewportSize(taille);
-  await mobile.goto(ECRAN);
-  await mobile.getByRole('button', { name: 'Relire le site' }).waitFor();
-  verifier(await debordement(mobile) <= 0, 'rien ne déborde sur un téléphone : le départ');
-  await mobile.getByRole('button', { name: 'Relire le site' }).click();
-  await mobile.locator('#verdict-du-rapport').waitFor();
-  verifier(await debordement(mobile) <= 0, 'rien ne déborde sur un téléphone : le rapport');
-  await photo('telephone', mobile);
-  if (captures) {
-    await mobile.getByRole('button', { name: 'Préparer les corrections' }).click();
-    await mobile.locator('.soin-pages').waitFor();
-    await photo('typographie-telephone', mobile.locator('.soin'));
-  }
+    // --- La typographie ---
+    await page.getByRole('button', { name: 'Préparer les corrections' }).click();
+    await page.locator('.soin-pages').waitFor();
+    await accessible('les corrections');
+    await photo('typographie', page.locator('.soin'));
+    const choisies = await page.locator('.soin-pages > li').count();
+    verifier(choisies > 2 && !(await page.locator('.soin-pages').innerText()).includes('Page construite'), 'une page faite avec un constructeur n’est pas corrigée pour rien');
+    perdre = !captures; // WordPress enregistre, mais le navigateur ne le saura pas
+    await page.getByRole('button', { name: /^Enregistrer les corrections/ }).click();
+    await page.getByText('C’est enregistré').waitFor();
+    verifier(!perdre && (await page.locator('.soin-etat').innerText()).includes(`sur ${choisies}\u00a0pages`), 'une réponse perdue n’est pas prise pour un échec');
+    verifier(await page.locator('.soin-ratees').count() === 0, `chaque correction se voit sur la page affichée${(await page.locator('.soin-ratees').allInnerTexts()).map((t) => `\n    ${t}`)}`);
+    verifier((await page.locator('.soin-etat').innerText()).includes('L’ancien texte reste dans les révisions'), 'l’ancien texte est gardé en révision');
+    verifier(await brut() !== avant, 'les corrections sont dans WordPress');
+    await page.getByRole('button', { name: 'Annuler ces corrections' }).click();
+    await page.getByText('Annulé').waitFor();
+    verifier(await brut() === avant, 'l’annulation rend le texte d’avant, à la lettre près');
 
-  await annuaire;
-  verifier(!erreurs.length, `aucune erreur de script${erreurs.map((e) => `\n    ${e}`).join('')}`);
+    // --- Un brouillon, depuis la liste des pages ---
+    await page.goto(`${BASE}/wp-admin/edit.php?post_type=page`);
+    await page.goto(await page.locator('.controle-site-fr a[aria-label*="Tarifs 2027"]').getAttribute('href'));
+    await page.locator('#verdict-du-rapport').waitFor();
+    const relireSeule = (titre) => page.locator(`.controle-site-fr a[aria-label*="${titre}"]`);
+    verifier(/Tarifs 2027 \(brouillon\)/.test(await page.locator('.rapport-tete').innerText()), 'un brouillon se relit seul');
+    if (!captures) {
+      await page.goto(`${BASE}/wp-admin/edit.php?post_type=page`);
+      verifier(await relireSeule('Page secrète').count() === 0, 'une page derrière un mot de passe ne propose pas d’être relue');
+      await page.goto(await relireSeule('Page privative').getAttribute('href'));
+      await page.locator('#verdict-du-rapport').waitFor();
+      verifier(/Page privative \(privé\)/.test(await page.locator('.rapport-tete').innerText()), 'une page privée se relit seule');
+    }
+
+    // --- Sur un téléphone ---
+    const taille = { width: 360, height: 780 };
+    const mobile = captures ? await (await navigateur.newContext({ viewport: taille, locale: 'fr-FR', ignoreHTTPSErrors: true, deviceScaleFactor: 3, reducedMotion: 'reduce', storageState: await contexte.storageState() })).newPage() : page;
+    await mobile.setViewportSize(taille);
+    await mobile.goto(ECRAN);
+    await mobile.getByRole('button', { name: 'Relire le site' }).waitFor();
+    verifier(await debordement(mobile) <= 0, 'rien ne déborde sur un téléphone : le départ');
+    await mobile.getByRole('button', { name: 'Relire le site' }).click();
+    await mobile.locator('#verdict-du-rapport').waitFor();
+    verifier(await debordement(mobile) <= 0, 'rien ne déborde sur un téléphone : le rapport');
+    await photo('telephone', mobile);
+    if (captures) {
+      await mobile.getByRole('button', { name: 'Préparer les corrections' }).click();
+      await mobile.locator('.soin-pages').waitFor();
+      await photo('typographie-telephone', mobile.locator('.soin'));
+    }
+
+    verifier(!erreurs.length, `aucune erreur de script${erreurs.map((e) => `\n    ${e}`).join('')}`);
+    const php = (fs.existsSync(erreursPhp) ? fs.readFileSync(erreursPhp, 'utf8') : '').split('\n').filter((l) => l.includes('plugins/controle-site-fr'));
+    verifier(!php.length, `aucune erreur PHP${php.map((l) => `\n    ${l.slice(0, 300)}`).join('')}`);
+  }
 } finally {
   await navigateur?.close();
   wordpress.kill();
