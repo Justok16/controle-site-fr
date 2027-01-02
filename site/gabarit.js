@@ -78,7 +78,7 @@ ${sansIndex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical
 <meta property="og:image" content="${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${echapper(sansBalises(h1))}">
+<meta property="og:image:alt" content="${echapper(sansBalises(page.h1Partage || h1))}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b45a0">
 <link rel="icon" href="${racine}icone.svg" type="image/svg+xml">

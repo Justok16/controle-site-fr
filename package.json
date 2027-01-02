@@ -69,6 +69,7 @@
     "lint": "eslint .",
     "exemple": "node bin/controle-site-fr.js exemples/site-avec-erreurs",
     "web": "node site/construire.js",
+    "docs": "node scripts/doc-regles.js",
     "couverture": "node --test --experimental-test-coverage"
   },
   "repository": {

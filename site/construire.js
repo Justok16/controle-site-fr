@@ -28,6 +28,9 @@ export function infosDuProjet() {
   const etude = JSON.parse(fs.readFileSync(chemin('etude.json'), 'utf8'));
   const { version } = JSON.parse(fs.readFileSync(chemin('../package.json'), 'utf8'));
   const regles = { ...CATALOGUE, ...EN_LIGNE };
+  // Oubli courant quand on ajoute une règle : le dire ici, en clair, plutôt que de laisser une page échouer plus loin.
+  const muettes = [...Object.keys(CATALOGUE).filter((id) => !EXPLICATIONS[id]), ...Object.keys(EN_LIGNE).filter((id) => !EXPLICATIONS_EN_LIGNE[id])];
+  if (muettes.length) throw new Error(`Règle sans explication : ${muettes.join(', ')}. L'ajouter dans site/explications.js : pourquoi elle compte, comment corriger, et un exemple avant/après s'il aide.`);
   const compteFamille = (f) => Object.keys(regles).filter((id) => id.startsWith(`${f}/`)).length;
   const part = (n, total) => Math.round((100 * n) / total);
   const { mentions, telephone, images, analyses, ecartes, alertes, sitesParRegle } = etude;
@@ -144,7 +147,7 @@ export async function construire(sortie = chemin('../web')) {
   fs.writeFileSync(path.join(sortie, 'en', DONNEES), `${JSON.stringify(donneesRetractation(), null, 2)}\n`);
   fs.writeFileSync(path.join(sortie, 'llms.txt'), adressesPropres(llms(publiques, infos)));
   fs.writeFileSync(path.join(sortie, 'llms-full.txt'), adressesPropres(llmsComplet(publiques, infos)));
-  return { pages: publiques.map((p) => ({ chemin: p.chemin, url: url(p), titre: p.titre, h1: p.h1, publie: p.publie })), sortie, infos };
+  return { pages: publiques.map((p) => ({ chemin: p.chemin, url: url(p), titre: p.titre, h1: p.h1Partage || p.h1, publie: p.publie })), sortie, infos };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

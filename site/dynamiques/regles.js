@@ -43,6 +43,7 @@ ${r.ref ? `<p>${/^WCAG/.test(r.ref) ? `<a href="https://www.w3.org/Translations/
     titre: `Les ${nbControles} erreurs à chercher sur un site, et leur correction`,
     description: `Accessibilité, mentions légales, liens, images, référencement, typographie : ${nbControles} erreurs de site expliquées, avec le code corrigé et leur fréquence réelle.`,
     h1: `Les ${nbControles} contrôles, expliqués`,
+    h1Partage: 'Chaque contrôle, expliqué', // sans nombre : une règle de plus ne demande pas de refaire l'image de partage
     chapo: `Pour chaque erreur : pourquoi elle compte, comment la corriger et combien de vrais sites la font. ${nbRegles} règles relisent le code des pages, ${nbEnLigne} contrôles regardent le site en ligne et son serveur. <a href="./">Relire un site</a>.`,
     corps: `<div class="cadre feuille">
 <div class="recherche" id="recherche" hidden>

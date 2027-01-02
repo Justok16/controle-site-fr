@@ -1,5 +1,5 @@
 {
-  "//": "Coordonnées relevées sur les pages officielles de chaque hébergeur (champ source, et sourceTelephone quand le numéro est sur une autre page). telephone vaut null quand l'hébergeur n'en publie pas sur ces pages. Le contrôle mensuel (scripts/fraicheur.mjs) relit chaque source et cherche le texte du champ temoin.",
+  "//": "Coordonnées relevées sur les pages officielles de chaque hébergeur (champ source, et sourceTelephone quand le numéro est sur une autre page). telephone vaut null quand l'hébergeur n'en publie pas sur ces pages. Le contrôle de chaque semaine (scripts/fraicheur.mjs) relit chaque source et cherche le texte du champ temoin.",
   "verifie": "2026-12-29",
   "liste": [
     { "id": "alwaysdata", "nom": "alwaysdata", "societe": "ALWAYSDATA, SARL", "adresse": "91 rue du Faubourg Saint-Honoré, 75008 Paris, France", "telephone": "01 84 16 23 40", "sourceTelephone": "https://www.alwaysdata.com/fr/contact/", "source": "https://www.alwaysdata.com/fr/mentions-legales/", "temoin": "91 rue du Faubourg Saint-Honoré" },

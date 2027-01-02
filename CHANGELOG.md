@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- **Contribuer devient plus simple** : un guide pas à pas dans [CONTRIBUTING.md](CONTRIBUTING.md), des tickets pour commencer, et une seule commande, `npm run docs`, qui remet à jour la documentation et les nombres des README. Sous Windows, elle ne faisait rien. Une règle sans explication est maintenant nommée, au lieu d’une erreur incompréhensible.
 - **Nouvelle page** [Presse et vidéo](https://controle-site.dig16.fr/presse) : un film de démonstration en largeur et en hauteur, des images, des textes prêts à copier et les chiffres de l’étude, à reprendre librement. Le film est aussi en haut du README ; `scripts/film.mjs` le refait sur le vrai outil.
 - Version en ligne : une même adresse demandée par plusieurs personnes n’est lue qu’une fois, et chacune reçoit le rapport. Il dit de quand date la lecture, avec un bouton pour en faire une neuve. Avant, la cinquième demande de la minute était refusée.
 - Version en ligne : `/index.html` et `/` sont reconnues comme une seule page quand elles disent la même chose. L’accueil était lu deux fois, et ses fautes comptées en double. Trouvé en filmant l’outil.

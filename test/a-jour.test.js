@@ -7,6 +7,7 @@ import { CATALOGUE } from '../src/index.js';
 import { EN_LIGNE } from '../site/regles-en-ligne.js';
 import { infosDuProjet } from '../site/construire.js';
 import { motifExact } from '../site/gabarit.js';
+import { nombresAJour } from '../scripts/doc-regles.js';
 
 const lire = (chemin) => fs.readFileSync(new URL(`../${chemin}`, import.meta.url), 'utf8');
 
@@ -19,6 +20,12 @@ test('à jour : le nombre de règles et de tests annoncé dans les README est le
     for (const [phrase, nombre] of texte.matchAll(/\b(\d+) (?:règles|rules)\b/g)) assert.equal(Number(nombre), total, `${fichier} : « ${phrase} », il y en a ${total}`);
     for (const [phrase, nombre] of texte.matchAll(/(?:Plus de|More than) (\d+) (?:automated )?tests/g)) assert.equal(Number(nombre), infos.nbTests, `${fichier} : « ${phrase} », écrire ${infos.nbTests}`);
   }
+});
+
+test('à jour : « npm run docs » remet au vrai les nombres des README, et ne touche à rien d’autre', () => {
+  const vieux = 'Liste les 9 règles. All 9 rules. Plus de 10 tests automatiques, More than 10 automated tests, 1 076 sites, 24 languages.';
+  assert.equal(nombresAJour(vieux, { nbRegles: 72, nbTests: 210 }), 'Liste les 72 règles. All 72 rules. Plus de 210 tests automatiques, More than 210 automated tests, 1 076 sites, 24 languages.');
+  for (const fichier of ['README.md', 'README.en.md']) assert.equal(nombresAJour(lire(fichier), infosDuProjet()), lire(fichier), 'lancer : npm run docs');
 });
 
 test('à jour : chaque outil du serveur MCP est cité dans les README et dans la page des assistants', () => {

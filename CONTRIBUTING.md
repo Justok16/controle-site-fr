@@ -2,6 +2,44 @@
 
 Merci de votre intérêt. Les contributions sont les bienvenues, même petites.
 
+*English speakers are welcome too: tickets and pull requests in English are fine.*
+
+## Votre première contribution
+
+Jamais participé à un projet ? Celui-ci s'y prête : les fichiers sont courts, en français, et chaque ticket « [good first issue](https://github.com/Justok16/controle-site-fr/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) » dit quoi changer, où, et comment vérifier.
+
+1. **Choisissez un ticket** sans personne dessus, et écrivez « je m'en occupe » en commentaire.
+2. **Copiez le projet** : bouton « Fork » en haut de la page, puis, avec [Node.js](https://nodejs.org/fr) 22 ou plus récent :
+
+   ```bash
+   git clone https://github.com/VOTRE-NOM/controle-site-fr.git
+   cd controle-site-fr
+   npm install
+   git switch -c mon-changement
+   ```
+
+3. **Écrivez d'abord le test**, dans `test/controle.test.js` : un cas qui doit être signalé, un cas qui ne doit pas l'être. Pour ne lancer que le vôtre : `node --test --test-name-pattern="début du nom" test/controle.test.js`.
+4. **Changez le code**, puis regardez le résultat sur une vraie page : `node bin/controle-site-fr.js exemples/site-avec-erreurs`.
+5. **Vérifiez tout** : `npm run docs`, `npm test`, `npm run lint`.
+6. **Envoyez** : `git commit -am "Ce que fait le changement"`, `git push -u origin mon-changement`, puis ouvrez la demande de fusion que GitHub vous propose. Elle peut être incomplète : dites où vous bloquez.
+
+Un assistant IA peut vous aider. Relisez et essayez ce que vous envoyez : c'est vous qui répondrez aux questions.
+
+### Ajouter une règle : les quatre endroits
+
+| Où | Quoi |
+| --- | --- |
+| `src/regles/` | la règle elle-même, dans le fichier de sa famille |
+| `src/catalogue.js` | son niveau et sa phrase, en français et en anglais |
+| `site/explications.js` | pourquoi elle compte, comment corriger, un exemple avant/après |
+| `test/controle.test.js` | un cas signalé, un cas qui ne doit rien signaler |
+
+`npm run docs` s'occupe du reste : la documentation et les nombres écrits dans les README.
+
+### Ajouter un hébergeur
+
+Une ligne dans `site/hebergeurs.json`, à sa place dans l'ordre alphabétique. `source` est la page officielle où l'adresse est écrite, `temoin` un morceau de cette adresse recopié tel quel : un robot relit la page chaque semaine et prévient si elle change. `telephone` vaut `null` si l'hébergeur n'en publie pas.
+
 ## Signaler un problème
 
 Ouvrez un ticket avec :
@@ -19,6 +57,7 @@ git clone https://github.com/Justok16/controle-site-fr.git
 cd controle-site-fr
 npm install
 npm test
+npm run docs
 npm run lint
 ```
 

@@ -6,5 +6,5 @@
 
 - [ ] `npm test` passe · passes
 - [ ] `npm run lint` passe · passes
-- [ ] Nouvelle règle : ajoutée dans `src/catalogue.js`, puis `node scripts/doc-regles.js` · New rule: added to the catalogue and docs regenerated
-- [ ] Ligne ajoutée dans `CHANGELOG.md` (rubrique « Non publié ») · Changelog entry
+- [ ] Nouvelle règle : ajoutée dans `src/catalogue.js`, et expliquée dans `site/explications.js`, puis `npm run docs` · New rule: added to the catalogue, explained, docs regenerated
+- [ ] Ligne ajoutée dans `CHANGELOG.md`, rubrique « À paraître » (facultatif, nous pouvons l'écrire) · Changelog entry (optional)

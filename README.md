@@ -300,7 +300,7 @@ Plus de 210 tests automatiques couvrent environ 98 % du code (`npm run couvertur
 
 ## Contribuer
 
-Les signalements de faux positifs et les idées de règles sont les bienvenus : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+Première contribution à un projet libre ? Des [tickets pour commencer](https://github.com/Justok16/controle-site-fr/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) disent quoi changer, où, et comment vérifier. Les signalements de faux positifs et les idées de règles sont aussi les bienvenus : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 

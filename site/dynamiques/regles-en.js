@@ -13,6 +13,7 @@ export default ({ regles, nbControles, explications }) => ({
   titre: `${nbControles} checks for French websites, with fixes`,
   description: `Every rule controle-site-fr runs on a French website: accessibility (WCAG 2.2), French legal notice, SIRET checksum, links, SEO and French typography.`,
   h1: `All ${nbControles} checks`,
+  h1Partage: 'Every check, explained',
   chapo: 'Errors block a release, warnings deserve a look, notes are suggestions. Each rule can be turned off, or set to another level.',
   corps: `<div class="cadre feuille">
 <div class="recherche" id="recherche" hidden>

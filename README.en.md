@@ -236,7 +236,7 @@ More than 210 automated tests cover about 98% of the code (`npm run couverture`)
 
 ## Contributing
 
-False-positive reports and rule ideas are welcome — issues and pull requests can be written in English or French. See [CONTRIBUTING.md](CONTRIBUTING.md).
+First open-source contribution? The [starter issues](https://github.com/Justok16/controle-site-fr/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) say what to change, where, and how to check it; each starts with a summary in English. False-positive reports and rule ideas are welcome too, in English or French. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
