@@ -147,7 +147,7 @@ export async function filmer(format, sortie) {
     fs.mkdirSync(path.dirname(sortie), { recursive: true });
     ffmpeg('-f', 'concat', '-safe', '0', '-i', liste, '-vf', `fps=30,scale=${taille}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-tune', 'animation', '-movflags', '+faststart', sortie);
     ffmpeg('-ss', String(affiche), '-i', sortie, '-frames:v', '1', '-vf', `scale=${format === 'large' ? 1280 : 540}:-1:flags=lanczos`, '-quality', '86', sortie.replace('.mp4', '.webp'));
-    return { duree: Math.round(prises.at(-1)[1] - prises[0][1]), octets: fs.statSync(sortie).size };
+    return { duree: Math.round(Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', sortie]))), octets: fs.statSync(sortie).size };
   } finally {
     await navigateur.close();
     site.fermer(); moteur.fermer();
