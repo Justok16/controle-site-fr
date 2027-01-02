@@ -23,7 +23,7 @@ The report shows the real page, with every mistake circled in pencil and a note 
 
 ![Report on a sample site: the home page marked in red pencil, with notes in the margin](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
 
-See also [all 72 rules with fixes](https://controle-site.dig16.fr/en/rules), [what we found on 1,076 real French trade websites](https://controle-site.dig16.fr/en/study), and the [EU withdrawal button checker](https://controle-site.dig16.fr/en/eu-withdrawal-button-checker) for any online shop, with the official wording in 24 languages.
+See also [all 73 rules with fixes](https://controle-site.dig16.fr/en/rules), [what we found on 1,076 real French trade websites](https://controle-site.dig16.fr/en/study), and the [EU withdrawal button checker](https://controle-site.dig16.fr/en/eu-withdrawal-button-checker) for any online shop, with the official wording in 24 languages.
 
 ## Usage
 
@@ -94,7 +94,7 @@ Legal checks are a proofreading aid, not legal advice. The official list of mand
 | `--orthographe` | Also checks spelling against the French Hunspell dictionary. Hints only: proper nouns, acronyms and capitalised words are skipped; building-trade words missing from the dictionary (démoussage, remaniage…) are accepted. Needs two extra packages: `npm install --save-dev dictionary-fr nspell` (or `npx -p controle-site-fr -p dictionary-fr -p nspell controle-site-fr site --orthographe`). About 600 MB of memory and a few seconds to load. |
 | `--particulier` | Personal (non-business) site: only the hosting provider is required in the legal notice. |
 | `--sans-couleur` | No colors. |
-| `--regles` | List all 72 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
+| `--regles` | List all 73 rules (details in [docs/regles.md](docs/regles.md), in French and English). |
 
 ### Automatic fixes (`--corriger`)
 

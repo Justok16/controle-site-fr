@@ -52,6 +52,13 @@ export default {
       }
     }
 
+    // Un son peut couvrir la voix du lecteur d’écran, même si le média est masqué.
+    for (const media of page.tous('audio[autoplay], video[autoplay]')) {
+      if (!media.hasAttribute('muted')) {
+        signaler({ regle: 'accessibilite/son-automatique', niveau: 'avertissement', ligne: page.ligne(media), message: 'Le son peut démarrer tout seul et couvrir la voix du lecteur d’écran.', extrait: media.getAttribute('src'), aide: 'Ajouter muted ou remplacer autoplay par controls pour laisser la personne lancer la lecture (WCAG 1.4.2).' });
+      }
+    }
+
     // Identifiants en double : étiquettes et ancres pointent au mauvais endroit.
     const parId = new Map();
     for (const element of page.tous('[id]')) {

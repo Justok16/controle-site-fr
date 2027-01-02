@@ -2,9 +2,9 @@
 
 <!-- Fichier généré par scripts/doc-regles.js : ne pas modifier à la main. -->
 
-72 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
+73 règles. Chacune peut être ignorée avec `--ignorer <règle>`, dans `.controle-site-fr.json` ou avec un commentaire `<!-- controle-site-fr ignorer-ligne-suivante <règle> -->`.
 
-*72 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
+*73 rules. Each can be disabled with `--ignorer <rule>`, in `.controle-site-fr.json`, or with an HTML comment `<!-- controle-site-fr ignorer-ligne-suivante <rule> -->`.*
 
 ## Page (`page`)
 
@@ -441,6 +441,15 @@ Bouton sans nom accessible.
 Cadre &lt;iframe&gt; sans titre.
 
 *&lt;iframe&gt; without a title.*
+
+### accessibilite/son-automatique
+
+**Niveau · Level :** attention · *warning*  
+**Référence · Reference :** WCAG 2.2 — 1.4.2
+
+Lecture automatique avec le son.
+
+*Autoplay with sound.*
 
 ### accessibilite/id-en-double
 
