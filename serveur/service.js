@@ -28,6 +28,14 @@ export const service = (travail) => async function handler(req, res) {
   }
 };
 
+/** Deux façons d'écrire la même adresse (« Durand.fr », « https://durand.fr/ ») ne font qu'une lecture. */
+export function cleDAdresse(demande) {
+  try {
+    const url = new URL(/^https?:/i.test(demande) ? demande : `https://${demande}`);
+    return `${/^http:/i.test(demande) ? 'http ' : ''}${url.host}${url.pathname}${url.search}`;
+  } catch { return demande; }
+}
+
 // Un même site n'est pas relu dix fois par minute à travers nous. Mémoire courte, propre à chaque machine : rien n'est écrit.
 const MINUTE = 60_000;
 const PAR_MINUTE = 4;

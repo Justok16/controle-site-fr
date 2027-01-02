@@ -1,5 +1,5 @@
 // Tout ce que l'outil en ligne lit sur internet passe par ici : adresse vérifiée, taille et durée limitées, redirections revérifiées une à une.
-// Ce code n'enregistre rien (l'hébergeur garde une heure son journal technique).
+// Ce code n'enregistre rien (l'hébergeur garde une heure son journal technique). Seule la lecture d'un site entier reste trois minutes en mémoire : voir partage.js.
 import dns from 'node:dns/promises';
 import net from 'node:net';
 import tls from 'node:tls';

@@ -4,6 +4,7 @@ import { RGAA } from '../accessibilite.js';
 import { brancherAdresse } from './communs/champ-adresse.js';
 import { accord, el } from './communs/dom.js';
 import { INJOIGNABLE, ecranDeLecture, sansRapport, suivreSite } from './communs/lecture.js';
+import { lectureRecente } from './communs/lecture-recente.js';
 import { chargerMoteur } from './communs/moteur.js';
 import { fabriquerRapport } from './communs/rapport.js';
 import { creerReleve } from './communs/relire-site.js';
@@ -62,7 +63,7 @@ async function tester(adresse) {
   } finally {
     if (lecture === arret) { lecture = null; occuper(false); }
   }
-  const { pages, problemes: tous, sources, titre } = releve.rapport();
+  const { pages, problemes: tous, sources, titre, age } = releve.rapport();
   if (!pages.length) return erreur(INJOIGNABLE);
   const problemes = tous.filter(garder);
   const total = { alerte: 0, avertissement: 0, info: 0 };
@@ -72,7 +73,7 @@ async function tester(adresse) {
   const complet = el('a', '', 'Relire tout le reste');
   complet.href = `./?url=${encodeURIComponent(adresse)}`;
   const { noeud, titre: h2 } = fabriquerRapport({
-    problemes, total, pages, titre, partage, recommencer, dire, enLigne: true, apres: [complet],
+    problemes, total, pages, titre, partage, recommencer, dire, enLigne: true, apres: [complet], recente: lectureRecente(age, () => tester(adresse)),
     note: `${accord(pages.length, 'page relue', 'pages relues')}. Un robot ne voit qu’une partie des obstacles : la suite se vérifie à la main, plus bas.`,
     source: (f) => sources[f] || '',
     critere: (regle) => `, et RGAA, critère ${RGAA[regle]}`,

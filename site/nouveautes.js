@@ -6,6 +6,7 @@ export const FIL = 'nouveautes.xml';
 /** Le relais WebSub, prévenu à chaque publication (scripts/annoncer.mjs) : il passe le mot aux abonnés et à Google. */
 export const HUB = 'https://pubsubhubbub.appspot.com/';
 export const NOUVEAUTES = [
+  { date: '2027-01-02', page: 'presse.html', titre: 'Un film et des images pour présenter l’outil', texte: 'De l’adresse tapée au rapport, en largeur ou en hauteur. Avec des textes prêts à copier et les chiffres de l’étude, à reprendre librement.' },
   { date: '2027-01-02', page: 'extension-wordpress.html', titre: 'WordPress : le texte relu pendant que vous l’écrivez', texte: 'L’extension ouvre un volet dans l’éditeur. Il montre les oublis, corrige la typographie d’un clic et vérifie les liens, avant même de publier.' },
   { date: '2027-01-01', page: 'extension-wordpress.html', titre: 'Une extension gratuite pour WordPress', texte: 'Tout le site se relit depuis l’administration, brouillons compris. Elle s’essaie en ligne, sans rien installer.' },
   { date: '2027-01-01', page: 'bouton-retractation-obligatoire.html', titre: 'Le bouton de rétractation, vérifié sur votre boutique', texte: 'Obligatoire depuis le 19 juin 2026 pour vendre en ligne à des particuliers. L’outil cherche le lien, le formulaire et la phrase des conditions de vente.' },

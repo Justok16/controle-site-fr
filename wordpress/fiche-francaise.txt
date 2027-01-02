@@ -5,7 +5,7 @@ Tags: broken links, accessibility, typography, seo, french
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: MIT
 License URI: https://opensource.org/license/mit
 
@@ -122,6 +122,10 @@ Le même contrôle existe en ligne, sans rien installer : [controle-site.dig16.f
 4. Le choix : quoi relire, et comment.
 
 == Changelog ==
+
+= 1.1.1 =
+* Corrigé : un accueil accessible par « / » et par « /index.html » était lu deux fois, et ses fautes comptées en double.
+* Corrigé : une image introuvable se voit dans la page corrigée, à sa place et à sa taille, au lieu d’un cadre vide.
 
 = 1.1.0 =
 * Nouveau : dans l’éditeur de blocs, le texte est relu pendant que vous l’écrivez, et juste avant de publier. La typographie se corrige d’un clic, les liens se vérifient à la demande.

@@ -2,27 +2,36 @@
 
 [![npm](https://img.shields.io/npm/v/controle-site-fr)](https://www.npmjs.com/package/controle-site-fr) [![Tests](https://github.com/Justok16/controle-site-fr/actions/workflows/ci.yml/badge.svg)](https://github.com/Justok16/controle-site-fr/actions/workflows/ci.yml) [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Justok16/controle-site-fr/badge)](https://scorecard.dev/viewer/?uri=github.com/Justok16/controle-site-fr) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17715/badge)](https://www.bestpractices.dev/projects/17715)
 
-**Le contrôle qualité d'un site en français, avant sa mise en ligne.**
+**Relit un site internet en français et entoure chaque faute sur la vraie page, avec la correction à écrire.**
 
-controle-site-fr est un logiciel libre et gratuit qui relit un site internet en français et montre chaque erreur à sa ligne, avec la correction : liens cassés, mentions légales incomplètes, images sans description, référencement, accessibilité, typographie. Il s'utilise en ligne, en ligne de commande, dans GitHub Actions ou depuis un assistant IA.
+[![Démonstration : l'adresse d'un site est tapée, ses sept pages sont lues, puis la page d'accueil s'affiche avec ses fautes entourées au crayon rouge](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.gif)](https://controle-site.dig16.fr/)
 
-Une commande, zéro réglage : l'outil lit toutes les pages HTML d'un dossier et signale ce qu'un relecteur pressé laisse passer — le « lorem ipsum » oublié, le lien cassé, la photo floue, le numéro de téléphone qu'on ne peut pas toucher du doigt, l'espace qui manque avant le point d'interrogation, le SIRET avec une faute de frappe.
+Liens cassés, mentions légales, SIRET, accessibilité, référencement, typographie, « lorem ipsum » oublié : plus de 80 contrôles, gratuits, sans compte et sans cookie. Logiciel libre, pensé pour les sites d'artisans, de commerçants et d'associations.
 
-**Sans rien installer :** la [version en ligne](https://controle-site.dig16.fr/) relit un site entier à partir de son adresse (pages, liens, serveur, SIRET), ou un dossier qui ne quitte pas l'ordinateur. Elle sait aussi [trouver les liens cassés](https://controle-site.dig16.fr/verifier-liens-casses) de tout un site, [chercher pourquoi il n'apparaît pas sur Google](https://controle-site.dig16.fr/mon-site-n-apparait-pas-sur-google), [tester son accessibilité](https://controle-site.dig16.fr/tester-accessibilite-site), [vérifier ses mentions légales](https://controle-site.dig16.fr/verifier-mentions-legales) et [chercher le bouton de rétractation d'une boutique](https://controle-site.dig16.fr/bouton-retractation-obligatoire).
+| Vous voulez… | Il suffit de… |
+| --- | --- |
+| relire un site entier, sans rien installer | donner son adresse sur [controle-site.dig16.fr](https://controle-site.dig16.fr/) |
+| relire votre texte pendant que vous l'écrivez | installer [l'extension WordPress](https://controle-site.dig16.fr/extension-wordpress) |
+| relire un dossier, ou bloquer une mise en ligne fautive | taper `npx controle-site-fr mon-site/` ou ajouter [l'action GitHub](#dans-une-vérification-automatique-github-actions) |
+| le demander à Claude, ChatGPT ou Mistral | brancher [son adresse MCP](#depuis-claude-chatgpt-ou-mistral) |
 
-[![Page d'accueil de la version en ligne : une copie corrigée au crayon rouge](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site.dig16.fr/)
+Il vous sert ? Une étoile sur ce dépôt aide d'autres personnes à le trouver. Pour en parler dans une vidéo ou un article : [le film, les images et les textes](https://controle-site.dig16.fr/presse).
+
+> *English:* a free checker for websites written in French. See the [English documentation](README.en.md).
 
 Le rapport montre la vraie page, chaque faute entourée au crayon, avec un mot dans la marge pour la corriger :
 
 ![Rapport d'un site d'essai : la page d'accueil corrigée au crayon rouge, avec les annotations dans la marge](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
 
-À lire aussi : [les 72 règles expliquées](https://controle-site.dig16.fr/regles), [l'étude sur 1 076 vrais sites d'artisans](https://controle-site.dig16.fr/etude-sites-artisans), le [générateur de mentions légales](https://controle-site.dig16.fr/generateur-mentions-legales), le [générateur de politique de confidentialité](https://controle-site.dig16.fr/generateur-politique-confidentialite), la [phrase RGPD à mettre sous un formulaire](https://controle-site.dig16.fr/mention-rgpd-formulaire-contact), des [exemples de mentions légales](https://controle-site.dig16.fr/exemples-mentions-legales), les [adresses d'hébergeurs](https://controle-site.dig16.fr/adresse-hebergeur-mentions-legales), [comment vérifier son code HTML sans le validateur du W3C](https://controle-site.dig16.fr/verifier-code-html) et [quel outil gratuit teste quoi](https://controle-site.dig16.fr/outils-gratuits-tester-site).
+**Pourquoi cet outil ?** En décembre 2026, il a relu l'accueil de 1 076 sites d'artisans tirés au hasard : 72 % ont au moins une alerte. [Lire l'étude, sa méthode et ses limites](https://controle-site.dig16.fr/etude-sites-artisans).
 
-Il est pensé pour les sites vitrines d'artisans, de commerçants et d'associations : des sites simples, en français, où chaque détail se voit.
+**Une seule question ? Un seul outil**, en ligne et gratuit :
 
-> *English:* a zero-config checker for static websites written in French — see the [English documentation](README.en.md).
-
-![Exemple de rapport dans le terminal](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.png)
+- [trouver les liens cassés](https://controle-site.dig16.fr/verifier-liens-casses) de tout un site, ou [chercher pourquoi il n'apparaît pas sur Google](https://controle-site.dig16.fr/mon-site-n-apparait-pas-sur-google) ;
+- [vérifier](https://controle-site.dig16.fr/verifier-mentions-legales) ou [générer](https://controle-site.dig16.fr/generateur-mentions-legales) ses mentions légales, avec des [exemples](https://controle-site.dig16.fr/exemples-mentions-legales) et les [adresses d'hébergeurs](https://controle-site.dig16.fr/adresse-hebergeur-mentions-legales) ;
+- [générer sa politique de confidentialité](https://controle-site.dig16.fr/generateur-politique-confidentialite), ou la [phrase RGPD d'un formulaire](https://controle-site.dig16.fr/mention-rgpd-formulaire-contact) ;
+- [tester l'accessibilité](https://controle-site.dig16.fr/tester-accessibilite-site), ou [le bouton de rétractation](https://controle-site.dig16.fr/bouton-retractation-obligatoire) d'une boutique ;
+- [vérifier son code HTML sans le validateur du W3C](https://controle-site.dig16.fr/verifier-code-html), et [quel outil gratuit teste quoi](https://controle-site.dig16.fr/outils-gratuits-tester-site).
 
 ## Utilisation
 
@@ -32,7 +41,9 @@ Il faut [Node.js](https://nodejs.org/fr) 22 ou plus récent.
 npx controle-site-fr mon-site/
 ```
 
-`mon-site/` est le dossier qui contient vos fichiers `.html`.
+`mon-site/` est le dossier qui contient vos fichiers `.html`. L'outil lit toutes les pages et dit la ligne, la faute et la correction :
+
+![Exemple de rapport dans le terminal](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.png)
 
 ## Dans WordPress
 
@@ -285,7 +296,7 @@ Les types TypeScript sont fournis : l'éditeur complète les noms et signale les
 
 ## Qualité du projet
 
-Plus de 200 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 22 à 26. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard. Le site public est relu par l'outil lui-même, par le validateur HTML du W3C et par [axe-core](https://github.com/dequelabs/axe-core), page par page, dans un vrai navigateur (`interface/`).
+Plus de 210 tests automatiques couvrent environ 98 % du code (`npm run couverture`). Des tests par propriétés ([fast-check](https://fast-check.dev)) soumettent l'outil à des milliers de pages générées au hasard : il ne doit jamais planter, et la correction automatique doit rester stable et ne jamais toucher aux balises. Ils tournent à chaque modification sur Windows et Linux, avec Node.js 22 à 26. Le code est aussi vérifié par ESLint, CodeQL et OpenSSF Scorecard. Le site public est relu par l'outil lui-même, par le validateur HTML du W3C et par [axe-core](https://github.com/dequelabs/axe-core), page par page, dans un vrai navigateur (`interface/`).
 
 ## Contribuer
 

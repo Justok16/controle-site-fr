@@ -90,6 +90,8 @@ export const motsEntiers = (html) => html.replace(/<(script|title|pre|option|tex
 export async function construire(sortie = chemin('../web')) {
   fs.rmSync(sortie, { recursive: true, force: true });
   fs.cpSync(chemin('public'), sortie, { recursive: true });
+  // Les captures du README servent aussi à qui présente l'outil : une seule source.
+  for (const [nom, capture] of [['accueil', 'version-en-ligne'], ['rapport', 'rapport-en-ligne'], ['commande', 'demo']]) fs.copyFileSync(chemin('../docs', `${capture}.png`), path.join(sortie, 'medias', `${nom}.png`));
   fs.writeFileSync(path.join(sortie, 'robots.txt'), remplacer(fs.readFileSync(chemin('public/robots.txt'), 'utf8'), { site: SITE }));
   fs.writeFileSync(path.join(sortie, '_headers'), fichierEntetes());
   fs.writeFileSync(path.join(sortie, '_redirects'), fichierRenvois());

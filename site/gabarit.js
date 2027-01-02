@@ -1,19 +1,18 @@
 // Gabarit commun à toutes les pages du site : en-tête, menu, pied de page, données structurées.
 // Une correction ici vaut pour toutes les pages.
 import { parse } from 'node-html-parser';
-import { PREUVE_GOOGLE, SITE, adressePublique as adresse } from '../src/adresse.js';
+import { DEPOT, PREUVE_GOOGLE, SITE, adressePublique as adresse } from '../src/adresse.js';
 import { OUTILS, aLireEnsuite, dessinDe } from './guides.js';
 import { LANGUES, tiroirDesLangues } from './langues.js';
 import { FIL } from './nouveautes.js';
 import { vignette } from './vignettes.js';
 
-export { SITE };
-export const DEPOT = 'https://github.com/Justok16/controle-site-fr';
+export { DEPOT, SITE };
 export const EDITEUR = { '@type': 'Organization', '@id': 'https://dig16.fr/#organisation', name: 'DIG16', url: 'https://dig16.fr/' };
 
 const MENU = {
-  fr: [['./', 'Contrôler un site'], ['Outils', [...OUTILS.map((o) => [o.page, o.nom]), ['assistants-ia.html', 'Depuis Claude, ChatGPT ou Mistral']]], ['guides.html', 'Guides'], ['regles.html', 'Les contrôles'], ['etude-sites-artisans.html', 'L’étude']],
-  en: [['en/', 'Overview'], ['en/rules.html', 'Rules'], ['en/study.html', 'Study'], ['en/french-legal-notice.html', 'Legal notice'], ['en/eu-withdrawal-button-checker.html', 'Withdrawal button']],
+  fr: [['./', 'Contrôler un site'], ['Outils', [...OUTILS.map((o) => [o.page, o.nom]), ['assistants-ia.html', 'Depuis Claude, ChatGPT ou Mistral']]], ['guides.html', 'Guides'], ['regles.html', 'Les contrôles'], ['etude-sites-artisans.html', 'L’étude'], [DEPOT, 'GitHub']],
+  en: [['en/', 'Overview'], ['en/rules.html', 'Rules'], ['en/study.html', 'Study'], ['en/french-legal-notice.html', 'Legal notice'], ['en/eu-withdrawal-button-checker.html', 'Withdrawal button'], [DEPOT, 'GitHub']],
   es: [['es/boton-de-desistimiento.html', 'Comprobar mi tienda'], ['#copiar', 'Textos para copiar'], ['#quien', 'Quién está obligado'], ['#preguntas', 'Preguntas']],
   de: [['de/widerrufsbutton-pruefen.html', 'Shop prüfen'], ['#muster', 'Mustertexte'], ['#wer', 'Wer braucht ihn?'], ['#fragen', 'Fragen']],
 };
@@ -39,7 +38,7 @@ export function gabarit(page, infos) {
   const profondeur = chemin.split('/').length - 1;
   // La page 404 s'affiche à n'importe quelle adresse : ses liens partent de la racine du site.
   const racine = page.racine ?? '../'.repeat(profondeur);
-  const lien = (cible) => (cible === './' ? racine || './' : cible.startsWith('#') ? cible : racine + cible);
+  const lien = (cible) => (cible === './' ? racine || './' : /^(?:#|https:)/.test(cible) ? cible : racine + cible);
   const url = adresse(chemin);
   const accueil = chemin === 'index.html' || chemin === 'en/index.html';
   const fr = langue === 'fr';
@@ -59,7 +58,7 @@ export function gabarit(page, infos) {
   // Deux langues : un lien vers l'autre. Davantage : un tiroir.
   const autres = (versions.length ? versions : ['fr', 'en']).filter((l) => l !== langue).map((l) => ({ code: l, nom: LANGUES[l].nom, href: lien((traductions?.[l] || (l === 'fr' ? './' : 'en/')).replace(/index\.html$/, '') || './') }));
   const dessin = dessinDe(chemin);
-  const actif = (cible) => !cible.includes('#') && adresse(cible === './' ? 'index.html' : cible) === url;
+  const actif = (cible) => !/#|^https:/.test(cible) && adresse(cible === './' ? 'index.html' : cible) === url;
   const entree = ([c, n]) => `<li><a href="${lien(c)}"${actif(c === 'en/' ? 'en/index.html' : c) ? ' aria-current="page"' : ''}>${n}</a></li>`;
 
   // email_off : sinon Cloudflare remplace les adresses e-mail des modèles à recopier par « [email protected] ».
@@ -127,7 +126,7 @@ ${fr ? aLireEnsuite(chemin) : ''}
       fr: [
       ['Outils', [['./', 'Contrôler un site'], ...OUTILS.map((o) => [o.page, o.nom]), ['assistants-ia.html', 'Depuis Claude ou ChatGPT']]],
       ['Guides', [['checklist-mise-en-ligne.html', 'Liste avant mise en ligne'], ['mentions-legales-obligatoires.html', 'Mentions légales obligatoires'], ['exemples-mentions-legales.html', 'Exemples de mentions légales'], ['adresse-hebergeur-mentions-legales.html', 'Adresse de l’hébergeur'], ['mention-rgpd-formulaire-contact.html', 'Phrase RGPD d’un formulaire'], ['bandeau-cookies-obligatoire.html', 'Bandeau cookies'], ['texte-alternatif-image.html', 'Texte alternatif'], ['espace-insecable.html', 'Espace insécable'], ['outils-gratuits-tester-site.html', 'Outils gratuits de test'], ['verifier-code-html.html', 'Vérifier son code HTML']]],
-      ['Projet', [['regles.html', `Les ${infos.nbControles} contrôles`], ['etude-sites-artisans.html', 'L’étude 2026'], ['controler-site-ligne-de-commande.html', 'Ligne de commande'], ['nouveautes.html', 'Nouveautés'], [DEPOT, 'Code source'], ['https://www.npmjs.com/package/controle-site-fr', 'Paquet npm'], [`${DEPOT}/issues`, 'Signaler une erreur'], ['mentions-legales.html', 'Mentions légales']]],
+      ['Projet', [['regles.html', `Les ${infos.nbControles} contrôles`], ['etude-sites-artisans.html', 'L’étude 2026'], ['controler-site-ligne-de-commande.html', 'Ligne de commande'], ['nouveautes.html', 'Nouveautés'], ['presse.html', 'Presse et vidéo'], [DEPOT, 'Code source'], ['https://www.npmjs.com/package/controle-site-fr', 'Paquet npm'], [`${DEPOT}/issues`, 'Signaler une erreur'], ['mentions-legales.html', 'Mentions légales']]],
       ],
       en: [
       ['Tool', [['en/', 'Overview'], ['en/rules.html', `All ${infos.nbControles} checks`], ['en/study.html', '2026 study'], ['en/french-legal-notice.html', 'French legal notice'], ['en/eu-withdrawal-button-checker.html', 'EU withdrawal button'], ['assistants-ia.html', 'AI assistants (MCP), in French']]],

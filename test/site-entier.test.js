@@ -62,6 +62,22 @@ async function relire(options, demande = 'www.menuiserie-durand.fr') {
   return { evenements, journal, releve, rapport: () => releve.rapport(), constats: evenements.filter((e) => e.type === 'constat'), fin: evenements.at(-1) };
 }
 
+test('« index.html » et « / » sont la même page : lue une fois, comptée une fois, ses fautes aussi', async () => {
+  const menu = '<nav><a href="/index.html">Accueil</a> <a href="/tarifs">Tarifs</a> <a href="/blog/index.php">Blog</a> <a href="/blog/">Le blog</a></nav>';
+  const faite = (titre, corps) => page(titre, corps).replace(MENU, menu);
+  const accueil = faite('Accueil', '<p>Lorem ipsum dolor sit amet.</p><a href="/perdue">Atelier</a>');
+  const pages = { '/': accueil, '/index.html': accueil, '/tarifs': faite('Tarifs', '<p>Nos prix.</p>'), '/blog/': faite('Blog', '<p>Le chantier du mois.</p>'), '/blog/index.php': faite('Archives', '<p>Une autre page, malgré son nom.</p>') };
+  const { evenements, fin, constats, rapport } = await relire({ pages, plan: null });
+  assert.deepEqual(evenements.filter((e) => e.type === 'page').map((e) => new URL(e.url).pathname).sort(), ['/', '/blog/', '/blog/index.php', '/tarifs']);
+  assert.deepEqual([fin.pages, fin.connues], [4, 5], 'quatre pages, et le lien cassé');
+  assert.equal(constats.find((c) => c.adresse.endsWith('/perdue')).fois, 1);
+  assert.equal(constats.some((c) => c.adresse?.endsWith('index.html')), false, 'le lien vers index.html marche');
+  assert.equal(rapport().problemes.filter((p) => p.regle === 'brouillon/texte-oublie').length, 1);
+  // Et si l'adresse donnée finit par index.html, l'accueil n'est pas lu deux fois non plus.
+  const autre = await relire({ pages, plan: null }, 'www.menuiserie-durand.fr/index.html');
+  assert.equal(autre.fin.pages, 4);
+});
+
 test('site entier : toutes les pages, trouvées par les liens et par le plan', async () => {
   const { evenements, fin, constats, rapport } = await relire();
   assert.equal(evenements[0].type, 'depart');

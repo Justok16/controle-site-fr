@@ -1,7 +1,7 @@
 // Le rapport : le verdict, une rangée de pages, chaque correction avec son passage recopié, puis le bilan point par point.
 /* global ControleSiteFr */
 import { remedes } from './remedes.js';
-import { SITE } from '../../../src/adresse.js';
+import { DEPOT, SITE } from '../../../src/adresse.js';
 import { FAMILLES } from '../../familles.js';
 import { copieCorrigee } from './copie.js';
 import { enToutesLettres } from './dates.js';
@@ -130,9 +130,10 @@ function bilan(problemes, vus, choisir, nonRelues) {
  * vus : ce qui est en ordre côté serveur, ou rien si le serveur n'a pas été contrôlé.
  * local : les fichiers du dossier relu (voir vraie-page.js), pour montrer la page corrigée sans qu'elle soit en ligne.
  * geste(fichier) : ce qui s'ajoute à côté de chaque endroit, le lien « Modifier » dans WordPress. nommer(fichier) : le nom d'une page. base : l'adresse de notre site, quand le rapport s'affiche ailleurs. feuille, sesPolices : voir copie.js. nonRelues : les familles de règles que l'outil n'a pas pu juger.
+ * recente : la ligne qui date une lecture déjà faite, voir lecture-recente.js.
  * Un rapport sur un seul sujet donne sa phrase (dire), son critère en plus (critere), et ce qu'il laisse à la personne (complement), à la place du bilan.
  */
-export function fabriquerRapport({ total, problemes, pages = [], vus, note, titre, partage, source = () => '', enLigne = false, apres = [], recommencer, refaire = 'Relire un autre site', quoi = 'ce site', lien = `https://${titre}`, local, dire = enPhrase, critere = () => '', complement, geste = () => '', nommer = nomDePage, base = '', feuille: ouvrirFeuille, nonRelues = [], sesPolices = false }) {
+export function fabriquerRapport({ total, problemes, pages = [], vus, note, titre, partage, source = () => '', enLigne = false, apres = [], recommencer, refaire = 'Relire un autre site', quoi = 'ce site', lien = `https://${titre}`, local, dire = enPhrase, critere = () => '', complement, geste = () => '', nommer = nomDePage, base = '', recente = '', feuille: ouvrirFeuille, nonRelues = [], sesPolices = false }) {
   const filtre = { page: null, famille: null, caches: new Set() };
   // Ce qui ne tient pas à une page (robots.txt, serveur, plan du site) a son propre feuillet : le compte de la planche est alors le vrai.
   const lues = new Set(pages.map((p) => p.url));
@@ -160,7 +161,7 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
   const nomDe = (regle) => (ControleSiteFr.CATALOGUE[regle]?.fr || '').replace(/ — avec --externe/, '').replace(/\.$/, '').replace(/ \([^)]*\)$/, ''); // le détail entre parenthèses est dans le constat
   const dabord = premier && premier.niveau !== 'info' && nomDe(premier.regle)
     ? el('p', 'dabord', el('span', 'main', premier.niveau === 'alerte' ? 'À corriger en premier' : 'À regarder en premier'), bouton(typo(sansCode(nomDe(premier.regle))), () => versLaCorrection(premier.regle), 'lien')) : null;
-  const tete = el('div', 'rapport-tete', el('div', '', h2, el('p', 'discret', adresse, titre && ', ', `le ${date}. `, note && typo(note)), dabord, conseil && el('p', 'conseil', typo(conseil))), mot);
+  const tete = el('div', 'rapport-tete', el('div', '', h2, el('p', 'discret', adresse, titre && ', ', `le ${date}. `, note && typo(note)), recente, dabord, conseil && el('p', 'conseil', typo(conseil))), mot);
 
   const texte = () => rapportEnTexte({ verdict, titre, groupes: regrouper(problemes), noms: NOMS, catalogue: ControleSiteFr.CATALOGUE, explications: ControleSiteFr.EXPLICATIONS, nommer });
   const liste = el('ul', 'constats');
@@ -254,8 +255,14 @@ export function fabriquerRapport({ total, problemes, pages = [], vus, note, titr
     if (vus?.length) point.append(el('div', 'en-ordre', el('h4', '', 'En ordre'), el('ul', '', ...vus.map((v) => el('li', '', typo(v))))));
     feuille.append(point);
   }
-  const signaler = el('a', '', 'Signalez-la sur GitHub');
-  signaler.href = 'https://github.com/Justok16/controle-site-fr/issues';
+  const signaler = el('a', 'uni', 'Signalez-la sur GitHub');
+  signaler.href = `${DEPOT}/issues`;
+  // Dans WordPress (base), l'administration n'est pas un endroit où demander quelque chose.
+  if (!base) {
+    const etoile = el('a', '', 'une étoile sur GitHub');
+    etoile.href = DEPOT;
+    feuille.append(el('p', 'etoile', 'L’outil vous a servi ? Il est gratuit et libre : ', etoile, ' aide d’autres personnes à le trouver.'));
+  }
   feuille.append(el('p', 'fin discret', 'Une erreur de l’outil ? ', signaler, complement ? '.' : '. Les règles légales sont une aide à la relecture, pas un avis juridique.'));
   if (recommencer) feuille.append(el('p', 'recommencer', bouton(refaire, recommencer, 'bouton plein')));
   feuille.append(el('p', 'a-imprimer', `Relu avec controle-site-fr, outil gratuit et libre : ${new URL(SITE).host}`));

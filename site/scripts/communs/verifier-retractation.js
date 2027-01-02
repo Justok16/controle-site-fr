@@ -4,6 +4,7 @@ import { brancherAdresse } from './champ-adresse.js';
 import { accord, bouton, copier, el } from './dom.js';
 import { selon } from './langue.js';
 import { INJOIGNABLE, ecranDeLecture, sansRapport, suivreSite } from './lecture.js';
+import { lectureRecente } from './lecture-recente.js';
 import { chargerMoteur } from './moteur.js';
 import { bilanEnTexte, listeDePoints } from './points.js';
 import { creerReleve } from './relire-site.js';
@@ -63,7 +64,7 @@ export function installerVerificateur({ bilan, mots }) {
     } finally {
       if (lecture === arret) { lecture = null; occuper(false); }
     }
-    const { pages, sources, titre, fin } = releve.rapport();
+    const { pages, sources, titre, fin, age } = releve.rapport();
     if (!pages.length) return erreur(INJOIGNABLE);
     const { verdict, points, trouve, vente } = bilan(pages.map((p) => ({ url: p.url, html: sources[p.url] || '' })));
     const fiche = trouve === false && vente?.outil && marcheASuivre(vente.outil);
@@ -76,7 +77,7 @@ export function installerVerificateur({ bilan, mots }) {
     const textes = el('a', 'bouton plein', mots.textes);
     textes.href = mots.cible || '#copier';
     montrer(feuille(
-      el('div', 'rapport-tete', el('div', '', h2, el('p', 'discret', site, `, ${accord(pages.length, selon('page lue', 'page read', 'página leída', 'Seite gelesen'), selon('pages lues', 'pages read', 'páginas leídas', 'Seiten gelesen'))}${fin ? '' : selon(', lecture arrêtée avant la fin', ', stopped before the end', ', lectura detenida antes del final', ', vor dem Ende angehalten')}.`))),
+      el('div', 'rapport-tete', el('div', '', h2, el('p', 'discret', site, `, ${accord(pages.length, selon('page lue', 'page read', 'página leída', 'Seite gelesen'), selon('pages lues', 'pages read', 'páginas leídas', 'Seiten gelesen'))}${fin ? '' : selon(', lecture arrêtée avant la fin', ', stopped before the end', ', lectura detenida antes del final', ', vor dem Ende angehalten')}.`), lectureRecente(age, () => chercher(adresse)))),
       listeDePoints(points, (p) => (p.aide ? [' ', lienExterne(p.aide, selon('Lire l’aide officielle', 'Read the official help', 'Leer la ayuda oficial', 'Offizielle Hilfe lesen')), '.'] : [])), trouve === false && el('p', 'boutons', textes),
       el('div', 'outils-rapport', el('div', 'actions',
         bouton(selon('Copier le bilan', 'Copy the result', 'Copiar el resultado', 'Ergebnis kopieren'), (b) => copier(b, bilanEnTexte(`${verdict}${selon(' :', ':')} ${titre}`, points))),

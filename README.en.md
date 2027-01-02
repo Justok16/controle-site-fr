@@ -4,23 +4,26 @@
 
 *[Version française](README.md)*
 
-**Pre-launch quality checks for websites written in French.**
+**Checks a website written in French and circles every mistake on the real page, with the fix.**
 
-One command, zero configuration: the tool reads every HTML page in a folder and reports what a hurried proofreader misses — leftover "lorem ipsum", broken links, blurry images, phone numbers you cannot tap, missing non-breaking spaces before a question mark, a French company number (SIRET) with a typo.
+[![Demo: a site address is typed, its seven pages are read, then the home page appears with its mistakes circled in red pencil](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.gif)](https://controle-site.dig16.fr/)
 
-It is built for small business websites — craftspeople, shops, associations — where every detail shows. Reports are written in plain French, because the people who fix these sites usually speak French.
+Broken links, missing legal notice, wrong company number (SIRET), accessibility, SEO, French typography, leftover "lorem ipsum": more than 80 checks, free, no account, no cookies. Built for small business websites. Reports are in plain French, because the people who fix these sites usually speak French.
 
-**No install needed:** the [online version](https://controle-site.dig16.fr/) (in French) checks a whole live site from its address (pages, links, server, company number), or a folder that never leaves your computer. A separate page in English checks any online shop for the [EU withdrawal button](https://controle-site.dig16.fr/en/eu-withdrawal-button-checker), with the official wording in 24 languages and the start date in 24 countries.
+| You want to… | Just… |
+| --- | --- |
+| check a whole live site, nothing to install | type its address at [controle-site.dig16.fr](https://controle-site.dig16.fr/) |
+| check your text while you write it | install [the WordPress plugin](https://controle-site.dig16.fr/extension-wordpress) |
+| check a folder, or stop a faulty deployment | run `npx controle-site-fr my-site/`, or add [the GitHub Action](#github-actions) |
+| ask Claude, ChatGPT or Mistral | connect [the MCP address](#from-claude-chatgpt-mistral-or-your-editor-mcp) |
 
-[![Online version home page: a proof sheet corrected in red pencil](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/version-en-ligne.png)](https://controle-site.dig16.fr/)
+Useful to you? A star on this repository helps other people find it.
 
 The report shows the real page, with every mistake circled in pencil and a note in the margin on how to fix it:
 
 ![Report on a sample site: the home page marked in red pencil, with notes in the margin](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/rapport-en-ligne.png)
 
-See also [all 72 rules with fixes](https://controle-site.dig16.fr/en/rules) and [what we found on 1,076 real French trade websites](https://controle-site.dig16.fr/en/study).
-
-![Terminal report example](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.png)
+See also [all 72 rules with fixes](https://controle-site.dig16.fr/en/rules), [what we found on 1,076 real French trade websites](https://controle-site.dig16.fr/en/study), and the [EU withdrawal button checker](https://controle-site.dig16.fr/en/eu-withdrawal-button-checker) for any online shop, with the official wording in 24 languages.
 
 ## Usage
 
@@ -29,6 +32,8 @@ Requires [Node.js](https://nodejs.org/) 22 or later.
 ```bash
 npx controle-site-fr my-site/
 ```
+
+![Terminal report example](https://raw.githubusercontent.com/Justok16/controle-site-fr/main/docs/demo.png)
 
 `my-site/` is the folder containing your `.html` files. Exit code: `0` when there is no error, `1` when there is at least one, `2` on usage errors.
 
@@ -227,7 +232,7 @@ Each problem looks like `{ fichier, ligne, niveau, regle, message, extrait, aide
 
 ## Project quality
 
-More than 200 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 22 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
+More than 210 automated tests cover about 98% of the code (`npm run couverture`). Property-based tests ([fast-check](https://fast-check.dev)) throw thousands of random pages at the tool: it must never crash, and automatic fixes must be stable and never alter tags. They run on every change on Windows and Linux with Node.js 22 to 26, alongside ESLint, CodeQL and OpenSSF Scorecard.
 
 ## Contributing
 

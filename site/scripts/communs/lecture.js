@@ -1,7 +1,7 @@
 // Lit un site entier au fil de l'eau : l'écran d'attente, puis chaque page posée sur la planche dès qu'elle est lue.
-import { SERVICE } from '../../../src/adresse.js';
-import { accord, bouton, el, lireAuFilDeLEau } from './dom.js';
+import { accord, bouton, el } from './dom.js';
 import { selon } from './langue.js';
+import { lireLeSite } from './lecture-recente.js';
 import { plancheEnCours } from './planche.js';
 import { nomDePage } from './relire-site.js';
 
@@ -25,7 +25,7 @@ export function ecranDeLecture(adresse, arreter) {
 export async function suivreSite(adresse, { releve, ecran, signal, garder = () => true, pagesSeules = false, mode = '' }) {
   let limite = 25;
   let dernier = 0;
-  await lireAuFilDeLEau(`${SERVICE}api/site?url=${encodeURIComponent(adresse)}${mode && `&mode=${mode}`}`, async (e) => {
+  await lireLeSite(adresse, mode, async (e) => {
     if (pagesSeules && e.type === 'liens') return false;
     const page = releve.recevoir(e);
     if (e.type === 'depart') limite = e.limite;
@@ -42,6 +42,9 @@ export async function suivreSite(adresse, { releve, ecran, signal, garder = () =
     return true;
   }, signal);
 }
+
+/** Le serveur ne répond pas du tout : trop de monde, ou une panne. Le même contrôle se fait alors sans lui. */
+export const SANS_SERVEUR = 'En attendant, choisissez le dossier du site ou collez le code d’une page : le contrôle se fait alors dans votre navigateur, sans notre serveur.';
 
 /** Le serveur répond en français. Ailleurs, le même motif est dit dans la langue de la page : anglais, espagnol, allemand. Un motif inconnu devient INJOIGNABLE. */
 const TRADUITS = [

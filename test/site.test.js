@@ -36,6 +36,19 @@ before(async () => {
 });
 after(() => fs.rmSync(sortie, { recursive: true, force: true }));
 
+test('site : la page « Presse » annonce les vrais films, et chaque fichier à télécharger existe', () => {
+  const fiche = JSON.parse(fs.readFileSync(new URL('../site/film.json', import.meta.url), 'utf8'));
+  for (const format of ['large', 'haut']) assert.equal(fs.statSync(path.join(sortie, 'medias', `controle-site-fr-${format}.mp4`)).size, fiche[format].octets, `film ${format} : relancer scripts/film.mjs`);
+  const fichiers = [...fs.readFileSync(path.join(sortie, 'presse.html'), 'utf8').matchAll(/(?:href|src|poster)="(medias\/[^"]+)"/g)].map((m) => m[1]);
+  assert.ok(fichiers.length > 8);
+  for (const f of fichiers) assert.ok(fs.existsSync(path.join(sortie, f)), f);
+});
+
+test('site : une page et un dossier ne portent jamais le même nom', () => {
+  // « /presse » doit ouvrir presse.html : un dossier presse/ à côté rendrait la réponse de l'hébergeur incertaine.
+  for (const f of fs.readdirSync(sortie).filter((x) => x.endsWith('.html'))) assert.ok(!fs.existsSync(path.join(sortie, f.slice(0, -5))), f);
+});
+
 test('site : aucun problème selon notre propre outil', () => {
   const { problemes, pages } = controlerDossier(sortie, JSON.parse(fs.readFileSync(path.join(sortie, '.controle-site-fr.json'), 'utf8')));
   assert.ok(pages.length >= 17, `${pages.length} pages`);

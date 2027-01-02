@@ -2,6 +2,13 @@
 
 ## À paraître
 
+- **Nouvelle page** [Presse et vidéo](https://controle-site.dig16.fr/presse) : un film de démonstration en largeur et en hauteur, des images, des textes prêts à copier et les chiffres de l’étude, à reprendre librement. Le film est aussi en haut du README ; `scripts/film.mjs` le refait sur le vrai outil.
+- Version en ligne : une même adresse demandée par plusieurs personnes n’est lue qu’une fois, et chacune reçoit le rapport. Il dit de quand date la lecture, avec un bouton pour en faire une neuve. Avant, la cinquième demande de la minute était refusée.
+- Version en ligne : `/index.html` et `/` sont reconnues comme une seule page quand elles disent la même chose. L’accueil était lu deux fois, et ses fautes comptées en double. Trouvé en filmant l’outil.
+- Rapport en ligne : une image introuvable se voit enfin dans la page corrigée, à sa place et à sa taille, au lieu d’un cadre vide.
+- Extension WordPress 1.1.1 : elle reçoit ces deux dernières corrections.
+- Version en ligne : si notre serveur ne répond pas, la page propose de relire le dossier ou le code du site dans le navigateur, sans lui.
+- Le menu du site mène à GitHub.
 - **L’extension WordPress relit pendant que l’on écrit** (version 1.1.0). Un volet dans l’éditeur montre les oublis du texte, mène au bloc fautif, corrige la typographie d’un clic et vérifie les liens. Le même contrôle s’affiche avant de publier, sans rien bloquer.
 - **Nouvelle page** [Nouveautés](https://controle-site.dig16.fr/nouveautes), avec son fil Atom. Google et Bing sont prévenus à chaque nouveauté.
 - Accueil : sous le champ, deux lignes au lieu de quatre. Sur un petit téléphone, les traits de crayon de la feuille tombent sur le bon mot.

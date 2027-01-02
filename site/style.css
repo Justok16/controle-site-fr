@@ -493,6 +493,8 @@ form.adresse label { color: #fff; }
 .rapport-tete .dabord .main { font-size: 1.25rem; transform: none; padding: 0; }
 .dabord .lien { font-size: 1.1875rem; font-weight: 700; text-align: left; min-height: 2.75rem; }
 .rapport-tete .conseil { margin: .7rem 0 0; max-width: 42em; font-weight: 600; }
+.recente { margin: .35rem 0 0; }
+.recente .lien { min-height: 2.75rem; padding-right: 0; }
 @media (min-width: 52rem) { .rapport-tete { grid-template-columns: minmax(0, 1fr) auto; } .rapport-tete .main { transform: rotate(-3deg); padding-top: .6rem; } }
 
 /* La copie : la vraie page du site relu, le crayon rouge dessus, les annotations dans la marge. */
@@ -599,7 +601,8 @@ form.adresse label { color: #fff; }
 .s-crayon.avertissement, .s-coche.avertissement { stroke: var(--ambre); }
 
 /* Pendant la lecture : les feuilles blanches attendent, puis chaque page se pose à sa place. */
-.lecture-tete { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; justify-content: space-between; align-items: end; }
+.lecture-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem clamp(1rem, 4vw, 2.5rem); align-items: end; }
+.lecture-tete .etape { overflow-wrap: anywhere; }
 .etape { margin: .7rem 0 0; color: var(--encre-douce); min-height: 1.6em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .attente .papier { opacity: .5; box-shadow: none; }
 .pose { animation: poser .38s cubic-bezier(.2, .8, .3, 1) backwards; }
@@ -915,6 +918,27 @@ pre.a-copier { white-space: pre-wrap; overflow-wrap: break-word; margin-bottom: 
 .phrases dd { margin: .2rem 0 0; }
 .copies { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin: .3rem 0 0 !important; }
 .copies .lien { min-height: 2.75rem; padding-right: 0; }
+
+/* Presse : le film sur toute la largeur, et de quoi repartir avec. */
+.presse video { display: block; width: 100%; height: auto; border-radius: 4px; background: var(--bleu-nuit); box-shadow: 0 18px 40px -22px rgb(15 26 51 / .55); }
+.presse .copies { align-items: center; margin-top: .6rem !important; }
+.presse .copies a { padding-block: .7rem; }
+.presse .questions { margin-top: .8rem; }
+.film-haut { display: grid; gap: 1.25rem 2.5rem; align-items: center; margin: 2.25rem 0 0; }
+.film-haut video { max-width: 13rem; }
+@media (min-width: 40rem) { .film-haut { grid-template-columns: 11rem minmax(0, 1fr); } }
+.film-haut h3 { margin-top: 0 !important; }
+.texte-pret { border-left: 2px solid var(--marge); padding-left: 1.2rem; margin: 0 0 1.8rem; }
+.texte-pret > p:first-child { font-size: 1.1em; margin: 0; }
+.texte-pret .copies { justify-content: space-between; margin-top: .2rem !important; }
+.images-presse { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1.5rem; }
+.images-presse li { margin: 0; padding: 0; }
+.images-presse img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 3px; border: 1px solid var(--trait); }
+.images-presse p { margin: .3rem 0 0; }
+.images-presse a { display: inline-block; padding-block: .6rem .2rem; }
+.images-presse .discret { display: block; }
+.etoile { margin: 2rem 0 0; font-weight: 600; }
+.rapport .etoile + .fin { margin-top: .6rem; }
 .remedes { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-weight: 600; }
 .remedes a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .appel { background: var(--bleu); color: #fff; border-radius: 4px; padding: clamp(1.4rem, 3vw, 2.2rem); margin-top: 3rem; }
@@ -1054,7 +1078,7 @@ button.lien { background: none; border: 0; padding: .5rem .9rem .5rem 0; color: 
 @media print {
   .a-imprimer { display: block; margin-top: 1.5rem; }
   body { background: #fff; color: #000; font-size: 11pt; }
-  .bandeau, .pied, .actions, .filtres, .retour, .outils-rapport, .recommencer, .partie, .sommaire, .appel, .fin, .legende, .choix-en-cours, .copie { display: none !important; }
+  .bandeau, .pied, .actions, .filtres, .retour, .outils-rapport, .recommencer, .partie, .sommaire, .appel, .fin, .etoile, .legende, .choix-en-cours, .copie { display: none !important; }
   .planche { grid-template-columns: repeat(7, 1fr); gap: .8rem; font-size: 8pt; }
   .planche li { break-inside: avoid; }
   .papier { box-shadow: none; border: 1px solid #aaa; }

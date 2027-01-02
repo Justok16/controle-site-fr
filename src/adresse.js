@@ -5,6 +5,9 @@ export const SITE = 'https://controle-site.dig16.fr/';
 /** Le moteur : /api et /mcp. Servi par Vercel, qui renvoie ses anciennes pages vers SITE. */
 export const SERVICE = 'https://controle-site-fr.vercel.app/';
 
+/** Le code. */
+export const DEPOT = 'https://github.com/Justok16/controle-site-fr';
+
 /** L'adresse publique d'une page du dossier web/ : « en/index.html » devient « …/en/ », « guides.html » devient « …/guides ». */
 export const adressePublique = (chemin) => SITE + chemin.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
 

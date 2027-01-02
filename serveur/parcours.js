@@ -8,7 +8,7 @@ import { estPageDeMentions, lienMentions } from '../site/scripts/communs/lien-me
 import { estHebergeur, numerosDe } from '../site/scripts/communs/numeros.js';
 import { cacheeAGoogle, resumer } from '../site/scripts/communs/resumer.js';
 import { PAGE_DE_VENTE_UE } from '../site/scripts/communs/retractation-ue.js';
-import { cle, disparue, FICHIER, hote, liensDe } from './adresses.js';
+import { cle, cleDuDossier, disparue, FICHIER, hote, liensDe } from './adresses.js';
 import { lireRegles } from './robots.js';
 
 const LIMITES = { pages: 25, liens: 220, budget: 45_000, octets: 12_000_000 };
@@ -47,6 +47,8 @@ async function lirePlans(base, declares, outils, signal) {
   return null;
 }
 
+/** Le titre et tout le texte : deux adresses qui disent la même chose mènent à la même page. */
+const direTout = (html) => { const page = lirePage(html); return `${page.un('title')?.text || ''}\n${page.texteSuivi()}`; };
 const profondeur = (adresse) => new URL(adresse).pathname.split('/').filter(Boolean).length;
 
 async function enParallele(nombre, suivant) {
@@ -98,6 +100,9 @@ export async function parcourir(demande, envoyer, { outils, signal: arret, avecH
   const files = [[], [], [], []]; // de la plus utile à la moins utile
   const connues = new Set([cle(premiere.url)]);
   const lues = new Map(); // clé → { url, noindex }
+  const jumelles = new Set(); // « /index.html » quand « / » est déjà lue : la même page, comptée une fois
+  const parDossier = new Map(); // clé sans « index.html » → ce que la page dit
+  const dejaLue = (adresse) => lues.has(cle(adresse)) || jumelles.has(cle(adresse));
   const liens = new Map(); // adresse → { …, citations, fois }
   const absentes = new Set(); // pages dont la lecture a répondu 404 ou 410
   const illisibles = []; // pages en erreur ou sans réponse : [{ adresse, code }]
@@ -120,6 +125,15 @@ export async function parcourir(demande, envoyer, { outils, signal: arret, avecH
     const c = cle(page.url);
     connues.add(c);
     if (lues.has(c) || hote(new URL(page.url)) !== site) return;
+    const rangement = cleDuDossier(page.url);
+    const contenu = parDossier.get(rangement);
+    const ceQuElleDit = direTout(page.texte);
+    if (contenu === ceQuElleDit) {
+      jumelles.add(c);
+      if (c === cle(accueil)) pageAccueil = page;
+      return;
+    }
+    if (contenu === undefined) parDossier.set(rangement, ceQuElleDit);
     const noindex = cacheeAGoogle(page.entetes['x-robots-tag']);
     lues.set(c, { url: page.url, noindex });
     if (page.duree !== undefined) durees.push(page.duree);
@@ -145,7 +159,7 @@ export async function parcourir(demande, envoyer, { outils, signal: arret, avecH
       // Conditions de vente et rétractation : ce que la loi impose à une boutique se lit là, avant les fiches des produits.
       if (lien.page && !choisies) proposer(lien.adresse, PAGE_DE_VENTE_UE.test(`${lien.adresse} ${lien.texte}`) ? 0 : SECONDAIRE.test(lien.adresse) ? 3 : lien.adresse.includes('?') ? 2 : 1);
     }
-    await envoyer({ type: 'page', url: page.url, ...(avecHtml ? { html: page.texte } : {}), duree: page.duree, noindex, connues: connues.size });
+    await envoyer({ type: 'page', url: page.url, ...(avecHtml ? { html: page.texte } : {}), duree: page.duree, noindex, connues: connues.size - jumelles.size });
   };
 
   const hebergement$ = (async () => {
@@ -198,9 +212,9 @@ export async function parcourir(demande, envoyer, { outils, signal: arret, avecH
   const bloque = lues.size <= 2 && refusees.size > 0 && !permis(accueil);
 
   // --- Les liens ---
-  const aVerifier = [...liens.values()].filter((l) => (l.interne ? !lues.has(cle(l.adresse)) && permis(l.adresse) : autresSites));
+  const aVerifier = [...liens.values()].filter((l) => (l.interne ? !dejaLue(l.adresse) && permis(l.adresse) : autresSites));
   const cites = new Set([...liens.keys()].map(cle));
-  const duPlan = (plan?.adresses || []).filter((a) => URL.canParse(a.adresse) && hote(new URL(a.adresse)) === site && !lues.has(cle(a.adresse)) && !cites.has(cle(a.adresse)) && permis(a.adresse)).slice(0, 40);
+  const duPlan = (plan?.adresses || []).filter((a) => URL.canParse(a.adresse) && hote(new URL(a.adresse)) === site && !dejaLue(a.adresse) && !cites.has(cle(a.adresse)) && permis(a.adresse)).slice(0, 40);
   const rang = (l) => (absentes.has(l.adresse) ? 0 : l.interne ? 1 : 2);
   // Un même site voisin n'est pas interrogé cent fois.
   const parSite = new Map();
@@ -210,7 +224,7 @@ export async function parcourir(demande, envoyer, { outils, signal: arret, avecH
     parSite.set(nom, (parSite.get(nom) || 0) + 1);
     return parSite.get(nom) <= 12;
   };
-  const dejaVus = [...liens.values()].filter((l) => l.interne && lues.has(cle(l.adresse))).length; // pages déjà lues : leurs liens marchent
+  const dejaVus = [...liens.values()].filter((l) => l.interne && dejaLue(l.adresse)).length; // pages déjà lues : leurs liens marchent
   const file = [
     ...aVerifier.sort((a, b) => rang(a) - rang(b) || b.fois - a.fois).filter(raisonnable).slice(0, max.liens),
     ...duPlan.map((a) => ({ adresse: a.adresse, interne: true, regle: 'plan', fois: 1, citations: [{ page: a.plan || plan.adresse, ligne: a.ligne, extrait: a.adresse, texte: '' }] })),
@@ -291,7 +305,7 @@ export async function parcourir(demande, envoyer, { outils, signal: arret, avecH
   await envoyer({ type: 'serveur', constats, vus });
 
   await envoyer({
-    type: 'fin', url: premiere.url, robots, mentions, ...(!mentions && mentionsAilleurs ? { mentionsAilleurs } : {}), bloque, pages: lues.size, connues: connues.size, refusees: refusees.size, illisibles,
+    type: 'fin', url: premiere.url, robots, mentions, ...(!mentions && mentionsAilleurs ? { mentionsAilleurs } : {}), bloque, pages: lues.size, connues: connues.size - jumelles.size, refusees: refusees.size, illisibles,
     liens: { trouves: liens.size, verifies: Math.min(verifies, total), externes: externesVus }, plan: plan ? plan.adresses.length : null,
     complet: pagesFinies, interrompu: signal.aborted, duree: Date.now() - debut,
   });

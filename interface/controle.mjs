@@ -15,7 +15,7 @@ const AXE = requerir('axe-core').source;
 const VNU = requerir('vnu-jar');
 const racine = fileURLToPath(new URL('../', import.meta.url));
 const web = path.join(racine, 'web');
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', json: 'application/json' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', json: 'application/json' };
 const ECRANS = [
   { nom: 'ordinateur, clair', viewport: { width: 1440, height: 900 }, colorScheme: 'light' },
   { nom: 'ordinateur, sombre', viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' },

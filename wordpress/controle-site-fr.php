@@ -3,7 +3,7 @@
  * Plugin Name:       Contrôle Site FR – Broken links, mentions légales and French typography
  * Plugin URI:        https://controle-site.dig16.fr/extension-wordpress
  * Description:       Relit votre texte pendant que vous l’écrivez, et tout votre site avant vos visiteurs : liens cassés, mentions légales, images sans description, accessibilité, référencement et typographie française. Corrige les espaces insécables d’un clic.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            DIG16
@@ -24,7 +24,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CONTROLE_SITE_FR_VERSION', '1.1.0' );
+define( 'CONTROLE_SITE_FR_VERSION', '1.1.1' );
 
 /** How many items of each content type are offered, most recent first. */
 define( 'CONTROLE_SITE_FR_MAX', 300 );

@@ -27,6 +27,9 @@ export function cle(adresse) {
   return hote(url) + (url.pathname.replace(/\/+$/, '') || '/') + (reste ? `?${reste}` : '');
 }
 
+/** « /index.html » et « / » mènent presque toujours à la même page : leur clé commune. À confirmer en comparant ce qu'elles disent. */
+export const cleDuDossier = (adresse) => cle(adresse).replace(/\/(?:index|default)\.(?:html?|php|aspx?)(?=$|\?)/i, '').replace(/^([^/?]+)(?=$|\?)/, '$1/');
+
 /** Toutes les adresses citées par une page : [{ adresse, interne, page, regle, ligne, extrait, texte }]. */
 export function liensDe(html, base) {
   const page = lirePage(html);

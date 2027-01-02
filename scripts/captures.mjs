@@ -1,5 +1,6 @@
-// Refait les trois captures du README (docs/*.png) à partir du site : node scripts/captures.mjs
-// Playwright n'est pas une dépendance du projet : il faut l'avoir installé à part (npm i -g playwright).
+// Refait les trois captures du README (docs/*.png) à partir du site, et leurs vignettes pour la page « Presse » : node scripts/captures.mjs
+// Playwright et ffmpeg ne sont pas des dépendances du projet : il faut les avoir installés à part.
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import { createRequire } from 'node:module';
@@ -46,4 +47,6 @@ try {
   serveur.close();
   fs.rmSync(site, { recursive: true, force: true });
 }
-console.log('Trois captures refaites dans docs/.');
+const presse = fileURLToPath(new URL('../site/public/medias/', import.meta.url));
+for (const [capture, nom] of [['version-en-ligne', 'accueil'], ['rapport-en-ligne', 'rapport'], ['demo', 'commande']]) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(docs, `${capture}.png`), '-vf', 'scale=640:-1:flags=lanczos', '-quality', '84', path.join(presse, `${nom}.webp`)]);
+console.log('Trois captures refaites dans docs/, et leurs vignettes dans site/public/medias/.');

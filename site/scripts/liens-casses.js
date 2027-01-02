@@ -1,7 +1,7 @@
 // Page verifier-liens-casses.html : parcourt le site, montre les liens cassés au fur et à mesure, puis le bilan.
-import { SERVICE } from '../../src/adresse.js';
 import { brancherAdresse } from './communs/champ-adresse.js';
-import { accord, bouton, copier, el, lireAuFilDeLEau, telecharger } from './communs/dom.js';
+import { accord, bouton, copier, el, telecharger } from './communs/dom.js';
+import { lectureRecente, lireLeSite } from './communs/lecture-recente.js';
 import { enCsv, enTexte, erreurDe } from './communs/liens-texte.js';
 import { nomDePage } from './communs/relire-site.js';
 
@@ -55,7 +55,7 @@ function occuper(oui) {
   $('lancer').textContent = oui ? 'Lecture…' : 'Chercher les liens cassés';
 }
 
-function bilan({ casses, fin, depart, pages, partage }) {
+function bilan({ adresse, casses, fin, depart, pages, partage }) {
   const titre = el('h2', '', casses.length ? accord(casses.length, 'lien cassé', 'liens cassés') : fin ? 'Aucun lien cassé trouvé' : 'Aucun lien cassé pour l’instant');
   titre.tabIndex = -1;
   const url = fin?.url || depart?.url || '';
@@ -64,7 +64,7 @@ function bilan({ casses, fin, depart, pages, partage }) {
   if (fin) phrases.push(`${accord(fin.pages, 'page lue', 'pages lues')}${!fin.complet && fin.connues > fin.pages ? ` sur ${fin.connues} trouvées` : ''}, ${accord(fin.liens.verifies, 'lien vérifié', 'liens vérifiés')}${fin.liens.trouves > fin.liens.verifies ? ` sur ${fin.liens.trouves}` : ''}, dont ${fin.liens.externes} vers d’autres sites.`);
   else phrases.push(`Lecture arrêtée après ${accord(pages, 'page', 'pages')}.`);
   if (fin?.bloque) phrases.push('Le fichier robots.txt interdit la lecture automatique : l’outil s’est arrêté à la première page.');
-  const tete = el('div', 'rapport-tete', el('div', '', titre, el('p', 'discret', url && versLaPage(url, url.replace(/^https?:\/\//, '').replace(/\/$/, '')), url && '. ', phrases.join(' '))));
+  const tete = el('div', 'rapport-tete', el('div', '', titre, el('p', 'discret', url && versLaPage(url, url.replace(/^https?:\/\//, '').replace(/\/$/, '')), url && '. ', phrases.join(' ')), lectureRecente(depart?.age, () => chercher(adresse))));
   const complet = el('a', '', 'Relire tout le reste : textes, images, mentions légales');
   complet.href = `./?url=${encodeURIComponent($('url').value.trim())}`;
   const actions = el('div', 'actions',
@@ -101,7 +101,7 @@ async function chercher(adresse) {
   occuper(true);
 
   try {
-    await lireAuFilDeLEau(`${SERVICE}api/site?mode=liens&url=${encodeURIComponent(adresse)}`, (e) => {
+    await lireLeSite(adresse, 'liens', (e) => {
       if (e.type === 'depart') depart = e;
       else if (e.type === 'page') { pages++; etape.textContent = `Page ${pages} : ${nomDePage(e.url)}`; barre.value = Math.min(40, (40 * pages) / Math.min(depart?.limite || 60, e.connues)); }
       else if (e.type === 'liens') { etape.textContent = `${accord(e.verifies, 'lien vérifié', 'liens vérifiés')} sur ${e.total}.`; barre.value = 40 + (60 * e.verifies) / e.total; }
@@ -117,7 +117,7 @@ async function chercher(adresse) {
   }
   const partage = `${location.origin}${location.pathname}?url=${encodeURIComponent(adresse)}`;
   history.replaceState(null, '', partage);
-  return bilan({ casses, fin, depart, pages, partage });
+  return bilan({ adresse, casses, fin, depart, pages, partage });
 }
 
 const champ = brancherAdresse(chercher);

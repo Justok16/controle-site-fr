@@ -4,6 +4,7 @@ import { brancherAdresse } from './communs/champ-adresse.js';
 import { accord, bouton, copier, el } from './communs/dom.js';
 import { bilanGoogle, refusGoogle, verdictGoogle } from './communs/bilan-google.js';
 import { INJOIGNABLE, ecranDeLecture, sansRapport, suivreSite } from './communs/lecture.js';
+import { lectureRecente } from './communs/lecture-recente.js';
 import { chargerMoteur } from './communs/moteur.js';
 import { aCorriger, bilanEnTexte, listeDePoints } from './communs/points.js';
 import { creerReleve } from './communs/relire-site.js';
@@ -59,7 +60,7 @@ async function chercher(adresse) {
   } finally {
     if (lecture === arret) { lecture = null; occuper(false); }
   }
-  const { pages, problemes, sources, titre, fin } = releve.rapport();
+  const { pages, problemes, sources, titre, fin, age } = releve.rapport();
   if (!pages.length) return erreur(INJOIGNABLE);
   // Sans la fin de la lecture, ni robots.txt ni plan du site : on ne conclut pas à moitié.
   if (!fin) return erreur('La lecture s’est arrêtée avant la fin : il manque le fichier robots.txt. Relancez-la pour avoir le bilan.');
@@ -76,7 +77,7 @@ async function chercher(adresse) {
   const complet = el('a', '', 'Relire tout le site');
   complet.href = `./?url=${encodeURIComponent(adresse)}`;
   montrer(feuille(
-    el('div', 'rapport-tete', el('div', '', h2, el('p', 'discret', site, `, ${accord(pages.length, 'page lue', 'pages lues')}.`))),
+    el('div', 'rapport-tete', el('div', '', h2, el('p', 'discret', site, `, ${accord(pages.length, 'page lue', 'pages lues')}.`), lectureRecente(age, () => chercher(adresse)))),
     listeDePoints(points), suite(domaine, aCorriger(points) > 0),
     el('div', 'outils-rapport', el('div', 'actions',
       bouton('Copier le bilan', (b) => copier(b, bilanEnTexte(`${verdict} : ${titre}`, points))),

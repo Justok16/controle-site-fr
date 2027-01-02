@@ -3,7 +3,7 @@ Tags: broken links, accessibility, typography, seo, french
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: MIT
 License URI: https://opensource.org/license/mit
 
@@ -118,6 +118,10 @@ The same check is available online, with nothing to install: [controle-site.dig1
 4. The start: what to check, and how.
 
 == Changelog ==
+
+= 1.1.1 =
+* Fixed: a home page reached both as "/" and as "/index.html" was read twice, and its mistakes counted twice.
+* Fixed: a missing image now shows in the corrected page, at its place and size, instead of an empty frame.
 
 = 1.1.0 =
 * New: in the block editor, the text is checked while you write it and just before you publish. Typography fixed in one click, links checked on demand.

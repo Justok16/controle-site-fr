@@ -88,6 +88,16 @@ html,body{scroll-behavior:auto!important;scroll-snap-type:none!important;overflo
   return { page, base };
 }
 
+/** En ligne, une image introuvable laisse un cadre vide : le même dessin que pour un dossier, à la taille du cadre. Trop petite, elle reste comme la voit le visiteur. */
+function remplacerAbsente(i) {
+  if (i?.tagName !== 'IMG' || !i.complete || i.naturalWidth) return;
+  const { width, height } = i.getBoundingClientRect();
+  if (width < 60 || height < 45) return;
+  i.style.cssText += `;width:${width}px;height:${height}px;background:#dbe1ee;object-fit:contain`;
+  i.removeAttribute('srcset');
+  i.src = ABSENTE;
+}
+
 /** Remet à leur place les blocs qui comptaient sur un script : texte transparent, écran d'attente, bandeau collé à la fenêtre. */
 function apaiser(doc) {
   const vue = doc.defaultView;
@@ -188,6 +198,7 @@ export async function ouvrirLaPage(cadre, { html, url, fautes, local, sesPolices
   if (styles.length && (charges || []).every((x) => !x) && !doc.querySelector('style')) return null;
   await Promise.race([Promise.all(images), pause(ATTENTE / 2)]);
   if (signal?.aborted) return null;
+  reperes.forEach((r, i) => r && fautes[i].regle === 'images/fichier-absent' && remplacerAbsente(doc.querySelector(`[${REPERE}="${r.numero}"]`)));
   if ((doc.body.innerText || '').trim().length < 60) return null;
   apaiser(doc);
   Promise.all(images).then(() => !signal?.aborted && bouge?.()); // une image lente a pu pousser le texte

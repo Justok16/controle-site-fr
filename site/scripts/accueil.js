@@ -4,7 +4,8 @@ import { SERVICE } from '../../src/adresse.js';
 import { brancherAdresse } from './communs/champ-adresse.js';
 import { accord, confirmer, el } from './communs/dom.js';
 import { EXEMPLE } from './communs/exemple.js';
-import { ecranDeLecture, sansRapport, suivreSite } from './communs/lecture.js';
+import { ecranDeLecture, INJOIGNABLE, sansRapport, SANS_SERVEUR, suivreSite } from './communs/lecture.js';
+import { lectureRecente } from './communs/lecture-recente.js';
 import { chargerMoteur } from './communs/moteur.js';
 import { fabriquerRapport } from './communs/rapport.js';
 import { relirePageEnLigne } from './communs/relire-adresse.js';
@@ -38,7 +39,7 @@ function erreur(message) {
 function echouer(message) {
   document.body.classList.remove('en-rapport');
   zone.hidden = true;
-  champ.signaler(message);
+  champ.signaler(message, message === INJOIGNABLE ? SANS_SERVEUR : '');
 }
 
 function afficher(donnees) {
@@ -91,9 +92,9 @@ async function relireSite(adresse) {
   } finally {
     if (lecture === arret) { lecture = null; occuper(''); }
   }
-  const { sources, fin, ...rapport } = releve.rapport();
+  const { sources, fin, age, ...rapport } = releve.rapport();
   const partage = adressePartagee(adresse);
-  afficher({ ...rapport, fusionnes: true, vus: fin ? rapport.vus : null, enLigne: true, partage, source: (f) => sources[f] || '' });
+  afficher({ ...rapport, fusionnes: true, vus: fin ? rapport.vus : null, enLigne: true, partage, recente: lectureRecente(age, () => relireSite(adresse)), source: (f) => sources[f] || '' });
 }
 
 async function relireUnePage(adresse) {

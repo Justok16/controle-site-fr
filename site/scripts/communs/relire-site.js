@@ -29,7 +29,7 @@ export function fusionner(problemes) {
 /**
  * moteur : { controlerTexte, controlerMentions, lienMentions, robotsBloqueTout, resumer, sansRetractation }
  * recevoir(evenement) range chaque évènement et rend la page relue, s'il s'agit d'une page.
- * rapport() rend { url, titre, pages, problemes, total, note, vus, sources, fin, nonRelues }. nonRelues : les familles de règles qui n'ont pas pu être jugées.
+ * rapport() rend { url, titre, pages, problemes, total, note, age, vus, sources, fin, nonRelues }. age : en secondes, si la lecture avait déjà été faite pour quelqu'un d'autre. nonRelues : les familles de règles qui n'ont pas pu être jugées.
  */
 export function creerReleve(moteur) {
   const pages = [];
@@ -95,7 +95,7 @@ export function creerReleve(moteur) {
     const uniques = fusionner(problemes);
     const total = { alerte: 0, avertissement: 0, info: 0 };
     for (const p of uniques) total[p.niveau]++;
-    return { url, titre: url.replace(/^https?:\/\//, '').replace(/\/$/, ''), pages, problemes: uniques, total, note: noteDe({ depart, fin, pages }), vus: serveur.vus, sources, fin, nonRelues: !fin || ((fin.mentions || fin.mentionsAilleurs || fin.bloque) && !pageLegale()) ? ['legal'] : [] };
+    return { url, titre: url.replace(/^https?:\/\//, '').replace(/\/$/, ''), pages, problemes: uniques, total, note: noteDe({ depart, fin, pages }), age: depart?.age || 0, vus: serveur.vus, sources, fin, nonRelues: !fin || ((fin.mentions || fin.mentionsAilleurs || fin.bloque) && !pageLegale()) ? ['legal'] : [] };
   };
   return { pages, recevoir, rapport };
 }

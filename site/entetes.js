@@ -33,7 +33,7 @@ const bloc = (adresse, entetes) => `${adresse}\n${Object.entries(entetes).map(([
 export const fichierEntetes = () => [
   bloc('/*', ENTETES),
   ...['/*.js', '/*.css', '/polices/*'].map((a) => bloc(a, { 'Cache-Control': AN })),
-  ...['/apercus/*', '/icone*'].map((a) => bloc(a, { 'Cache-Control': 'public, max-age=86400' })),
+  ...['/apercus/*', '/medias/*', '/icone*'].map((a) => bloc(a, { 'Cache-Control': 'public, max-age=86400' })),
   // Le WordPress d'essai (playground.wordpress.net) vient chercher l'extension ici depuis le navigateur.
   bloc('/wordpress/*', { 'Access-Control-Allow-Origin': '*' }),
   // « ! » retire d'abord l'en-tête de toutes les pages : deux politiques de sécurité s'additionneraient.
