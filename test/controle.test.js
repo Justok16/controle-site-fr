@@ -314,6 +314,16 @@ test('accessibilité : zoom bloqué, langue invalide, boutons et cadres sans nom
   assert.deepEqual(regles(page('<iframe src="https://carte.fr"></iframe><iframe src="https://carte.fr" title="Plan d’accès"></iframe>')), ['accessibilite/cadre-sans-titre']);
 });
 
+test('accessibilité : son automatique des vidéos et des fichiers audio', () => {
+  const problemes = controlerHtml(page('\n<audio src="ambiance.mp3" autoplay></audio>\n<video autoplay="autoplay" controls></video>'));
+  assert.deepEqual(problemes.map((p) => [p.regle, p.niveau, p.ligne]), [
+    ['accessibilite/son-automatique', 'avertissement', 2],
+    ['accessibilite/son-automatique', 'avertissement', 3],
+  ]);
+  assert.deepEqual(regles(page('<video autoplay muted loop></video><audio autoplay muted></audio>')), []);
+  assert.deepEqual(regles(page('<video controls></video><audio controls></audio>')), []);
+});
+
 test('accessibilité : identifiants en double (un seul signalement par id) et titres sautés', () => {
   const r = controlerHtml(page('<p id="a">1</p><p id="a">2</p><p id="a">3</p><p id="b">4</p>'));
   assert.deepEqual(r.map((p) => p.regle), ['accessibilite/id-en-double']);

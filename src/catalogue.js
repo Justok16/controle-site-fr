@@ -64,6 +64,7 @@ export const CATALOGUE = {
   'accessibilite/langue-invalide': { niveau: 'avertissement', fr: 'Code de langue invalide.', en: 'Invalid language code.', ref: W('3.1.1, 3.1.2') },
   'accessibilite/bouton-sans-nom': { niveau: 'alerte', fr: 'Bouton sans nom accessible.', en: 'Button without an accessible name.', ref: W('4.1.2') },
   'accessibilite/cadre-sans-titre': { niveau: 'avertissement', fr: 'Cadre <iframe> sans titre.', en: '<iframe> without a title.', ref: W('4.1.2') },
+  'accessibilite/son-automatique': { niveau: 'avertissement', fr: 'Lecture automatique avec le son.', en: 'Autoplay with sound.', ref: W('1.4.2') },
   'accessibilite/id-en-double': { niveau: 'avertissement', fr: 'Identifiant id utilisé plusieurs fois.', en: 'Duplicate id.' },
   'accessibilite/titre-saute': { niveau: 'info', fr: 'Niveau de titre sauté (h2 puis h4).', en: 'Skipped heading level (h2 then h4).', ref: W('1.3.1') },
 
