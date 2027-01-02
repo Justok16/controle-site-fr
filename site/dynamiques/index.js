@@ -35,7 +35,7 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
     [pourCent(t.nonCliquable, t.avecNumero), 'des sites qui affichent un numéro de téléphone ne le rendent pas cliquable', 'Sur un téléphone, il faut le recopier.'],
   ];
   return {
-    chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2027-01-01', nomCourt: 'Accueil',
+    chemin: 'index.html', type: 'WebApplication', langue: 'fr', publie: '2026-12-09', modifie: '2027-01-02', nomCourt: 'Accueil',
     traductions: { fr: 'index.html', en: 'en/index.html' }, scripts: ['accueil.js'], moteur: 'controle.js',
     titre: 'Tester son site internet gratuitement | controle-site-fr',
     description: 'Audit gratuit et sans compte : collez l’adresse, corrigez liens cassés, textes oubliés, mentions légales, accessibilité et référencement.',
@@ -47,24 +47,19 @@ export default ({ etude, version, nbControles, regles, compteFamille, explicatio
     bandeau: `  <div class="cadre une" id="zone">
     <div>
       <h1>Vérifiez votre site avant vos clients.</h1>
-      <p class="chapo">Donnez son adresse : liens cassés, mentions légales, accessibilité, référencement, tout est relu en une minute, avec la correction à écrire.</p>
+      <p class="chapo">Donnez son adresse : liens cassés, mentions légales, accessibilité, référencement, tout est relu en une minute, avec la correction à écrire. Gratuit, sans compte et sans cookie.</p>
       <form class="adresse" id="formulaire">
         <label for="url">Adresse du site à relire</label>
         <div class="rang">
           <input type="text" id="url" name="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.mon-site.fr">
           <button type="submit" id="lancer">Relire le site</button>
         </div>
-        <label class="une-page" for="une-page"><input type="checkbox" id="une-page"> Relire seulement cette page</label>
+        <div class="sous-champ">
+          <label class="une-page" for="une-page"><input type="checkbox" id="une-page"> Seulement cette page</label>
+          <button type="button" class="en-lien" id="exemple">Voir un exemple</button>
+        </div>
       </form>
-      <div class="autres">
-        <button type="button" id="exemple">Voir un exemple de rapport</button>
-      </div>
-      <p class="garantie">Gratuit, sans compte et sans cookie.</p>
-      <div class="autres hors-ligne">
-        <span>Pas encore en ligne ?</span>
-        <button type="button" id="choisir">Relire un dossier</button>
-        <button type="button" id="montrer-code">Coller du code HTML</button>
-      </div>
+      <p class="hors-ligne">Pas encore en ligne ? <button type="button" class="en-lien" id="choisir">Relisez son dossier</button> ou <button type="button" class="en-lien" id="montrer-code">collez son code HTML</button>.</p>
       <input type="file" id="dossier" multiple hidden aria-label="Dossier du site à relire">
     </div>
     ${EPREUVE}

@@ -1,6 +1,5 @@
 // L'écran « Outils > Contrôle du site » de WordPress : choisir quoi relire, lire, montrer le rapport, corriger la typographie.
 // Tout se passe dans le navigateur de la personne connectée. Les règles et le rapport sont ceux de controle-site.dig16.fr.
-/* global wp */
 import { SITE } from '../../src/adresse.js';
 import { parcourir } from '../../serveur/parcours.js';
 import * as moteur from '../../site/scripts/entree.js';
@@ -11,6 +10,7 @@ import { fabriquerRapport } from '../../site/scripts/communs/rapport.js';
 import { creerReleve, nomDePage, phraseIllisibles } from '../../site/scripts/communs/relire-site.js';
 import { soigner } from './soin.js';
 import { facteur } from './facteur.js';
+import { demanderA } from './liens.js';
 
 globalThis.ControleSiteFr = moteur; // le rapport le lit ici, comme sur notre site
 
@@ -131,16 +131,6 @@ const revenir = (message) => { const { noeud, titre } = depart(message); montrer
 // --- La lecture ---
 let enCours = null;
 let voir = null; // rend la page telle qu'elle s'affiche, lue comme pendant la dernière lecture
-
-/** Un autre site répond-il encore ? WordPress pose la question, le navigateur n'en a pas le droit. */
-const demanderA = async (adresse, signal) => {
-  try {
-    return await wp.apiFetch({ path: '/controle-site-fr/v1/lien', method: 'POST', data: { adresse }, signal });
-  } catch (e) {
-    if (e?.name === 'AbortError') throw e;
-    return { code: 0 }; // adresse refusée ou réponse perdue : on ne conclut pas
-  }
-};
 
 const POURQUOI = {
   ailleurs: () => `Votre administration est sur ${location.origin} et votre site sur ${new URL(donnees.accueil).origin} : le navigateur refuse de lire l’un depuis l’autre. Dans Réglages > Général, les deux adresses doivent être les mêmes.`,

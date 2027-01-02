@@ -2,9 +2,9 @@
 /* global ControleSiteFr */
 import { enHtml, enTexte, mentions } from './communs/mentions.js';
 import { copierAvec } from './communs/copier.js';
+import { direManques } from './communs/dom.js';
 
 const $ = (id) => document.getElementById(id);
-const NBSP = '\u00a0';
 const formulaire = $('mentions');
 const type = () => formulaire.elements.type.value;
 const CHAMPS = { nom: 'nom', commercial: 'commercial', raison: 'raison', forme: 'forme', adresse: 'adresse', telephone: 'telephone', courriel: 'courriel', siret: 'siret', registre: 'registre', tva: 'tva', directeur: 'directeur', hSociete: 'h-societe', hAdresse: 'h-adresse', hTelephone: 'h-telephone' };
@@ -30,9 +30,7 @@ function dessiner() {
     noeuds.push(p);
   }
   $('apercu').replaceChildren(...noeuds);
-  const v = $('manques');
-  v.className = `verdict${c.manques.length ? '' : ' bon'}`;
-  v.textContent = c.manques.length ? `Il reste à remplir${NBSP}: ${c.manques.join(', ')}.` : 'Tout est rempli. Vous pouvez copier la page.';
+  direManques($('manques'), c.manques, 'Tout est rempli. Vous pouvez copier la page.');
   // Les mêmes coordonnées pour la politique de confidentialité : après le « # », que le navigateur n'envoie jamais.
   const vers = { nom: $('commercial').value || $(t === 'ei' ? 'nom' : 'raison').value, adresse: $('adresse').value, courriel: $('courriel').value, hebergeur: $('hebergeur').value, autre: $('hebergeur').value === 'autre' ? $('h-societe').value : '' };
   $('vers-confidentialite').href = `generateur-politique-confidentialite#${new URLSearchParams(Object.entries(vers).filter(([, x]) => x.trim()))}`;

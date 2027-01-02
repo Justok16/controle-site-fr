@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Contrôle Site FR – Broken links, mentions légales and French typography
  * Plugin URI:        https://controle-site.dig16.fr/extension-wordpress
- * Description:       Relit tout votre site avant vos visiteurs : liens cassés, mentions légales, images sans description, accessibilité, référencement et typographie française. Corrige les espaces insécables d’un clic.
- * Version:           1.0.0
+ * Description:       Relit votre texte pendant que vous l’écrivez, et tout votre site avant vos visiteurs : liens cassés, mentions légales, images sans description, accessibilité, référencement et typographie française. Corrige les espaces insécables d’un clic.
+ * Version:           1.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            DIG16
@@ -12,10 +12,11 @@
  * License URI:       https://opensource.org/license/mit
  * Text Domain:       controle-site-fr
  *
- * How it works, in short: this file only adds one screen under "Tools". On that screen, the browser of the
- * logged-in editor reads the public pages of the site (same origin), runs the checks locally and shows the
- * report. Nothing is stored and nothing is sent to a third party. The single server-side request is the
- * optional check of outgoing links, made by this site itself when the editor asks for it.
+ * How it works, in short: this file adds one screen under "Tools", and one panel in the block editor. On the
+ * screen, the browser of the logged-in editor reads the public pages of the site (same origin), runs the checks
+ * locally and shows the report. The panel checks the text being written, in the browser too. Nothing is stored
+ * and nothing is sent to a third party. The single server-side request is the optional check of outgoing links,
+ * made by this site itself when the editor asks for it.
  * Source of the JavaScript: https://github.com/Justok16/controle-site-fr/tree/main/wordpress
  *
  * @package controle-site-fr
@@ -23,7 +24,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CONTROLE_SITE_FR_VERSION', '1.0.0' );
+define( 'CONTROLE_SITE_FR_VERSION', '1.1.0' );
 
 /** How many items of each content type are offered, most recent first. */
 define( 'CONTROLE_SITE_FR_MAX', 300 );
@@ -83,6 +84,46 @@ function controle_site_fr_fichiers( $ecran ) {
 	);
 }
 add_action( 'admin_enqueue_scripts', 'controle_site_fr_fichiers' );
+
+/**
+ * In the block editor, a panel checks the text while it is being written. It is for everyone who can write, and adds nothing to the published page.
+ */
+function controle_site_fr_editeur() {
+	$ecran = get_current_screen();
+	if ( ! $ecran || 'post' !== $ecran->base || ! is_post_type_viewable( $ecran->post_type ) ) {
+		return;
+	}
+	wp_enqueue_style( 'controle-site-fr-editeur', plugins_url( 'editeur.css', __FILE__ ), array(), CONTROLE_SITE_FR_VERSION );
+	wp_enqueue_script( 'controle-site-fr-editeur', plugins_url( 'editeur.js', __FILE__ ), array( 'wp-api-fetch', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-data', 'wp-edit-post', 'wp-editor', 'wp-element', 'wp-plugins' ), CONTROLE_SITE_FR_VERSION, true );
+	wp_add_inline_script(
+		'controle-site-fr-editeur',
+		'window.controleSiteFrEditeur = ' . wp_json_encode(
+			array(
+				'accueil' => home_url( '/' ),
+				'ecran'   => current_user_can( CONTROLE_SITE_FR_DROIT ) ? admin_url( 'tools.php?page=controle-site-fr' ) : '',
+			),
+			JSON_HEX_TAG | JSON_HEX_AMP
+		) . ';',
+		'before'
+	);
+}
+add_action( 'enqueue_block_editor_assets', 'controle_site_fr_editeur' );
+
+/**
+ * With the classic editor there is no panel: the "Publish" box gets a link to check the saved version.
+ *
+ * @param WP_Post $contenu The item being edited.
+ */
+function controle_site_fr_boite( $contenu ) {
+	if ( current_user_can( CONTROLE_SITE_FR_DROIT ) && controle_site_fr_relisible( $contenu ) ) {
+		printf(
+			'<div class="misc-pub-section"><a href="%1$s" target="_blank">%2$s</a></div>',
+			esc_url( admin_url( 'tools.php?page=controle-site-fr&contenu=' . $contenu->ID ) ),
+			esc_html__( 'Relire la version enregistrée', 'controle-site-fr' )
+		);
+	}
+}
+add_action( 'post_submitbox_misc_actions', 'controle_site_fr_boite' );
 
 /**
  * What the script needs to know: the site, its content types and the address of each page.
@@ -239,8 +280,9 @@ function controle_site_fr_route() {
 		array(
 			'methods'             => 'POST',
 			'callback'            => 'controle_site_fr_lien',
+			// Everyone who can write, as for the link previews of WordPress itself (wp-block-editor/v1/url-details).
 			'permission_callback' => function () {
-				return current_user_can( CONTROLE_SITE_FR_DROIT );
+				return current_user_can( 'edit_posts' );
 			},
 			'args'                => array(
 				'adresse' => array(

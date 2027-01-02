@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "images": {
     "rapport": {
       "fichier": "wordpress-rapport.webp",
@@ -11,6 +11,11 @@
       "largeur": 1824,
       "hauteur": 1086
     },
+    "editeur": {
+      "fichier": "wordpress-editeur.webp",
+      "largeur": 1824,
+      "hauteur": 1254
+    },
     "telephone": {
       "fichier": "wordpress-telephone.webp",
       "largeur": 1080,
@@ -20,6 +25,11 @@
       "fichier": "wordpress-typographie-telephone.webp",
       "largeur": 876,
       "hauteur": 2505
+    },
+    "editeur-telephone": {
+      "fichier": "wordpress-editeur-telephone.webp",
+      "largeur": 1080,
+      "hauteur": 1900
     },
     "rapport-petit": {
       "fichier": "wordpress-rapport-petit.webp",

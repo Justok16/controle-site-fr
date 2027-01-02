@@ -27,6 +27,10 @@ jobs:
             options: ''
           - nom: le plus ancien accepté
             options: '--wp 6.2 --php 7.4'
+          - nom: l'éditeur, le plus récent
+            options: '--editeur'
+          - nom: l'éditeur, le plus ancien accepté
+            options: '--editeur --wp 6.2 --php 7.4'
           - nom: contrôleur officiel de l'annuaire
             options: '--annuaire'
     name: WordPress, ${{ matrix.nom }}

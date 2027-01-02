@@ -34,7 +34,7 @@ export default () => ({
     ${champ('commercial', 'Nom commercial', { pour: 'ei', exemple: 'Durand Menuiserie', aide: 'S’il est différent de votre nom. La mention EI est ajoutée à votre nom.' })}
     ${champ('raison', 'Nom de la société ou de l’association', { pour: 'societe association', large: true, auto: 'organization', exemple: 'Durand Menuiserie' })}
     ${champ('forme', 'Forme juridique et capital', { pour: 'societe', large: true, exemple: 'SARL au capital de 5 000 €' })}
-    ${champ('adresse', 'Adresse', { large: true, auto: 'address-line1', exemple: '12 rue des Artisans, 16700 Ruffec', aide: 'Entreprise individuelle : votre domicile, ou l’adresse où l’entreprise est domiciliée. Sinon : le siège social.' })}
+    ${champ('adresse', 'Adresse', { large: true, auto: 'address-line1', exemple: '12 rue du Four, 16700 Ruffec', aide: 'Entreprise individuelle : votre domicile, ou l’adresse où l’entreprise est domiciliée. Sinon : le siège social.' })}
     ${champ('telephone', 'Téléphone', { type: 'tel', auto: 'tel', exemple: '05 45 00 00 00' })}
     ${champ('courriel', 'E-mail', { type: 'email', auto: 'email', exemple: 'contact@mon-site.fr' })}
     ${champ('siret', 'SIRET', { exemple: '14 chiffres', aide: 'La clé de contrôle est vérifiée.' })}

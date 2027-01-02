@@ -1,6 +1,6 @@
 // Refait les images de l'extension dans un vrai WordPress : pour sa page (site/public/apercus) et pour l'annuaire de WordPress (wordpress/annuaire).
 // node scripts/captures-wordpress.mjs, après « npm ci » dans interface/ (--dessins : seulement l'icône et la bannière). À refaire à chaque nouvelle version de l'extension : un test le rappelle.
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -17,8 +17,10 @@ const annuaire = ici('wordpress/annuaire');
 fs.mkdirSync(path.join(annuaire, 'blueprints'), { recursive: true });
 
 const sansPhotos = process.argv.includes('--dessins');
-const essai = sansPhotos ? { status: 0 } : spawnSync(process.execPath, [ici('interface/wordpress.mjs'), '--captures', photos], { stdio: 'inherit' });
-if (essai.status !== 0) throw new Error('L’extension a un défaut : pas de photo.');
+/** L'écran du site et l'éditeur, chacun dans son WordPress, en même temps. */
+const photographier = (...options) => new Promise((fini) => { spawn(process.execPath, [ici('interface/wordpress.mjs'), '--captures', photos, ...options], { stdio: 'inherit' }).on('exit', fini); });
+const essais = sansPhotos ? [] : await Promise.all([photographier(), photographier('--editeur', '--port', '9430')]);
+if (essais.some(Boolean)) throw new Error('L’extension a un défaut : pas de photo.');
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const navigateur = await chromium.launch();
@@ -42,9 +44,9 @@ async function convertir(nom, cible, { largeur, type, hauteur = Infinity }) {
 }
 const images = {};
 if (!sansPhotos) {
-  for (const nom of ['rapport', 'typographie', 'telephone', 'typographie-telephone']) images[nom] = await convertir(nom, ici(`site/public/apercus/wordpress-${nom}.webp`), { largeur: nom.endsWith('telephone') ? 1080 : 2320, type: 'image/webp' });
+  for (const nom of ['rapport', 'typographie', 'editeur', 'telephone', 'typographie-telephone', 'editeur-telephone']) images[nom] = await convertir(nom, ici(`site/public/apercus/wordpress-${nom}.webp`), { largeur: nom.endsWith('telephone') ? 1080 : nom === 'editeur' ? 1824 : 2320, hauteur: nom === 'editeur-telephone' ? 1900 : Infinity, type: 'image/webp' });
   images['rapport-petit'] = await convertir('rapport', ici('site/public/apercus/wordpress-rapport-petit.webp'), { largeur: 1160, type: 'image/webp' });
-  for (const [i, nom] of ['depart', 'rapport', 'typographie'].entries()) await convertir(nom, path.join(annuaire, `screenshot-${i + 1}.png`), { largeur: 1280, type: 'image/png' });
+  for (const [i, nom] of ['rapport', 'editeur', 'typographie', 'depart'].entries()) await convertir(nom, path.join(annuaire, `screenshot-${i + 1}.png`), { largeur: 1280, type: 'image/png' });
   fs.writeFileSync(path.join(annuaire, 'captures.json'), `${JSON.stringify({ version: versionDeLExtension(), images }, null, 2)}\n`);
 }
 

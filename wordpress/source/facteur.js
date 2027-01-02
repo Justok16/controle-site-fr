@@ -61,6 +61,7 @@ export function facteur({ base, avecConnexion, demanderA, aller = fetch, attente
   }
 
   return {
+    chezNous, exacte,
     estFerme: () => ferme,
     async ouvrir(adresse, signal) {
       try { return await telecharger(adresse, { signal, patience: [429] }); } catch (erreur) {

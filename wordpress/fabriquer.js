@@ -79,8 +79,8 @@ function licences(entrees) {
 
 /** Tous les fichiers de l'extension : [[chemin, octets]…], rangés. */
 export async function fichiersDeLExtension() {
-  const { outputFiles: [script], metafile } = await build({
-    entryPoints: [path.join(ici, 'source/extension.js')], bundle: true, write: false, metafile: true, absWorkingDir: ailleurs(), format: 'iife', platform: 'browser', target: 'es2020', charset: 'utf8',
+  const { outputFiles, metafile } = await build({
+    entryPoints: [NOM, 'editeur'].map((nom) => ({ in: path.join(ici, 'source', nom === NOM ? 'extension.js' : 'editeur.js'), out: nom })), outdir: ici, bundle: true, write: false, metafile: true, absWorkingDir: ailleurs(), format: 'iife', platform: 'browser', target: 'es2020', charset: 'utf8',
     minify: false, // l'annuaire de WordPress demande un code lisible
     alias: { 'node:fs': ailleurs('site/scripts/fs-navigateur.js'), 'node:path': 'path-browserify', fs: ailleurs('site/scripts/fs-navigateur.js'), path: 'path-browserify' },
     external: ['dictionary-fr', 'nspell'],
@@ -93,9 +93,10 @@ export async function fichiersDeLExtension() {
     [`${NOM}.php`, texte(`${NOM}.php`)],
     ['readme.txt', texte('readme.txt')],
     ['licences.txt', licences(Object.keys(metafile.inputs))],
-    [`${NOM}.js`, Buffer.from(script.contents)],
+    ...outputFiles.map((f) => [path.basename(f.path), Buffer.from(f.contents)]),
     [`${NOM}.css`, bulle],
     ['ecran.css', `${polices}\n${texte('source/ecran.css')}`],
+    ['editeur.css', `${polices.split('\n').find((f) => f.includes('cursive.woff2'))}\n${texte('source/editeur.css')}`],
     ...[...POLICES, ...LICENCES_POLICES].map((f) => [`polices/${f}`, fs.readFileSync(ailleurs('site/public/polices', f))]),
   ];
   return fichiers.map(([nom, contenu]) => [nom, Buffer.from(contenu)]).sort(([a], [b]) => (a < b ? -1 : 1));

@@ -30,7 +30,7 @@ export const RAYONS = [
   ] },
   { nom: 'Aller plus loin', liens: [
     { page: 'assistants-ia.html', dessin: 'assistant', nom: 'Depuis Claude, ChatGPT ou Mistral', texte: 'Branchez l’outil à votre assistant IA : il relit votre site à votre place.', suite: ['outils-gratuits-tester-site.html', 'checklist-mise-en-ligne.html', 'mentions-legales-obligatoires.html'] },
-    { page: 'extension-wordpress.html', dessin: 'wordpress', nom: 'L’extension WordPress', texte: 'Tout le site relu depuis WordPress, brouillons compris, et la typographie corrigée en un clic.', suite: ['checklist-mise-en-ligne.html', 'espace-insecable.html', 'mentions-legales-obligatoires.html'] },
+    { page: 'extension-wordpress.html', dessin: 'wordpress', nom: 'L’extension WordPress', texte: 'Le texte relu pendant que vous l’écrivez, tout le site à la demande, et la typographie corrigée en un clic.', suite: ['checklist-mise-en-ligne.html', 'espace-insecable.html', 'mentions-legales-obligatoires.html'] },
     { page: 'controler-site-ligne-de-commande.html', dessin: 'commande', nom: 'En ligne de commande', texte: 'Pour les développeurs : tout le dossier relu, et la mise en ligne arrêtée s’il reste une alerte.', suite: ['verifier-code-html.html', 'checklist-mise-en-ligne.html', 'assistants-ia.html'] },
     { page: 'regles.html', dessin: 'regles', nom: 'Les {{nbControles}} contrôles expliqués', texte: 'Chaque erreur possible, pourquoi elle compte, et le code corrigé.', suite: [] },
     { page: 'etude-sites-artisans.html', dessin: 'etude', nom: 'L’étude sur {{analyses}} sites d’artisans', texte: 'Ce qui manque vraiment, avec la méthode et les chiffres à télécharger.', suite: [] },

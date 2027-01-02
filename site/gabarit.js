@@ -4,6 +4,7 @@ import { parse } from 'node-html-parser';
 import { PREUVE_GOOGLE, SITE, adressePublique as adresse } from '../src/adresse.js';
 import { OUTILS, aLireEnsuite, dessinDe } from './guides.js';
 import { LANGUES, tiroirDesLangues } from './langues.js';
+import { FIL } from './nouveautes.js';
 import { vignette } from './vignettes.js';
 
 export { SITE };
@@ -86,7 +87,7 @@ ${sansIndex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical
 <link rel="preload" href="${racine}polices/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${racine}polices/atkinson-lisse.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${racine}style.css?v=${infos.empreintes['style.css']}">
-${graphe.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graphe }).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
+${fr && !sansIndex ? `<link rel="alternate" type="application/atom+xml" title="Nouveautés" href="${SITE}${FIL}">\n` : ''}${graphe.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graphe }).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
 <body class="${bandeau ? 'accueil' : 'interieure'}${classe ? ` ${classe}` : ''}">
 <!--email_off-->
 <a class="evitement" href="#contenu">${mots.evitement}</a>
@@ -126,7 +127,7 @@ ${fr ? aLireEnsuite(chemin) : ''}
       fr: [
       ['Outils', [['./', 'Contrôler un site'], ...OUTILS.map((o) => [o.page, o.nom]), ['assistants-ia.html', 'Depuis Claude ou ChatGPT']]],
       ['Guides', [['checklist-mise-en-ligne.html', 'Liste avant mise en ligne'], ['mentions-legales-obligatoires.html', 'Mentions légales obligatoires'], ['exemples-mentions-legales.html', 'Exemples de mentions légales'], ['adresse-hebergeur-mentions-legales.html', 'Adresse de l’hébergeur'], ['mention-rgpd-formulaire-contact.html', 'Phrase RGPD d’un formulaire'], ['bandeau-cookies-obligatoire.html', 'Bandeau cookies'], ['texte-alternatif-image.html', 'Texte alternatif'], ['espace-insecable.html', 'Espace insécable'], ['outils-gratuits-tester-site.html', 'Outils gratuits de test'], ['verifier-code-html.html', 'Vérifier son code HTML']]],
-      ['Projet', [['regles.html', `Les ${infos.nbControles} contrôles`], ['etude-sites-artisans.html', 'L’étude 2026'], ['controler-site-ligne-de-commande.html', 'Ligne de commande'], [DEPOT, 'Code source'], ['https://www.npmjs.com/package/controle-site-fr', 'Paquet npm'], [`${DEPOT}/issues`, 'Signaler une erreur'], ['mentions-legales.html', 'Mentions légales']]],
+      ['Projet', [['regles.html', `Les ${infos.nbControles} contrôles`], ['etude-sites-artisans.html', 'L’étude 2026'], ['controler-site-ligne-de-commande.html', 'Ligne de commande'], ['nouveautes.html', 'Nouveautés'], [DEPOT, 'Code source'], ['https://www.npmjs.com/package/controle-site-fr', 'Paquet npm'], [`${DEPOT}/issues`, 'Signaler une erreur'], ['mentions-legales.html', 'Mentions légales']]],
       ],
       en: [
       ['Tool', [['en/', 'Overview'], ['en/rules.html', `All ${infos.nbControles} checks`], ['en/study.html', '2026 study'], ['en/french-legal-notice.html', 'French legal notice'], ['en/eu-withdrawal-button-checker.html', 'EU withdrawal button'], ['assistants-ia.html', 'AI assistants (MCP), in French']]],

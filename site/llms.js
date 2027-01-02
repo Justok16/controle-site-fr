@@ -25,7 +25,7 @@ function chiffres({ etude: e }) {
 - ${p(e.telephone.nonCliquable, e.telephone.avecNumero)} des sites qui affichent un numéro de téléphone ne le rendent pas cliquable.
 - ${p(e.images.sitesConcernes, e.analyses)} montrent au moins une image sans texte alternatif.
 - ${e.ecartes.casino} adresses de la liste officielle affichent désormais du contenu de casino en ligne.
-- Source : ${SITE}etude-sites-artisans.html
+- Source : ${adressePublique('etude-sites-artisans.html')}
 `;
 }
 

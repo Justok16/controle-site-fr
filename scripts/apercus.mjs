@@ -41,6 +41,7 @@ const EXTRAITS = {
   'extension-wordpress.html': ['Un projet', ' ', 'insécable', '? Venez le dessiner avec nous.'],
   'controler-site-ligne-de-commande.html': ['8 alertes\u00a0: la mise en ligne ', 'continue', 's’arrête', '.'],
   'assistants-ia.html': ['Votre site est ', 'sûrement en règle', 'à revoir', ' : 5 alertes.'],
+  'nouveautes.html': ['Mis à jour le 2 janvier ', '2026', '2027', '.'],
   'guides.html': ['Notre ', 'nouveau', 'nouvel', ' atelier ouvre lundi.'],
   'en/index.html': ['Devis gratuit et sans ', 'engagment', 'engagement', ', sous 48 h.'],
   'en/rules.html': ['<img src="chantier.jpg"', ' ', 'alt="…"', '>'],

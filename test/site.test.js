@@ -15,6 +15,7 @@ import { EXPLICATIONS } from '../site/explications.js';
 import { EN_LIGNE, EXPLICATIONS_EN_LIGNE } from '../site/regles-en-ligne.js';
 import { FAMILLES } from '../site/familles.js';
 import { enClair, SITE } from '../site/gabarit.js';
+import { FIL, HUB, NOUVEAUTES } from '../site/nouveautes.js';
 import { EXEMPLES } from '../site/dynamiques/exemples-mentions.js';
 import { LIEUX, USAGES, MESSAGERIES, MESURES, SERVICES, TRANSFERTS, confidentialite, enHtml as politiqueEnHtml, enTexte as politiqueEnTexte, phraseHtml } from '../site/scripts/communs/confidentialite.js';
 import { REGLES_AIDEES, remedes } from '../site/scripts/communs/remedes.js';
@@ -62,6 +63,38 @@ test('site : titres et descriptions uniques, à la bonne longueur', () => {
   assert.equal(descriptions.size, site.pages.length);
 });
 
+test('site : chaque nouvelle page est annoncée, et le fil se lit', () => {
+  const jours = NOUVEAUTES.map((n) => n.date);
+  assert.deepEqual(jours, [...jours].sort().reverse(), 'les plus récentes d’abord');
+  const plan = new Map([...fs.readFileSync(path.join(sortie, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)/g)].map(([, adresse, jour]) => [adresse, jour]));
+  const annoncees = new Set(NOUVEAUTES.map((n) => n.page));
+  // Avant le 30 décembre 2026, le site n'avait pas de fil : ces pages-là n'y sont pas toutes.
+  for (const { chemin, publie } of site.pages) if (publie > '2026-12-30' && chemin !== 'nouveautes.html') assert.ok(annoncees.has(chemin), `${chemin} : ajoutez sa ligne dans site/nouveautes.js`);
+  const fil = fs.readFileSync(path.join(sortie, FIL), 'utf8');
+  const entrees = fil.split('<entry').slice(1);
+  assert.equal(entrees.length, NOUVEAUTES.length);
+  assert.equal(new Set(entrees.map((e) => /<id>([^<]+)/.exec(e)[1])).size, NOUVEAUTES.length, 'un identifiant par nouveauté');
+  for (const [i, e] of entrees.entries()) {
+    const adresse = /<link href="([^"]+)"/.exec(e)[1];
+    assert.ok(plan.has(adresse), `${adresse} : absente du plan du site`);
+    assert.ok(plan.get(adresse) >= NOUVEAUTES[i].date, `${adresse} : sa date de modification est plus ancienne que la nouveauté`);
+  }
+  assert.ok(!/&(?!amp;|lt;|gt;|quot;|#160;)/.test(fil) && !/\{\{|undefined/.test(fil), 'fil bien formé');
+  assert.ok(fil.includes(`<link rel="hub" href="${HUB}"/>`) && fil.includes(`<link rel="self" type="application/atom+xml" href="${SITE}${FIL}"/>`));
+  assert.ok(fs.readFileSync(path.join(sortie, 'robots.txt'), 'utf8').includes(`Sitemap: ${SITE}${FIL}`), 'Google trouve le fil');
+  assert.ok(html.get('index.html').includes(`type="application/atom+xml" title="Nouveautés" href="${SITE}${FIL}"`));
+});
+
+test('site : un nombre à milliers ne se coupe pas en fin de ligne', () => {
+  for (const [f, code] of html) {
+    const page = parse(code);
+    if (page.querySelector('html').getAttribute('lang') !== 'fr') continue;
+    for (const e of page.querySelectorAll('main pre, main code, main [data-controle], main .apercu')) e.remove();
+    const coupables = page.querySelector('main').textContent.match(/(?<![\d\u00a0\u202f ])[1-9]\d{0,2}(?: \d{3})+(?! ?\d)[^.]{0,20}/g) || [];
+    assert.deepEqual(coupables, [], f);
+  }
+});
+
 test('site : aucun {{texte}} oublié, aucun script ni style en ligne (la politique de sécurité les bloque)', () => {
   for (const [f, code] of html) {
     assert.doesNotMatch(code, /\{\{\w+\}\}|undefined|\bNaN\b/, f);
@@ -94,7 +127,7 @@ test('site : plan du site, adresses canoniques et langues réciproques', () => {
     assert.ok(plan.includes(`<loc>${url}</loc>`), chemin);
     const page = parse(html.get(chemin));
     assert.equal(page.querySelector('link[rel=canonical]').getAttribute('href'), url);
-    langues.set(url, page.querySelectorAll('link[rel=alternate]').map((l) => l.getAttribute('href')));
+    langues.set(url, page.querySelectorAll('link[rel=alternate][hreflang]').map((l) => l.getAttribute('href')));
   }
   assert.equal((plan.match(/<loc>/g) || []).length, site.pages.length);
   for (const [url, autres] of langues) for (const a of autres) assert.ok(langues.get(a)?.includes(url), `${url} et ${a}`);

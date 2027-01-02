@@ -15,6 +15,11 @@ export const svg = (nom, attributs = {}, ...enfants) => {
   e.append(...enfants);
   return e;
 };
+/** Générateurs : ce qui reste à remplir, sans couper « e-mail » en deux sur un téléphone. */
+export function direManques(ou, manques, complet) {
+  ou.className = `verdict${manques.length ? '' : ' bon'}`;
+  ou.replaceChildren(...(manques.length ? ['Il reste à remplir\u00a0: ', ...`${manques.join(', ')}.`.split(/(\S*-\S*)/).map((t, i) => (i % 2 ? el('span', 'uni', t) : t))] : [complet]));
+}
 export const accord = (n, un, plusieurs = `${un}s`) => `${n}\u00a0${n > 1 ? plusieurs : un}`;
 
 /** Élément rempli d'un texte des règles : la prose est bien ponctuée, le code reste tel quel. */

@@ -3,6 +3,7 @@ import { HEBERGEURS } from './hebergeurs.js';
 import { siretValide, sirenValide } from '../../src/regles/legal.js';
 import { enHtml, enTexte, mentions } from '../scripts/communs/mentions.js';
 
+const PUBLIE = '2026-12-29';
 const MODIFIE = '2026-12-31';
 const outils = { siretValide, sirenValide };
 const ovh = HEBERGEURS.liste.find((h) => h.id === 'ovhcloud') || HEBERGEURS.liste.find((h) => /OVH/.test(h.nom));
@@ -57,7 +58,7 @@ ${rempli(champs)}</div>
 <p>Méfiez-vous des vieux modèles : dans <a href="etude-sites-artisans.html">notre étude de {{analyses}} sites</a>, {{partArticle6}} % des pages qui citent la loi citent un article remplacé en 2024. Ces modèles n’en citent aucun, la loi ne le demande pas.</p>
 <p class="discret">Personnes et entreprises inventées. Cette page est une aide, pas un avis juridique.</p>`);
   return {
-    chemin: 'exemples-mentions-legales.html', langue: 'fr', type: 'Article', publie: MODIFIE, modifie: MODIFIE, nomCourt: 'Exemples de mentions légales', scripts: [],
+    chemin: 'exemples-mentions-legales.html', langue: 'fr', type: 'Article', publie: PUBLIE, modifie: MODIFIE, nomCourt: 'Exemples de mentions légales', scripts: [],
     titre: 'Exemple de mentions légales : auto-entrepreneur, société',
     description: 'Quatre exemples de mentions légales à jour, avec le modèle à copier : auto-entrepreneur, société, association, particulier. Gratuit, sans compte.',
     h1: 'Exemples de mentions légales à copier',

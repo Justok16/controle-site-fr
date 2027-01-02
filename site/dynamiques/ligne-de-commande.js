@@ -57,7 +57,7 @@ console.log(resultat.total); // { alerte: 0, avertissement: 2, info: 5 }`;
 <tr><th scope="row"><code>--exclure brouillons</code></th><td>Ne lit pas ce dossier ou ce fichier.</td></tr>
 <tr><th scope="row"><code>--orthographe</code></th><td>Ajoute le dictionnaire français. Demande deux paquets en plus : <code>dictionary-fr</code> et <code>nspell</code>.</td></tr>
 <tr><th scope="row"><code>--particulier</code></th><td>Site non professionnel : seul l’hébergeur est exigé dans les mentions légales.</td></tr>
-<tr><th scope="row"><code>--json</code>, <code>--markdown</code>, <code>--sarif</code>, <code>--junit</code>, <code>--gitlab</code></th><td>Écrit le rapport pour un autre programme. Avec <code>--sortie rapport.json</code>, il va dans un fichier.</td></tr>
+<tr><th scope="row"><code class="uni">--json</code>, <code class="uni">--markdown</code>, <code class="uni">--sarif</code>, <code class="uni">--junit</code>, <code class="uni">--gitlab</code></th><td>Écrit le rapport pour un autre programme. Avec <code>--sortie rapport.json</code>, il va dans un fichier.</td></tr>
 </tbody></table>
 
 <h2>Bloquer une mise en ligne fautive avec GitHub</h2>

@@ -36,6 +36,7 @@ Le site public est fabriqué par `npm run web` : les sources sont dans `site/`, 
 - `src/adresse.js` : l'adresse de la version en ligne, écrite une seule fois. Un test compare les README, `package.json` et `server.json`.
 - `site/guides.js` : la liste des guides, décrite une seule fois (page des guides, accueil, « À lire ensuite »). Un nouveau guide s'ajoute ici, avec son dessin dans `site/vignettes.js`.
 - `site/dynamiques/` : les pages fabriquées à partir des données (règles, étude, hébergeurs, générateur).
+- `site/nouveautes.js` : ce qui a changé, une ligne par nouveauté. La page « Nouveautés » et le fil Atom en viennent, et la mise en ligne prévient Google et Bing (`scripts/annoncer.mjs`). Une page nouvelle doit y figurer.
 - `site/explications.js` : pourquoi et comment, pour chaque règle. Une règle nouvelle doit y figurer.
 - `site/hebergeurs.json` : coordonnées des hébergeurs. Chaque ligne vient d'une page officielle, citée dans `source`.
 - `node scripts/apercus.mjs` refait les images de partage quand un titre change ; un test le rappelle.

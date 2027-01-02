@@ -35,7 +35,7 @@ export default () => ({
   <div class="champs">
     ${champ('nom', 'Nom de l’entreprise', { auto: 'organization', exemple: 'Durand Menuiserie' })}
     ${champ('courriel', 'E-mail pour les demandes', { type: 'email', auto: 'email', exemple: 'contact@mon-site.fr' })}
-    ${champ('adresse', 'Adresse', { large: true, auto: 'address-line1', exemple: '12 rue des Artisans, 16700 Ruffec' })}
+    ${champ('adresse', 'Adresse', { large: true, auto: 'address-line1', exemple: '12 rue du Four, 16700 Ruffec' })}
     <div class="large"><label for="hebergeur">Hébergeur du site</label><select id="hebergeur"><option value="">Choisir…</option>${[...HEBERGEURS.liste].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map((h) => `<option value="${h.id}" data-societe="${echapper(h.societe)}"${h.transfert ? ` data-transfert="${h.transfert}"` : ''}${h.groupe ? ` data-groupe="${echapper(h.groupe)}"` : ''}>${h.nom}</option>`).join('')}<option value="autre">Autre hébergeur</option></select></div>
     <div class="large" id="bloc-autre" hidden><label for="autre-hebergeur">Société qui héberge le site</label><input type="text" id="autre-hebergeur" autocomplete="off"></div>
     ${lieu('autre-transfert', 'Où traite-t-elle les données&nbsp;?').replace('bloc-autre-transfert', 'bloc-transfert')}

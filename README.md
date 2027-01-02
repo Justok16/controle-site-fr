@@ -36,7 +36,7 @@ npx controle-site-fr mon-site/
 
 ## Dans WordPress
 
-Une extension gratuite relit tout le site depuis l’administration, brouillons compris, et corrige la typographie en un clic : [l’essayer ou la télécharger](https://controle-site.dig16.fr/extension-wordpress). Son code est dans le dossier [`wordpress`](https://github.com/Justok16/controle-site-fr/tree/main/wordpress).
+Une extension gratuite relit le texte pendant que l’on écrit, puis tout le site depuis l’administration. La typographie se corrige en un clic : [l’essayer ou la télécharger](https://controle-site.dig16.fr/extension-wordpress). Son code est dans le dossier [`wordpress`](https://github.com/Justok16/controle-site-fr/tree/main/wordpress).
 
 [![Le rapport de l’extension dans l’administration de WordPress](https://controle-site.dig16.fr/apercus/wordpress-rapport-petit.webp)](https://controle-site.dig16.fr/extension-wordpress)
 

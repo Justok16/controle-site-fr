@@ -1,0 +1,43 @@
+/* Le volet « Contrôle du texte », dans l'éditeur. Chargé là seulement, jamais sur le site public. */
+.csf-volet, .csf-note { --csf-encre: #0f1b33; --csf-doux: #46536e; --csf-trait: #cbd5ea; --csf-bleu: #1b45a0; --csf-rouge: #c91c34; --csf-ambre: #855000; --csf-vert: #0b6b46; }
+.csf-volet { color: var(--csf-encre); font-size: 13px; line-height: 1.5; }
+.csf-volet p, .csf-volet ul, .csf-volet li { margin: 0; }
+.csf-volet ul { padding: 0; list-style: none; }
+.csf-volet .csf-verdict, .csf-mot { font-family: Ecole, 'Segoe Script', cursive; }
+.csf-volet .csf-verdict { font-size: 26px; line-height: 1.35; padding-bottom: 6px; transform: rotate(-1.5deg); transform-origin: 0 50%; transition: opacity .15s; }
+.csf-attend .csf-verdict { opacity: .45; }
+.csf-rouge { color: var(--csf-rouge); }
+.csf-bleu { color: var(--csf-bleu); }
+.csf-vert { color: var(--csf-vert); }
+/* Chaque faute : le mot du crayon, puis ce qui est écrit dans le texte. La marge rouge les relie. */
+.csf-volet .csf-points { margin: 8px 0 0; }
+.csf-point { border-top: 1px solid var(--csf-trait); }
+.csf-point:last-child { border-bottom: 1px solid var(--csf-trait); }
+.csf-point > button { display: block; position: relative; width: 100%; min-height: 44px; margin: 0; padding: 7px 24px 8px 20px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.csf-point > button:hover { background: #f4f7fd; }
+.csf-point > button:focus-visible { outline: 2px solid var(--csf-bleu); outline-offset: -2px; }
+.csf-point > button::before { content: ''; position: absolute; left: 2px; top: 15px; width: 10px; height: 10px; background: currentColor; }
+.csf-point > button::after { content: ''; position: absolute; right: 6px; top: 15px; width: 6px; height: 6px; border: solid var(--csf-doux); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .15s; }
+.csf-point > button[aria-expanded=true]::after { transform: translateY(3px) rotate(-135deg); }
+.csf-alerte > button::before { color: var(--csf-rouge); border-radius: 50%; }
+.csf-avertissement > button::before { color: var(--csf-ambre); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.csf-info > button::before { color: var(--csf-bleu); border-radius: 1px; }
+.csf-mot { display: block; font-size: 18px; line-height: 1.45; }
+.csf-alerte .csf-mot { color: var(--csf-rouge); }
+.csf-avertissement .csf-mot { color: var(--csf-ambre); }
+.csf-info .csf-mot { color: var(--csf-bleu); }
+.csf-extrait { display: block; color: var(--csf-doux); overflow-wrap: anywhere; }
+.csf-point > div { padding: 4px 8px 14px 20px; }
+/* Typographie, puis liens : ce que l'extension fait à votre place. */
+.csf-typo, .csf-liens { margin-top: 18px; }
+.csf-volet .csf-titre { font-weight: 600; }
+.csf-typo ul { margin: 6px 0 0; padding: 8px 10px; background: #f4f7fd; border-left: 1px solid #f0a9b2; }
+.csf-typo li + li { margin-top: 3px; }
+.csf-insecable { padding: 0 2px; margin: 0 1px; background: #e0f4ea; box-shadow: inset 1px 0 var(--csf-vert), inset -1px 0 var(--csf-vert), inset 0 -3px var(--csf-vert); }
+.csf-note { color: var(--csf-doux); overflow-wrap: anywhere; }
+.csf-fait { display: flex; align-items: center; gap: 4px; margin-top: 14px; padding: 4px 4px 4px 10px; background: #e0f4ea; }
+.csf-fait p { flex: 1; color: var(--csf-vert); font-weight: 600; }
+.csf-volet .csf-fait .components-button { margin: 0; }
+.csf-volet .components-button { margin-top: 10px; }
+.csf-volet .csf-pied { padding-top: 18px; } /* pas de marge : l'éditeur les retire */
+@media (prefers-reduced-motion: reduce) { .csf-volet * { transition: none !important; } }

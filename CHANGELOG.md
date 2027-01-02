@@ -2,6 +2,9 @@
 
 ## À paraître
 
+- **L’extension WordPress relit pendant que l’on écrit** (version 1.1.0). Un volet dans l’éditeur montre les oublis du texte, mène au bloc fautif, corrige la typographie d’un clic et vérifie les liens. Le même contrôle s’affiche avant de publier, sans rien bloquer.
+- **Nouvelle page** [Nouveautés](https://controle-site.dig16.fr/nouveautes), avec son fil Atom. Google et Bing sont prévenus à chaque nouveauté.
+- Accueil : sous le champ, deux lignes au lieu de quatre. Sur un petit téléphone, les traits de crayon de la feuille tombent sur le bon mot.
 - **L’extension WordPress** : tout le site relu depuis l’administration, brouillons compris, avec un lien vers la page à modifier et la typographie corrigée en un clic. Gratuite, sans compte, rien n’est envoyé. Elle se télécharge et s’essaie en ligne sur [sa page](https://controle-site.dig16.fr/extension-wordpress).
 - Un bouton nommé par un script (`data-wp-bind--aria-label`, `:aria-label`, `x-text`…) n’est plus signalé « Bouton sans nom ». Les thèmes récents de WordPress étaient accusés à tort pour leur loupe.
 - Version en ligne : la lecture d’un site est partagée avec l’extension, règle pour règle.

@@ -34,7 +34,7 @@ npx controle-site-fr my-site/
 
 ## In WordPress
 
-A free plugin checks the whole site from the admin screens, drafts included, and fixes French spacing in one click. Its screens are in French. [Try it in your browser or download it](https://controle-site.dig16.fr/extension-wordpress). Source: [`wordpress`](https://github.com/Justok16/controle-site-fr/tree/main/wordpress).
+A free plugin checks the text while you write it, then the whole site from the admin screens, and fixes French spacing in one click. Its screens are in French. [Try it in your browser or download it](https://controle-site.dig16.fr/extension-wordpress). Source: [`wordpress`](https://github.com/Justok16/controle-site-fr/tree/main/wordpress).
 
 ## From Claude, ChatGPT, Mistral or your editor (MCP)
 

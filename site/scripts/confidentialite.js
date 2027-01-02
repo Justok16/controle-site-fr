@@ -1,11 +1,10 @@
 // Page generateur-politique-confidentialite.html : tout se passe dans le navigateur, rien n'est envoyé.
 import { confidentialite, enHtml, enTexte, ligneTexte, phraseHtml, MESSAGERIES, MESURES, SERVICES } from './communs/confidentialite.js';
 import { enToutesLettres } from './communs/dates.js';
-import { el } from './communs/dom.js';
+import { direManques, el } from './communs/dom.js';
 import { copierAvec } from './communs/copier.js';
 
 const $ = (id) => document.getElementById(id);
-const NBSP = '\u00a0';
 const formulaire = $('donnees');
 const coches = (nom) => [...formulaire.querySelectorAll(`input[name="${nom}"]:checked`)].map((c) => c.value);
 
@@ -48,9 +47,7 @@ function dessiner() {
     ...(titre ? [el('h3', '', titre)] : []),
     ...blocs.map((b) => (b.h ? el('h4', '', b.h) : b.liste ? el('ul', '', ...b.liste.map((l) => el('li', '', ...noeuds(l)))) : el('p', '', ...noeuds(b.p)))),
   ]));
-  const v = $('manques');
-  v.className = `verdict${c.manques.length ? '' : ' bon'}`;
-  v.textContent = c.manques.length ? `Il reste à remplir${NBSP}: ${c.manques.join(', ')}.` : 'Tout est rempli. Relisez, puis copiez la page.';
+  direManques($('manques'), c.manques, 'Tout est rempli. Relisez, puis copiez la page.');
   $('sous-vos-formulaires').hidden = !c.phrases.length;
   $('phrases').replaceChildren(...c.phrases.map((p) => {
     const texte = el('p', `phrase${p.cocher ? ' cocher' : ''}`, p.cocher && el('span', 'case'), el('span', '', ...p.ligne.flatMap((m) => (m.lien ? [el('span', 'lien-montre', m.texte)] : enRouge(m)))));

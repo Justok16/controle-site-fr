@@ -12,6 +12,8 @@ import { ARTICLES, PAGES, recette } from '../wordpress/demo.js';
 import { archiver, fichiersDeLExtension, versionDeLExtension, versionsDeWordPress } from '../wordpress/fabriquer.js';
 import { corrigerContenu, corrigerTitre, seVoit } from '../wordpress/source/contenu.js';
 import { facteur } from '../wordpress/source/facteur.js';
+import { verifierLien } from '../wordpress/source/liens.js';
+import { appliquer, blocA, CONSIGNES, liensDuTexte, relireTexte, situer } from '../wordpress/source/texte.js';
 
 const ici = (f) => fileURLToPath(new URL(`../wordpress/${f}`, import.meta.url));
 const fichiers = new Map(await fichiersDeLExtension());
@@ -52,6 +54,56 @@ test('extension : ni le code, ni les adresses, ni les codes courts, ni les blocs
   // Autour d'un code court, la phrase se corrige ; et ce qu'il entoure aussi, si c'est du texte.
   assert.equal(corrigerContenu('[row]Un devis ? [bouton titre="Ici : là"] Appelez ![/row]').contenu, '[row]Un devis&nbsp;? [bouton titre="Ici : là"] Appelez&nbsp;![/row]');
   assert.equal(corrigerContenu('Il l’a dit [d\'abord] : oui ?').contenu, 'Il l’a dit [d\'abord]&nbsp;: oui&nbsp;?');
+});
+
+test('extension : un texte se relit pendant qu’il s’écrit, et seulement lui', () => {
+  const regles = (contenu, titre = 'Nos prix') => relireTexte({ titre, contenu }).points.map((p) => p.regle);
+  assert.deepEqual(regles('<!-- wp:paragraph -->\n<p>Nous posons vos fenêtres en une journée.</p>\n<!-- /wp:paragraph -->'), [], 'ni les mentions légales, ni la description, ni le reste du site');
+  assert.deepEqual(regles(''), [], 'une page encore vide n’a pas de faute');
+  const contenu = '<!-- wp:paragraph -->\n<p>Lorem ipsum dolor sit amet.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Un devis ? <a href="/contact/">Cliquez ici</a> ou <a href="#">le plan</a></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image -->\n<figure><img src="/photos/Chantier%20d%C3%A9t%C3%A9.jpg?v=2" alt=""/></figure>\n<!-- /wp:image -->';
+  const r = relireTexte({ titre: 'Nos prix !', contenu });
+  assert.deepEqual(r.points.map((p) => p.regle), ['brouillon/texte-oublie', 'liens/vide', 'liens/texte-vague', 'images/sans-description'], 'le plus grave d’abord');
+  assert.equal(r.points.at(-1).extrait, 'Chantier dété.jpg', 'le nom du fichier se lit');
+  for (const [i, mot] of [[0, '<p>Lorem'], [1, '<p>Un devis'], [3, '<img']]) assert.ok(contenu.startsWith(mot, r.points[i].position), `la faute ${i} est au bon endroit`);
+  assert.deepEqual([r.titre, r.passages.length], ['Nos prix\u00a0!', 2], 'ce qui se corrige seul n’est plus une faute à montrer');
+  assert.deepEqual(regles('<p>Rien.</p>', 'Nos prix\u00a0!'), [], 'l’espace insécable d’un titre est vue');
+  assert.deepEqual(relireTexte({ titre: 'Lorem ipsum', contenu: '' }).points.map((p) => p.position), [-1], 'une faute du titre mène au titre');
+  for (const consigne of Object.values(CONSIGNES)) assert.doesNotMatch(consigne, /<\w|alt=|&nbsp;/, 'dans l’éditeur, personne n’écrit de balises');
+});
+
+test('extension : une faute mène au bon bloc, et la correction ne touche que le texte', () => {
+  const bloc = (name, texteDuBloc, innerBlocks = []) => ({ name, clientId: texteDuBloc, attributes: { content: texteDuBloc, reglage: { garde: true } }, innerBlocks });
+  const serialiser = (b) => `[${b.attributes.content}${b.innerBlocks.map(serialiser).join('')}]`;
+  const blocs = [bloc('p', 'Un'), bloc('liste', 'Deux', [bloc('ligne', 'Un'), bloc('ligne', 'Oui ?')])];
+  const contenu = blocs.map(serialiser).join('\n\n');
+  const places = situer(blocs, contenu, serialiser);
+  assert.deepEqual(blocA(places, contenu.indexOf('Oui')), [1, 1]);
+  assert.deepEqual(blocA(places, contenu.indexOf('Deux')), [1]);
+  assert.deepEqual(blocA(places, contenu.lastIndexOf('Un')), [1, 0], 'deux blocs pareils ne sont pas confondus');
+  assert.equal(blocA(places, contenu.indexOf('\n')), null);
+  const relus = (fin) => [bloc('p', 'Un'), bloc('liste', 'Deux', [bloc('ligne', 'Un'), bloc('ligne', fin)])].map((b) => ({ ...b, clientId: 'autre' }));
+  const faits = appliquer(blocs, relus('Oui ?'), relus('Oui\u00a0?'));
+  assert.equal(faits[0], blocs[0], 'un bloc sans faute reste le même');
+  assert.equal(faits[1].innerBlocks[0], blocs[1].innerBlocks[0]);
+  assert.deepEqual([faits[1].clientId, faits[1].innerBlocks[1].clientId, faits[1].innerBlocks[1].attributes], ['Deux', 'Oui ?', { content: 'Oui\u00a0?', reglage: { garde: true } }]);
+  assert.equal(appliquer(blocs, relus('Oui ?').slice(1), relus('Oui\u00a0?')), null, 'dans le doute, rien n’est remplacé bloc par bloc');
+});
+
+test('extension : les liens d’un texte sont suivis un par un, et un silence n’est pas une panne', async () => {
+  const liens = liensDuTexte('<p><a href="/tarifs/#portes">Nos  <b>tarifs</b></a> <a href="/tarifs/">encore</a> <a href="#haut">haut</a> <a href="mailto:a@exemple.test">mail</a> <a href="tel:+33545000000">tél</a> <a href="[lien]">code court</a> <a href="https://www.fournisseur.test/a">eux</a></p>', 'https://www.boutique.test/brouillon/');
+  assert.deepEqual(liens.map((l) => [l.adresse, l.texte]), [['https://www.boutique.test/tarifs/', 'Nos tarifs'], ['https://www.fournisseur.test/a', 'eux']]);
+  const demandes = [];
+  const outils = (repondre) => ({ chezNous: new URL('https://www.boutique.test/'), exacte: (a) => a, interroger: async (adresse, methode, _, { ailleurs } = {}) => { demandes.push(`${methode} ${ailleurs ? 'ailleurs' : 'ici'}`); return repondre(methode); } });
+  const ici = (repondre) => verifierLien('https://www.boutique.test/a/', outils(repondre));
+  const la = (repondre) => verifierLien('https://www.fournisseur.test/a', outils(repondre));
+  assert.deepEqual(await ici(() => ({ code: 200 })), {});
+  assert.deepEqual(await ici((m) => ({ code: m === 'HEAD' ? 404 : 200 })), {}, 'un serveur qui refuse HEAD n’est pas accusé');
+  assert.match((await ici(() => ({ code: 404 }))).casse, /erreur 404/);
+  assert.match((await la(() => ({ code: 410 }))).casse, /n’existe plus \(erreur 410\)/);
+  assert.deepEqual(await la(() => ({ code: 403 })), {}, 'un refus aux robots n’est pas un lien cassé');
+  assert.deepEqual(await la(() => { throw new Error('délai'); }), { muet: true });
+  assert.match((await la(() => { throw Object.assign(new Error('inconnu'), { inconnu: true }); })).casse, /nom de domaine est inconnu/);
+  assert.deepEqual(demandes.slice(0, 3), ['HEAD ici', 'HEAD ici', 'GET ici']);
 });
 
 test('extension : tout le site d’essai reste un contenu WordPress bien formé', () => {
@@ -181,7 +233,7 @@ test('extension : une correction invisible sur la page affichée est reconnue', 
 });
 
 test('extension : l’archive contient tout, se relit, et reste la même d’une fabrication à l’autre', async () => {
-  assert.deepEqual([...fichiers.keys()].filter((f) => !f.startsWith('polices/')), ['controle-site-fr.css', 'controle-site-fr.js', 'controle-site-fr.php', 'ecran.css', 'licences.txt', 'readme.txt']);
+  assert.deepEqual([...fichiers.keys()].filter((f) => !f.startsWith('polices/')), ['controle-site-fr.css', 'controle-site-fr.js', 'controle-site-fr.php', 'ecran.css', 'editeur.css', 'editeur.js', 'licences.txt', 'readme.txt']);
   const liste = [...fichiers].map(([nom, octets]) => [`controle-site-fr/${nom}`, octets]);
   const archive = archiver(liste);
   assert.ok(archive.equals(archiver([...await fichiersDeLExtension()].map(([nom, octets]) => [`controle-site-fr/${nom}`, octets]))));
@@ -206,9 +258,14 @@ test('extension : une feuille de style qui reste dans sa bulle, des polices join
   assert.ok(!/(?:^|[},\s])(?:html|body)\s*[{,]/.test(css), css.match(/.{40}(?:^|[},\s])(?:html|body)\s*[{,].{40}/)?.[0]);
   assert.ok(css.includes(':host{') && css.includes('.extension{'));
   for (const [, police] of texte('ecran.css').matchAll(/url\(([^)]+)\)/g)) assert.ok(fichiers.has(police), police);
-  const js = texte('controle-site-fr.js');
-  assert.ok(!/\(\?<[!=]/.test(js), 'se lit dans un Safari d’avant 2023');
-  assert.ok(!/\beval\(|new Function\(|document\.write\(/.test(js));
+  for (const nom of ['controle-site-fr.js', 'editeur.js']) {
+    const js = texte(nom);
+    assert.ok(!/\(\?<[!=]/.test(js), `${nom} se lit dans un Safari d’avant 2023`);
+    assert.ok(!/\beval\(|new Function\(|document\.write\(/.test(js), nom);
+  }
+  // Dans l'éditeur, la feuille ne touche qu'à notre volet.
+  const editeur = texte('editeur.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/g, '');
+  for (const [, selecteurs] of editeur.matchAll(/([^{}]+)\{/g)) for (const un of selecteurs.split(',')) assert.match(un.trim(), /^\.csf-|^@/, un);
   for (const paquet of ['he', 'image-size', 'node-html-parser', 'path-browserify']) assert.ok(texte('licences.txt').includes(`\n${paquet} `), paquet);
 });
 
@@ -226,8 +283,8 @@ test('extension : la fiche de l’annuaire et le programme disent la même chose
   const [, court] = /\n\n(.+)\n\n== Description ==/.exec(fiche);
   assert.ok(court.length <= 150, `${court.length} caractères`);
   // Les mots cités dans la fiche sont ceux que l'écran affiche vraiment.
-  const ecran = texte('controle-site-fr.js') + php;
-  for (const mots of ['Relire le site', 'Vérifier aussi les liens vers d’autres sites', 'La règle en détail', 'Mon site n’est pas encore ouvert au public', 'Contrôle du site']) {
+  const ecran = texte('controle-site-fr.js') + texte('editeur.js') + php;
+  for (const mots of ['Relire le site', 'Vérifier aussi les liens vers d’autres sites', 'La règle en détail', 'Mon site n’est pas encore ouvert au public', 'Contrôle du site', 'Contrôle du texte', 'Corriger la typographie', 'Vérifier les liens']) {
     assert.ok(fiche.includes(mots) && ecran.includes(mots), mots);
     assert.ok(mots === 'La règle en détail' || fs.readFileSync(ici('fiche-francaise.txt'), 'utf8').includes(mots), mots);
   }
@@ -260,6 +317,6 @@ test('extension : les versions annoncées sont les mêmes partout, et les captur
   const captures = JSON.parse(fs.readFileSync(ici('annuaire/captures.json'), 'utf8'));
   assert.equal(captures.version, version, 'à refaire : node scripts/captures-wordpress.mjs');
   for (const { fichier } of Object.values(captures.images)) assert.ok(fs.existsSync(ici(`../site/public/apercus/${fichier}`)), fichier);
-  for (const f of ['icon.svg', 'icon-128x128.png', 'icon-256x256.png', 'banner-772x250.png', 'banner-1544x500.png', 'screenshot-1.png', 'screenshot-2.png', 'screenshot-3.png']) assert.ok(fs.existsSync(ici(`annuaire/${f}`)), f);
+  for (const f of ['icon.svg', 'icon-128x128.png', 'icon-256x256.png', 'banner-772x250.png', 'banner-1544x500.png', 'screenshot-1.png', 'screenshot-2.png', 'screenshot-3.png', 'screenshot-4.png']) assert.ok(fs.existsSync(ici(`annuaire/${f}`)), f);
   assert.deepEqual(JSON.parse(fs.readFileSync(ici('annuaire/blueprints/blueprint.json'), 'utf8')), recette(null), 'à refaire : node scripts/captures-wordpress.mjs');
 });

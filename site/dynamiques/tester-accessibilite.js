@@ -47,7 +47,7 @@ ${gestes}
 <tbody>
 <tr><th scope="row">Site vitrine, sans vente en ligne</th><td>Il ne figure pas dans la <a href="${DGCCRF}">liste des services concernés</a> depuis le 28 juin 2025.</td></tr>
 <tr><th scope="row">Boutique en ligne, petite entreprise</th><td><a href="${DISPENSE}">Dispensée</a> : aucune obligation pour un prestataire de services de moins de 10 salariés, avec moins de 2 millions d’euros de chiffre d’affaires ou de bilan.</td></tr>
-<tr><th scope="row">Boutique en ligne, au-delà</th><td>Obligatoire depuis le 28 juin 2025. Chaque infraction peut coûter 7 500&nbsp;€.</td></tr>
+<tr><th scope="row">Boutique en ligne, au-delà</th><td>Obligatoire depuis le 28 juin 2025. Chaque infraction peut coûter 7&nbsp;500&nbsp;€.</td></tr>
 <tr><th scope="row">Administration, délégataire de service public, entreprise de plus de 250 millions d’euros de chiffre d’affaires</th><td><a href="${CHAMP}">Obligatoire</a>, avec une déclaration d’accessibilité à publier.</td></tr>
 </tbody></table>
 <p>Sources : fiche de la DGCCRF mise à jour le 22 octobre 2026 et rappel du champ d’application du RGAA, lus le ${enClair(JOUR)}. Ce tableau résume, il ne remplace pas un avis juridique.</p>

@@ -5,17 +5,32 @@ Tags: broken links, accessibility, typography, seo, french
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: MIT
 License URI: https://opensource.org/license/mit
 
-Relit tout votre site : liens cassés, mentions légales, images, accessibilité, référencement, typographie française. Corrige les espaces d’un clic.
+Relit votre site, pendant que vous écrivez et page par page : liens cassés, mentions légales, images, accessibilité, typographie corrigée d’un clic.
 
 == Description ==
 
 Un lien qui tombe sur une erreur 404, des mentions légales sans hébergeur, un « Lorem ipsum » oublié, un point d’exclamation seul au début d’une ligne : vos visiteurs le voient avant vous.
 
-**Contrôle Site FR relit toutes vos pages et montre chaque faute à sa place, avec la correction.** Ouvrez « Outils », puis « Contrôle du site », et lancez la relecture.
+**Contrôle Site FR relit votre texte pendant que vous l’écrivez, et toutes vos pages quand vous le demandez. Chaque faute est montrée à sa place, avec la correction.**
+
+= Pendant que vous écrivez =
+
+Dans l’éditeur de blocs, l’icône en haut à droite (deux lignes et un trait de crayon) ouvre « Contrôle du texte ». Le texte est relu dès que vous vous arrêtez d’écrire :
+
+* un texte de brouillon oublié, un lien qui ne mène nulle part ou qui dit seulement « cliquez ici », une image sans description, un niveau de titre sauté, un numéro de téléphone que l’on ne peut pas toucher ;
+* un clic sur une faute mène à son bloc et dit comment la corriger ;
+* « Corriger la typographie » met en place les espaces insécables, les guillemets et les points de suspension, et « Annuler » les retire tous ;
+* « Vérifier les liens » suit chaque lien du texte.
+
+Le même contrôle vous attend dans le dernier panneau avant de publier. Il ne bloque jamais rien.
+
+= Tout le site =
+
+Ouvrez « Outils », puis « Contrôle du site », et cliquez sur « Relire le site ». Le rapport montre chaque page annotée au stylo, comme vos visiteurs la voient.
 
 = Ce qui est relu =
 
@@ -34,9 +49,9 @@ La liste complète, règle par règle, avec ses sources : [controle-site.dig16.f
 
 L’extension prépare les corrections, vous les montre page par page, et n’enregistre que celles que vous gardez. Un bouton « Annuler » remet l’ancien texte. Elle ne touche ni au code, ni aux formules, ni aux codes courts, ni aux adresses, ni aux blocs des autres extensions. Après l’enregistrement, elle relit les pages publiques pour vérifier que la correction s’y voit.
 
-= Une page avant de la publier =
+= Une page, comme la voit un visiteur =
 
-Dans la liste des pages ou des articles, « Relire » contrôle une seule page, même privée ou à l’état de brouillon. Une page derrière un mot de passe ne peut pas être lue.
+Dans la liste des pages ou des articles, « Relire » contrôle une seule page avec son menu, ses images et son pied de page, même privée ou à l’état de brouillon. Une page derrière un mot de passe ne peut pas être lue.
 
 = Ce que l’extension ne fait pas =
 
@@ -56,20 +71,20 @@ Les liens « La règle en détail » ouvrent une page de controle-site.dig16.fr,
 
 = Code source =
 
-Le script de l’extension est assemblé, mais pas compressé. Son code source, ses tests et sa fabrication sont publics : [github.com/Justok16/controle-site-fr](https://github.com/Justok16/controle-site-fr), dossiers `wordpress`, `src`, `serveur` et `site/scripts`. Pour le fabriquer : `npm install`, puis `node wordpress/fabriquer.js`. Les bibliothèques réunies dans le script et leurs licences sont dans `licences.txt`.
+Les deux scripts de l’extension sont assemblés, mais pas compressés. Son code source, ses tests et sa fabrication sont publics : [github.com/Justok16/controle-site-fr](https://github.com/Justok16/controle-site-fr), dossiers `wordpress`, `src`, `serveur` et `site/scripts`. Pour le fabriquer : `npm install`, puis `node wordpress/fabriquer.js`. Les bibliothèques réunies dans les scripts et leurs licences sont dans `licences.txt`.
 
 == Installation ==
 
 1. Dans WordPress, ouvrez « Extensions », puis « Ajouter une extension ».
 2. Cherchez « Contrôle Site FR », installez l’extension et activez-la.
-3. Ouvrez « Outils », puis « Contrôle du site ».
-4. Choisissez ce que vous voulez relire, puis « Relire le site ».
+3. Pour relire tout le site : ouvrez « Outils », puis « Contrôle du site », et cliquez sur « Relire le site ».
+4. Pour relire un texte pendant que vous l’écrivez : ouvrez une page ou un article, puis cliquez sur l’icône en haut à droite. Sur un téléphone, touchez les trois points, puis « Panneaux », puis « Contrôle du texte ».
 
 == Frequently Asked Questions ==
 
 = Qui peut lancer une relecture ? =
 
-Les personnes qui peuvent modifier toutes les pages : administration et rôle « Éditeur ». La correction en un clic demande en plus le droit d’enregistrer du HTML sans filtre, que WordPress donne par défaut à ces deux rôles sur un site seul.
+Dans l’éditeur, toutes les personnes qui écrivent, y compris les rôles « Auteur » et « Contributeur ». Pour tout le site, celles qui peuvent modifier toutes les pages : administration et rôle « Éditeur ». La correction en un clic demande en plus le droit d’enregistrer du HTML sans filtre, que WordPress donne par défaut à ces deux rôles sur un site seul.
 
 = Combien de pages sont relues ? =
 
@@ -78,6 +93,10 @@ Les 300 contenus les plus récents de chaque type : pages, articles, produits et
 = Mon site est en construction, caché ou protégé. Est-ce que cela marche ? =
 
 Oui. Si la page d’accueil ne répond pas à un visiteur, l’extension la relit avec votre connexion. Vous pouvez aussi le demander vous-même, avec la case « Mon site n’est pas encore ouvert au public ».
+
+= Marche-t-elle avec l’ancien éditeur ? =
+
+Le volet demande l’éditeur de blocs. Dans l’ancien, le cadre « Publier » a un lien, « Relire la version enregistrée », qui contrôle la dernière version enregistrée.
 
 = Elle ne corrige pas certaines fautes de typographie. Pourquoi ? =
 
@@ -97,11 +116,16 @@ Le même contrôle existe en ligne, sans rien installer : [controle-site.dig16.f
 
 == Screenshots ==
 
-1. Le choix : quoi relire, et comment.
-2. Le rapport : la page corrigée au stylo, puis chaque faute avec sa correction.
-3. La typographie : chaque changement est montré avant d’être enregistré.
+1. Le rapport : la page corrigée au stylo, puis chaque faute avec sa correction.
+2. Pendant que vous écrivez : les fautes du texte, et la typographie corrigée d’un clic.
+3. La typographie de tout le site : chaque changement est montré avant d’être enregistré.
+4. Le choix : quoi relire, et comment.
 
 == Changelog ==
+
+= 1.1.0 =
+* Nouveau : dans l’éditeur de blocs, le texte est relu pendant que vous l’écrivez, et juste avant de publier. La typographie se corrige d’un clic, les liens se vérifient à la demande.
+* Nouveau : dans l’ancien éditeur, un lien relit la version enregistrée.
 
 = 1.0.0 =
 * Première version : relecture de tout le site ou d’une seule page, brouillons compris, et correction de la typographie.
